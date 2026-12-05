@@ -1,88 +1,65 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_core/firebase_core.dart';
 
+import '../models/product.dart';
+import '../models/sale.dart';
+import '../services/firestore_sales_repository.dart';
+import '../services/inventory_repository.dart';
+import '../services/sales_repository.dart';
 import '../theme/app_theme.dart';
+import '../utils/inventory_formatters.dart';
 import '../widgets/app_header.dart';
 
-enum _TxType { sale, purchase }
-
 class TransactionsScreen extends StatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({
+    super.key,
+    required this.inventoryRepository,
+    required this.isActive,
+    this.salesRepository,
+  });
+
+  final InventoryRepository inventoryRepository;
+  final SalesRepository? salesRepository;
+  final bool isActive;
 
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
-  static const _products = [
-    'Dinorado',
-    'Sinandomeng',
-    'Jasmine Rice',
-    'Well-Milled Rice',
-    'Premium Rice',
-  ];
+  late final SalesRepository _salesRepository =
+      widget.salesRepository ?? FirestoreSalesRepository();
+  final _searchController = TextEditingController();
+  Stream<List<SaleTransaction>>? _salesStream;
 
-  static const _recent = [
-    _RecentTransaction(
-      product: 'Dinorado',
-      type: _TxType.sale,
-      quantityKg: 50,
-      amount: '₱2,500',
-      when: 'Today, 9:40 AM',
-    ),
-    _RecentTransaction(
-      product: 'Sinandomeng',
-      type: _TxType.purchase,
-      quantityKg: 100,
-      amount: '₱4,800',
-      when: 'Today, 8:15 AM',
-    ),
-    _RecentTransaction(
-      product: 'Jasmine Rice',
-      type: _TxType.sale,
-      quantityKg: 25,
-      amount: '₱1,500',
-      when: 'Yesterday, 3:20 PM',
-    ),
-    _RecentTransaction(
-      product: 'Well-Milled Rice',
-      type: _TxType.purchase,
-      quantityKg: 80,
-      amount: '₱3,600',
-      when: 'Nov 23, 11:05 AM',
-    ),
-  ];
-
-  final _quantityController = TextEditingController();
-  final _priceController = TextEditingController();
-
-  _TxType _type = _TxType.sale;
-  String _product = _products.first;
+  int _tabIndex = 0;
+  String _paymentFilter = 'All';
+  String _dateFilter = 'All time';
+  String _search = '';
 
   @override
   void initState() {
     super.initState();
-    _quantityController.addListener(_refreshTotal);
-    _priceController.addListener(_refreshTotal);
+    _startSalesStream();
+  }
+
+  @override
+  void didUpdateWidget(covariant TransactionsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive != oldWidget.isActive) {
+      _startSalesStream();
+    }
+  }
+
+  void _startSalesStream() {
+    _salesStream = widget.isActive ? _salesRepository.watchSales() : null;
   }
 
   @override
   void dispose() {
-    _quantityController
-      ..removeListener(_refreshTotal)
-      ..dispose();
-    _priceController
-      ..removeListener(_refreshTotal)
-      ..dispose();
+    _searchController.dispose();
     super.dispose();
-  }
-
-  void _refreshTotal() => setState(() {});
-
-  double get _total {
-    final quantity = double.tryParse(_quantityController.text) ?? 0;
-    final price = double.tryParse(_priceController.text) ?? 0;
-    return quantity * price;
   }
 
   void _showMessage(String message) {
@@ -91,20 +68,92 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _recordTransaction() {
-    final quantity = double.tryParse(_quantityController.text) ?? 0;
-    final price = double.tryParse(_priceController.text) ?? 0;
-
-    if (quantity <= 0 || price <= 0) {
-      _showMessage('Enter a quantity and price to preview a transaction.');
-      return;
+  Future<void> _openNewSale() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => NewSaleScreen(
+          inventoryRepository: widget.inventoryRepository,
+          salesRepository: _salesRepository,
+        ),
+      ),
+    );
+    if (created == true && mounted) {
+      _showMessage('Sale completed and inventory updated.');
     }
+  }
 
-    _showMessage('Recording transactions is not part of this preview.');
+  Future<void> _openDetails(SaleTransaction sale) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            SaleDetailsScreen(sale: sale, salesRepository: _salesRepository),
+      ),
+    );
+  }
+
+  List<SaleTransaction> _filterSales(List<SaleTransaction> sales) {
+    final now = DateTime.now();
+    final search = _search.trim().toLowerCase();
+    return sales.where((sale) {
+      if (_paymentFilter == 'Paid' &&
+          sale.paymentStatus != SalePaymentStatus.paid) {
+        return false;
+      }
+      if (_paymentFilter == 'Unpaid' &&
+          sale.paymentStatus != SalePaymentStatus.unpaid) {
+        return false;
+      }
+      if (_dateFilter == 'Today' && !_sameDay(sale.transactionDate, now)) {
+        return false;
+      }
+      if (_dateFilter == '7 days' &&
+          sale.transactionDate.isBefore(
+            now.subtract(const Duration(days: 7)),
+          )) {
+        return false;
+      }
+      if (_dateFilter == '30 days' &&
+          sale.transactionDate.isBefore(
+            now.subtract(const Duration(days: 30)),
+          )) {
+        return false;
+      }
+      if (search.isNotEmpty &&
+          !sale.transactionNumber.toLowerCase().contains(search)) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  bool _sameDay(DateTime first, DateTime second) =>
+      first.year == second.year &&
+      first.month == second.month &&
+      first.day == second.day;
+
+  Widget _salesContent(List<SaleTransaction> records) {
+    final sales = _filterSales(records);
+    if (sales.isEmpty) {
+      return _InlineState(
+        icon: Icons.receipt_long_rounded,
+        message: records.isEmpty
+            ? 'No sales recorded yet.'
+            : 'No sales match these filters.',
+      );
+    }
+    return Column(
+      children: [
+        for (final sale in sales) ...[
+          _SaleHistoryCard(sale: sale, onTap: () => _openDetails(sale)),
+          const SizedBox(height: 9),
+        ],
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.isActive) return const SizedBox.shrink();
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
@@ -114,46 +163,130 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppHeader(
-              onNotifications: () =>
-                  _showMessage('Notifications are not part of this preview.'),
-              onProfile: () => _showMessage(
-                'Profile settings are not part of this preview.',
-              ),
+              onNotifications: () => _showMessage('No new notifications.'),
+              onProfile: () =>
+                  _showMessage('Profile settings are unavailable.'),
             ),
             const SizedBox(height: 24),
-            const _PageTitle(),
-            const SizedBox(height: 20),
-            _TypeSelector(
-              type: _type,
-              onChanged: (type) => setState(() => _type = type),
-            ),
+            const _PageHeading(),
             const SizedBox(height: 18),
-            const _SummaryRow(),
-            const SizedBox(height: 24),
-            _RecordTransactionCard(
-              type: _type,
-              product: _product,
-              products: _products,
-              quantityController: _quantityController,
-              priceController: _priceController,
-              totalLabel: _formatPeso(_total),
-              onProductChanged: (product) {
-                if (product == null) return;
-                setState(() => _product = product);
-              },
-              onRecord: _recordTransaction,
+            _SalesPurchaseTabs(
+              selectedIndex: _tabIndex,
+              onChanged: (value) => setState(() => _tabIndex = value),
             ),
-            const SizedBox(height: 26),
-            _SectionHeader(count: _recent.length),
-            const SizedBox(height: 10),
-            Column(
-              children: [
-                for (var i = 0; i < _recent.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  _RecentTransactionCard(transaction: _recent[i]),
-                ],
-              ],
-            ),
+            if (_tabIndex == 1) ...[
+              const SizedBox(height: 18),
+              const _PurchasesPlaceholder(),
+            ] else ...[
+              const SizedBox(height: 18),
+              SizedBox(
+                height: 48,
+                child: FilledButton.icon(
+                  onPressed: _openNewSale,
+                  icon: const Icon(Icons.add_shopping_cart_rounded, size: 19),
+                  label: const Text('New Sale'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: AppColors.navy,
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _SearchInput(
+                controller: _searchController,
+                hintText: 'Search transaction number',
+                onChanged: (value) => setState(() => _search = value),
+              ),
+              const SizedBox(height: 10),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final payment = _FilterDropdown(
+                    value: _paymentFilter,
+                    values: const ['All', 'Paid', 'Unpaid'],
+                    label: 'Payment',
+                    onChanged: (value) =>
+                        setState(() => _paymentFilter = value),
+                  );
+                  final date = _FilterDropdown(
+                    value: _dateFilter,
+                    values: const ['All time', 'Today', '7 days', '30 days'],
+                    label: 'Date',
+                    onChanged: (value) => setState(() => _dateFilter = value),
+                  );
+                  if (constraints.maxWidth < 340) {
+                    return Column(
+                      children: [payment, const SizedBox(height: 8), date],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: payment),
+                      const SizedBox(width: 10),
+                      Expanded(child: date),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 22),
+              StreamBuilder<List<SaleTransaction>>(
+                stream: _salesStream,
+                builder: (context, snapshot) {
+                  final content = snapshot.hasError
+                      ? _InlineState(
+                          icon: Icons.error_outline_rounded,
+                          message: 'Sales could not be loaded.',
+                          action: TextButton(
+                            onPressed: () => setState(_startSalesStream),
+                            child: const Text('Retry'),
+                          ),
+                        )
+                      : !snapshot.hasData
+                      ? const Padding(
+                          padding: EdgeInsets.all(28),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.accent,
+                            ),
+                          ),
+                        )
+                      : _salesContent(snapshot.data!);
+                  return Column(
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Sales history',
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const Text(
+                            'Latest',
+                            style: TextStyle(
+                              color: AppColors.mist,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      content,
+                    ],
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -161,81 +294,49 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 }
 
-class _RecentTransaction {
-  const _RecentTransaction({
-    required this.product,
-    required this.type,
-    required this.quantityKg,
-    required this.amount,
-    required this.when,
-  });
-
-  final String product;
-  final _TxType type;
-  final int quantityKg;
-  final String amount;
-  final String when;
-
-  bool get isSale => type == _TxType.sale;
-}
-
-String _formatPeso(double value) {
-  final fixed = value.toStringAsFixed(2);
-  final parts = fixed.split('.');
-  final whole = parts.first;
-  final buffer = StringBuffer();
-
-  for (var i = 0; i < whole.length; i++) {
-    if (i > 0 && (whole.length - i) % 3 == 0) buffer.write(',');
-    buffer.write(whole[i]);
-  }
-
-  return '₱$buffer.${parts.last}';
-}
-
-class _PageTitle extends StatelessWidget {
-  const _PageTitle();
+class _PageHeading extends StatelessWidget {
+  const _PageHeading();
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'SALES & PURCHASES',
-          style: TextStyle(
-            color: AppColors.mist.withValues(alpha: 0.9),
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.5,
-          ),
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'TRANSACTIONS',
+        style: TextStyle(
+          color: AppColors.mist,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.5,
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Transactions',
-          style: TextStyle(
-            color: AppColors.white,
-            fontSize: 27,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.7,
-            height: 1.15,
-          ),
+      ),
+      SizedBox(height: 6),
+      Text(
+        'Sales',
+        style: TextStyle(
+          color: AppColors.white,
+          fontSize: 27,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.7,
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Record rice sales and purchases in one place.',
-          style: TextStyle(color: AppColors.mist, fontSize: 13, height: 1.4),
-        ),
-      ],
-    );
-  }
+      ),
+      SizedBox(height: 5),
+      Text(
+        'Track sack sales, payments, and credit balances.',
+        style: TextStyle(color: AppColors.mist, fontSize: 13),
+      ),
+    ],
+  );
 }
 
-class _TypeSelector extends StatelessWidget {
-  const _TypeSelector({required this.type, required this.onChanged});
+class _SalesPurchaseTabs extends StatelessWidget {
+  const _SalesPurchaseTabs({
+    required this.selectedIndex,
+    required this.onChanged,
+  });
 
-  final _TxType type;
-  final ValueChanged<_TxType> onChanged;
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -243,693 +344,1391 @@ class _TypeSelector extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
       ),
       child: Row(
         children: [
-          Expanded(
-            child: _TypeTab(
-              label: 'Sales',
-              icon: Icons.south_west_rounded,
-              selected: type == _TxType.sale,
-              onTap: () => onChanged(_TxType.sale),
+          for (var index = 0; index < 2; index++)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: index == 0 ? 5 : 0),
+                child: Material(
+                  color: selectedIndex == index
+                      ? AppColors.sage
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(11),
+                    onTap: () => onChanged(index),
+                    child: SizedBox(
+                      height: 42,
+                      child: Center(
+                        child: Text(
+                          index == 0 ? 'Sales' : 'Purchases',
+                          style: TextStyle(
+                            color: selectedIndex == index
+                                ? AppColors.navy
+                                : AppColors.mist,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-          const SizedBox(width: 5),
-          Expanded(
-            child: _TypeTab(
-              label: 'Purchases',
-              icon: Icons.north_east_rounded,
-              selected: type == _TxType.purchase,
-              onTap: () => onChanged(_TxType.purchase),
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _TypeTab extends StatelessWidget {
-  const _TypeTab({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
+class _PurchasesPlaceholder extends StatelessWidget {
+  const _PurchasesPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const _InlineState(
+    icon: Icons.inventory_2_outlined,
+    message: 'Purchases are not available yet.',
+  );
+}
+
+class _SearchInput extends StatelessWidget {
+  const _SearchInput({
+    required this.controller,
+    required this.onChanged,
+    this.hintText = 'Search transactions',
   });
 
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final String hintText;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    onChanged: onChanged,
+    style: const TextStyle(color: AppColors.white, fontSize: 13),
+    decoration: InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(color: AppColors.mistDim, fontSize: 12),
+      prefixIcon: const Icon(
+        Icons.search_rounded,
+        color: AppColors.mist,
+        size: 20,
+      ),
+      filled: true,
+      fillColor: AppColors.surface,
+      contentPadding: const EdgeInsets.symmetric(vertical: 13),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: BorderSide(color: AppColors.sage.withValues(alpha: 0.12)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: BorderSide(color: AppColors.sage.withValues(alpha: 0.12)),
+      ),
+    ),
+  );
+}
+
+class _FilterDropdown extends StatelessWidget {
+  const _FilterDropdown({
+    required this.value,
+    required this.values,
+    required this.label,
+    required this.onChanged,
+  });
+
+  final String value;
+  final List<String> values;
   final String label;
-  final IconData icon;
-  final bool selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<String>(
+    initialValue: value,
+    dropdownColor: AppColors.surfaceRaised,
+    style: const TextStyle(color: AppColors.white, fontSize: 12),
+    decoration: InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: AppColors.mist, fontSize: 11),
+      filled: true,
+      fillColor: AppColors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: AppColors.sage.withValues(alpha: 0.12)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: AppColors.sage.withValues(alpha: 0.12)),
+      ),
+    ),
+    items: [
+      for (final option in values)
+        DropdownMenuItem(value: option, child: Text(option)),
+    ],
+    onChanged: (next) {
+      if (next != null) onChanged(next);
+    },
+  );
+}
+
+class _SaleHistoryCard extends StatelessWidget {
+  const _SaleHistoryCard({required this.sale, required this.onTap});
+
+  final SaleTransaction sale;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.navy : AppColors.mist;
-
+    final voided = sale.status == SaleStatus.voided;
+    final itemLabel =
+        '${sale.items.length} ${sale.items.length == 1 ? 'item' : 'items'}'
+        ' · ${formatSacks(sale.totalSacks)}';
     return Material(
-      color: selected ? AppColors.accent : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
-      clipBehavior: Clip.antiAlias,
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(17),
       child: InkWell(
+        borderRadius: BorderRadius.circular(17),
         onTap: onTap,
-        child: SizedBox(
-          height: 44,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 17, color: color),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.1,
-                  ),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: (voided ? AppColors.danger : AppColors.sage)
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.receipt_long_rounded,
+                  size: 19,
+                  color: voided ? AppColors.danger : AppColors.sage,
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(
-          child: _SummaryTile(
-            label: 'TOTAL SALES',
-            value: '₱4,000',
-            caption: '2 sales',
-            icon: Icons.south_west_rounded,
-          ),
-        ),
-        SizedBox(width: 10),
-        Expanded(
-          child: _SummaryTile(
-            label: 'TOTAL PURCHASES',
-            value: '₱8,400',
-            caption: '2 purchases',
-            icon: Icons.north_east_rounded,
-          ),
-        ),
-        SizedBox(width: 10),
-        Expanded(
-          child: _SummaryTile(
-            label: 'TRANSACTIONS',
-            value: '4',
-            caption: 'this week',
-            icon: Icons.receipt_long_rounded,
-            isAccent: true,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({
-    required this.label,
-    required this.value,
-    required this.caption,
-    required this.icon,
-    this.isAccent = false,
-  });
-
-  final String label;
-  final String value;
-  final String caption;
-  final IconData icon;
-  final bool isAccent;
-
-  @override
-  Widget build(BuildContext context) {
-    final background = isAccent ? AppColors.surfaceRaised : AppColors.sage;
-    final foreground = isAccent ? AppColors.accent : AppColors.navy;
-    final labelColor = isAccent
-        ? AppColors.mist
-        : AppColors.navy.withValues(alpha: 0.72);
-    final captionColor = isAccent
-        ? AppColors.mist
-        : AppColors.navy.withValues(alpha: 0.62);
-    final iconColor = isAccent
-        ? AppColors.accent
-        : AppColors.navy.withValues(alpha: 0.55);
-
-    return Container(
-      height: 96,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(18),
-        border: isAccent
-            ? Border.all(color: AppColors.sage.withValues(alpha: 0.16))
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: (isAccent ? Colors.black : background).withValues(
-              alpha: isAccent ? 0.28 : 0.16,
-            ),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
+              const SizedBox(width: 11),
               Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: labelColor,
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-              Icon(icon, size: 16, color: iconColor),
-            ],
-          ),
-          const Spacer(),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                color: foreground,
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
-                height: 1,
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: captionColor,
-              fontSize: 9,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RecordTransactionCard extends StatelessWidget {
-  const _RecordTransactionCard({
-    required this.type,
-    required this.product,
-    required this.products,
-    required this.quantityController,
-    required this.priceController,
-    required this.totalLabel,
-    required this.onProductChanged,
-    required this.onRecord,
-  });
-
-  final _TxType type;
-  final String product;
-  final List<String> products;
-  final TextEditingController quantityController;
-  final TextEditingController priceController;
-  final String totalLabel;
-  final ValueChanged<String?> onProductChanged;
-  final VoidCallback onRecord;
-
-  bool get _isSale => type == _TxType.sale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _isSale ? 'Record a Sale' : 'Record a Purchase',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      sale.transactionNumber,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      itemLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.mist,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      formatMovementDateTime(sale.transactionDate),
+                      style: const TextStyle(
+                        color: AppColors.mistDim,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: 8),
-              _TypePill(type: type),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const _FieldLabel('Rice Product'),
-          const SizedBox(height: 7),
-          _ProductDropdown(
-            product: product,
-            products: products,
-            onChanged: onProductChanged,
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const _FieldLabel('Quantity (kg)'),
-                    const SizedBox(height: 7),
-                    TextField(
-                      controller: quantityController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
-                      textInputAction: TextInputAction.next,
-                      style: _fieldTextStyle,
-                      cursorColor: AppColors.navy,
-                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                      decoration: _sageFieldDecoration('0'),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    formatPeso(sale.grandTotal),
+                    style: const TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const _FieldLabel('Price / kg'),
-                    const SizedBox(height: 7),
-                    TextField(
-                      controller: priceController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
-                      textInputAction: TextInputAction.done,
-                      style: _fieldTextStyle,
-                      cursorColor: AppColors.navy,
-                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                      decoration: _sageFieldDecoration('0.00'),
+                  ),
+                  const SizedBox(height: 5),
+                  _StatusChip(
+                    label: voided
+                        ? 'Voided'
+                        : sale.paymentStatus == SalePaymentStatus.paid
+                        ? 'Paid'
+                        : 'Unpaid',
+                    color: voided
+                        ? AppColors.danger
+                        : sale.paymentStatus == SalePaymentStatus.paid
+                        ? AppColors.sage
+                        : AppColors.accent,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    sale.paymentMethod == SalePaymentMethod.cash
+                        ? 'Cash'
+                        : 'Credit',
+                    style: const TextStyle(
+                      color: AppColors.mist,
+                      fontSize: 9.5,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          const _FieldLabel('Total Amount'),
-          const SizedBox(height: 7),
-          _TotalAmountBox(value: totalLabel),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: onRecord,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.navy,
-              minimumSize: const Size.fromHeight(52),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            icon: const Icon(Icons.check_circle_outline_rounded, size: 19),
-            label: const Text(
-              'Record Transaction',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.1,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-const _fieldTextStyle = TextStyle(
-  color: AppColors.navy,
-  fontSize: 14.5,
-  fontWeight: FontWeight.w600,
-  letterSpacing: 0.1,
-);
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.label, required this.color});
 
-InputDecoration _sageFieldDecoration(String hint) {
-  final radius = BorderRadius.circular(14);
+  final String label;
+  final Color color;
 
-  OutlineInputBorder border(Color color, double width) {
-    return OutlineInputBorder(
-      borderRadius: radius,
-      borderSide: BorderSide(color: color, width: width),
-    );
-  }
-
-  return InputDecoration(
-    hintText: hint,
-    hintStyle: TextStyle(
-      color: AppColors.navy.withValues(alpha: 0.5),
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(7),
+      border: Border.all(color: color.withValues(alpha: 0.25)),
     ),
-    filled: true,
-    fillColor: AppColors.sage,
-    isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-    border: border(Colors.transparent, 0),
-    enabledBorder: border(Colors.transparent, 0),
-    focusedBorder: border(AppColors.accentDeep, 2),
+    child: Text(
+      label,
+      style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w700),
+    ),
   );
 }
 
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
+class _InlineState extends StatelessWidget {
+  const _InlineState({required this.icon, required this.message, this.action});
 
-  final String text;
+  final IconData icon;
+  final String message;
+  final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        color: AppColors.sageLight,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(22),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+    ),
+    child: Column(
+      children: [
+        Icon(icon, size: 26, color: AppColors.mist),
+        const SizedBox(height: 8),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.mist, fontSize: 12),
+        ),
+        ?action,
+      ],
+    ),
+  );
 }
 
-class _ProductDropdown extends StatelessWidget {
-  const _ProductDropdown({
-    required this.product,
-    required this.products,
-    required this.onChanged,
+class NewSaleScreen extends StatefulWidget {
+  const NewSaleScreen({
+    super.key,
+    required this.inventoryRepository,
+    required this.salesRepository,
   });
 
-  final String product;
-  final List<String> products;
-  final ValueChanged<String?> onChanged;
+  final InventoryRepository inventoryRepository;
+  final SalesRepository salesRepository;
+
+  @override
+  State<NewSaleScreen> createState() => _NewSaleScreenState();
+}
+
+class _NewSaleScreenState extends State<NewSaleScreen> {
+  final _catalogSearchController = TextEditingController();
+  final List<SaleCartItem> _cart = [];
+  final Set<String> _invalidCartItems = {};
+  late final Stream<List<Product>> _productsStream;
+  String _catalogSearch = '';
+  SackSize? _sizeFilter;
+  SalePaymentMethod _paymentMethod = SalePaymentMethod.cash;
+  int _stage = 0;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _productsStream = widget.inventoryRepository.watchProducts();
+  }
+
+  @override
+  void dispose() {
+    _catalogSearchController.dispose();
+    super.dispose();
+  }
+
+  void _message(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _cartItemKey(SaleCartItem item) =>
+      '${item.productId}_${item.sackSize.kilograms}';
+
+  int _availableToAdd(Product product, SackSize size) {
+    final inCart = _cart
+        .where((item) => item.productId == product.id && item.sackSize == size)
+        .fold<int>(0, (total, item) => total + item.quantitySacks);
+    final remaining = product.stockSacksFor(size).floor() - inCart;
+    return remaining > 0 ? remaining : 0;
+  }
+
+  Future<void> _promptAddToCart(Product product, SackSize size) async {
+    final available = _availableToAdd(product, size);
+    if (available < 1) {
+      _message('No more ${size.label} sacks are available to add.');
+      return;
+    }
+
+    final quantity = await showDialog<int>(
+      context: context,
+      barrierColor: AppColors.navy.withValues(alpha: 0.72),
+      builder: (dialogContext) {
+        var quantity = 1;
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final isValid = quantity > 0 && quantity <= available;
+            return AlertDialog(
+              backgroundColor: AppColors.surface,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: const Text(
+                'Add to cart',
+                style: TextStyle(
+                  color: AppColors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    product.name,
+                    style: const TextStyle(
+                      color: AppColors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${size.label} · ${_priceLabel(product, size)}',
+                    style: const TextStyle(color: AppColors.mist, fontSize: 12),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    key: const ValueKey('add-to-cart-quantity'),
+                    initialValue: '1',
+                    autofocus: true,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    style: const TextStyle(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    decoration: _saleInputDecoration(hint: 'Quantity in sacks')
+                        .copyWith(
+                          labelText: 'Quantity in sacks',
+                          helperText: 'Available to add: $available sacks',
+                          errorText: quantity <= 0 || quantity > available
+                              ? 'Enter 1 to $available sacks'
+                              : null,
+                        ),
+                    onChanged: (value) => setDialogState(
+                      () => quantity = int.tryParse(value) ?? 0,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: isValid
+                      ? () => Navigator.pop(dialogContext, quantity)
+                      : null,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: AppColors.navy,
+                  ),
+                  child: const Text('Add to cart'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (quantity != null && mounted) _addItem(product, size, quantity);
+  }
+
+  void _addItem(Product product, SackSize size, int quantity) {
+    try {
+      final updated = SalesCalculator.addItem(
+        cart: _cart,
+        product: product,
+        sackSize: size,
+        quantitySacks: quantity,
+      );
+      setState(() {
+        _cart
+          ..clear()
+          ..addAll(updated);
+        _invalidCartItems.remove('${product.id}_${size.kilograms}');
+      });
+    } on ArgumentError catch (error) {
+      _message(error.message.toString());
+    }
+  }
+
+  void _editCartQuantity(int index, String rawValue, Product? product) {
+    final item = _cart[index];
+    final key = _cartItemKey(item);
+    final quantity = int.tryParse(rawValue);
+    final maxQuantity = product?.stockSacksFor(item.sackSize).floor() ?? 0;
+    if (quantity == null ||
+        quantity < 1 ||
+        quantity > maxQuantity ||
+        product == null) {
+      setState(() => _invalidCartItems.add(key));
+      return;
+    }
+    try {
+      final updated = SalesCalculator.updateQuantity(
+        cart: _cart,
+        index: index,
+        quantitySacks: quantity,
+        product: product,
+      );
+      setState(() {
+        _invalidCartItems.remove(key);
+        _cart
+          ..clear()
+          ..addAll(updated);
+      });
+    } on ArgumentError catch (error) {
+      setState(() => _invalidCartItems.add(key));
+      _message(error.message.toString());
+    }
+  }
+
+  void _removeCartItem(int index) {
+    setState(() {
+      _invalidCartItems.remove(_cartItemKey(_cart[index]));
+      _cart.removeAt(index);
+    });
+  }
+
+  void _goToStage(int stage) {
+    FocusScope.of(context).unfocus();
+    setState(() => _stage = stage);
+  }
+
+  Future<void> _completeSale() async {
+    if (_submitting || _cart.isEmpty || _invalidCartItems.isNotEmpty) return;
+    setState(() => _submitting = true);
+    try {
+      await widget.salesRepository.completeSale(
+        items: List.unmodifiable(_cart),
+        paymentMethod: _paymentMethod,
+        customer: null,
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    } on SalesException catch (error) {
+      _message(error.message);
+    } on FirebaseException catch (error) {
+      _message(error.message ?? 'Sale could not be completed.');
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: AppColors.sage,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: product,
-          isExpanded: true,
-          isDense: true,
-          itemHeight: 48,
-          borderRadius: BorderRadius.circular(14),
-          dropdownColor: AppColors.surfaceRaised,
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: AppColors.navy.withValues(alpha: 0.6),
+    final titles = ['New Sale', 'Shopping Cart', 'Payment'];
+    return PopScope(
+      canPop: _stage == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _stage > 0) _goToStage(_stage - 1);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.navy,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: AppColors.navy,
+          leading: IconButton(
+            onPressed: () {
+              if (_stage == 0) {
+                Navigator.of(context).pop();
+              } else {
+                _goToStage(_stage - 1);
+              }
+            },
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.white),
           ),
-          style: const TextStyle(
+          title: Text(titles[_stage]),
+          iconTheme: const IconThemeData(color: AppColors.white),
+          titleTextStyle: const TextStyle(
             color: AppColors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
           ),
-          selectedItemBuilder: (context) => [
-            for (final item in products)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  item,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _fieldTextStyle,
+        ),
+        body: StreamBuilder<List<Product>>(
+          stream: _productsStream,
+          builder: (context, productSnapshot) {
+            if (productSnapshot.hasError) {
+              return _InlineState(
+                icon: Icons.error_outline_rounded,
+                message: 'Active products could not be loaded.',
+                action: TextButton(
+                  onPressed: () => setState(() {}),
+                  child: const Text('Retry'),
                 ),
-              ),
-          ],
-          items: [
-            for (final item in products)
-              DropdownMenuItem<String>(value: item, child: Text(item)),
-          ],
-          onChanged: onChanged,
+              );
+            }
+            if (!productSnapshot.hasData) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.accent),
+              );
+            }
+            final products = productSnapshot.data!
+                .where((product) => !product.isArchived)
+                .toList();
+            return switch (_stage) {
+              0 => _buildCatalog(products),
+              1 => _buildCart(products),
+              _ => _buildPayment(),
+            };
+          },
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            color: AppColors.navy,
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+            child: _buildStageAction(),
+          ),
         ),
       ),
     );
   }
-}
 
-class _TotalAmountBox extends StatelessWidget {
-  const _TotalAmountBox({required this.value});
+  Widget _buildCatalog(List<Product> products) {
+    final query = _catalogSearch.trim().toLowerCase();
+    final options = <({Product product, SackSize size})>[];
+    for (final product in products) {
+      if (query.isNotEmpty && !product.name.toLowerCase().contains(query)) {
+        continue;
+      }
+      for (final size in product.sackSizes) {
+        if (_sizeFilter == null || _sizeFilter == size) {
+          options.add((product: product, size: size));
+        }
+      }
+    }
 
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.32)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.payments_rounded, size: 18, color: AppColors.accent),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                maxLines: 1,
-                style: const TextStyle(
-                  color: AppColors.accent,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          const Text(
-            'PHP',
-            style: TextStyle(
-              color: AppColors.mist,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.8,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        const Expanded(
-          child: Text(
-            'Recent Transactions',
-            style: TextStyle(
-              color: AppColors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
+          child: _SearchInput(
+            controller: _catalogSearchController,
+            hintText: 'Search products',
+            onChanged: (value) => setState(() => _catalogSearch = value),
           ),
         ),
-        Container(
-          height: 22,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.sage.withValues(alpha: 0.12)),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+          child: Row(
+            children: [
+              _sizeFilterChip('All sizes', null),
+              const SizedBox(width: 8),
+              _sizeFilterChip('25 kg', SackSize.kg25),
+              const SizedBox(width: 8),
+              _sizeFilterChip('50 kg', SackSize.kg50),
+            ],
           ),
-          child: Center(
-            child: Text(
-              '$count ${count == 1 ? 'record' : 'records'}',
-              style: const TextStyle(
-                color: AppColors.sage,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
+        ),
+        Expanded(
+          child: options.isEmpty
+              ? _InlineState(
+                  icon: Icons.inventory_2_outlined,
+                  message: products.isEmpty
+                      ? 'Add active products in Inventory first.'
+                      : 'No products match your search and sack-size filter.',
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(18, 2, 18, 16),
+                  itemCount: options.length,
+                  itemBuilder: (context, index) {
+                    final option = options[index];
+                    final product = option.product;
+                    final size = option.size;
+                    final price = product.sellingPrice(size);
+                    final canAdd =
+                        SalesCalculator.hasUsableSackStock(product) &&
+                        _availableToAdd(product, size) > 0 &&
+                        price != null;
+                    return _SectionCard(
+                      title: product.name,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  size.label,
+                                  style: const TextStyle(
+                                    color: AppColors.sageLight,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  _stockLabel(product, size),
+                                  style: const TextStyle(
+                                    color: AppColors.mist,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _priceLabel(product, size),
+                                  style: const TextStyle(
+                                    color: AppColors.accent,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (!SalesCalculator.hasUsableSackStock(
+                                  product,
+                                )) ...[
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'Record stock separately for each supported size in Inventory.',
+                                    style: TextStyle(
+                                      color: AppColors.danger,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton.icon(
+                            onPressed: canAdd
+                                ? () => _promptAddToCart(product, size)
+                                : null,
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: const Text('Add product'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sizeFilterChip(String label, SackSize? size) => ChoiceChip(
+    label: Text(label),
+    selected: _sizeFilter == size,
+    onSelected: (_) => setState(() => _sizeFilter = size),
+    selectedColor: AppColors.accent,
+    backgroundColor: AppColors.surface,
+    labelStyle: TextStyle(
+      color: _sizeFilter == size ? AppColors.navy : AppColors.mist,
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+    ),
+    side: BorderSide(color: AppColors.sage.withValues(alpha: 0.18)),
+  );
+
+  Widget _buildCart(List<Product> products) {
+    if (_cart.isEmpty) {
+      return _InlineState(
+        icon: Icons.shopping_cart_outlined,
+        message: 'Your cart is empty.',
+        action: TextButton(
+          onPressed: () => _goToStage(0),
+          child: const Text('Browse products'),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+      children: [
+        _SectionCard(
+          title: 'Items · ${formatSacks(SalesCalculator.totalSacks(_cart))}',
+          child: Column(
+            children: [
+              for (var index = 0; index < _cart.length; index++)
+                _CartLineEditor(
+                  key: ValueKey(_cartItemKey(_cart[index])),
+                  item: _cart[index],
+                  stock: products
+                      .where((product) => product.id == _cart[index].productId)
+                      .firstOrNull
+                      ?.stockSacksFor(_cart[index].sackSize)
+                      .floor(),
+                  invalid: _invalidCartItems.contains(
+                    _cartItemKey(_cart[index]),
+                  ),
+                  onQuantityChanged: (value) => _editCartQuantity(
+                    index,
+                    value,
+                    products
+                        .where(
+                          (product) => product.id == _cart[index].productId,
+                        )
+                        .firstOrNull,
+                  ),
+                  onRemove: () => _removeCartItem(index),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _SectionCard(
+          title: 'Order total',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _DetailRow(
+                'Total sacks',
+                formatSacks(SalesCalculator.totalSacks(_cart)),
               ),
-            ),
+              _DetailRow(
+                'Grand total',
+                formatPeso(SalesCalculator.grandTotal(_cart)),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
-}
 
-class _RecentTransactionCard extends StatelessWidget {
-  const _RecentTransactionCard({required this.transaction});
-
-  final _RecentTransaction transaction;
-
-  @override
-  Widget build(BuildContext context) {
-    final isSale = transaction.isSale;
-    final accentColor = isSale ? AppColors.sage : AppColors.accent;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: accentColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              isSale ? Icons.south_west_rounded : Icons.north_east_rounded,
-              size: 18,
-              color: accentColor,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  transaction.product,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
+  Widget _buildPayment() => ListView(
+    padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+    children: [
+      _SectionCard(
+        title:
+            'Sale summary · ${formatSacks(SalesCalculator.totalSacks(_cart))}',
+        child: Column(
+          children: [
+            for (final item in _cart)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _TypePill(type: transaction.type),
-                    const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
-                        '${transaction.quantityKg} kg · ${transaction.when}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.mist,
-                          fontSize: 10.5,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.productName,
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${item.sackSize.label} · ${item.quantitySacks} sacks × ${formatPeso(item.pricePerSack)}',
+                            style: const TextStyle(
+                              color: AppColors.mist,
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      formatPeso(item.subtotal),
+                      style: const TextStyle(
+                        color: AppColors.sage,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
                 ),
+              ),
+            const Divider(color: AppColors.mistDim),
+            _DetailRow(
+              'Grand total',
+              formatPeso(SalesCalculator.grandTotal(_cart)),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      _SectionCard(
+        title: 'Payment method',
+        child: Column(
+          children: [
+            _PaymentOption(
+              title: 'Cash',
+              subtitle: 'Paid in full at checkout',
+              selected: _paymentMethod == SalePaymentMethod.cash,
+              onTap: () =>
+                  setState(() => _paymentMethod = SalePaymentMethod.cash),
+            ),
+            _PaymentOption(
+              title: 'Credit',
+              subtitle: 'Record full amount as receivable',
+              selected: _paymentMethod == SalePaymentMethod.credit,
+              onTap: () =>
+                  setState(() => _paymentMethod = SalePaymentMethod.credit),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _buildStageAction() {
+    final totalSacks = SalesCalculator.totalSacks(_cart);
+    final disabled =
+        _submitting || _cart.isEmpty || _invalidCartItems.isNotEmpty;
+    final label = switch (_stage) {
+      0 => 'Go to Cart · ${formatSacks(totalSacks)}',
+      1 => 'Checkout · ${formatPeso(SalesCalculator.grandTotal(_cart))}',
+      _ => 'Complete Sale · ${formatPeso(SalesCalculator.grandTotal(_cart))}',
+    };
+    return FilledButton(
+      onPressed: disabled
+          ? null
+          : () {
+              if (_stage < 2) {
+                _goToStage(_stage + 1);
+              } else {
+                _completeSale();
+              }
+            },
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.accent,
+        foregroundColor: AppColors.navy,
+        minimumSize: const Size.fromHeight(50),
+      ),
+      child: _submitting
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+class _CartLineEditor extends StatelessWidget {
+  const _CartLineEditor({
+    super.key,
+    required this.item,
+    required this.stock,
+    required this.invalid,
+    required this.onQuantityChanged,
+    required this.onRemove,
+  });
+
+  final SaleCartItem item;
+  final int? stock;
+  final bool invalid;
+  final ValueChanged<String> onQuantityChanged;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 9),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceRaised,
+      borderRadius: BorderRadius.circular(13),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.productName,
+                    style: const TextStyle(
+                      color: AppColors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${item.sackSize.label} · ${formatPeso(item.pricePerSack)} / sack',
+                    style: const TextStyle(
+                      color: AppColors.mist,
+                      fontSize: 10.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: onRemove,
+              icon: const Icon(Icons.delete_outline_rounded),
+              color: AppColors.danger,
+              tooltip: 'Remove product',
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            SizedBox(
+              width: 104,
+              child: TextFormField(
+                initialValue: '${item.quantitySacks}',
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: _saleInputDecoration(hint: 'Sacks').copyWith(
+                  labelText: 'Quantity',
+                  errorText: invalid ? 'Check stock' : null,
+                ),
+                onChanged: onQuantityChanged,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Available: ${stock == null ? 'unavailable' : '$stock sacks'}',
+                style: const TextStyle(color: AppColors.mist, fontSize: 10.5),
+              ),
+            ),
+            Text(
+              formatPeso(item.subtotal),
+              style: const TextStyle(
+                color: AppColors.accent,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+String _stockLabel(Product product, SackSize size) {
+  if (!_hasExplicitSackStock(product, size) && product.sackSizes.length > 1) {
+    return 'Stock not set for this size';
+  }
+  final stock = product.stockSacksFor(size);
+  final status = stock <= 0
+      ? ' · Out of stock'
+      : product.isLowStockFor(size)
+      ? ' · Low stock'
+      : '';
+  return 'Stock: ${formatSacks(stock)}$status';
+}
+
+String _priceLabel(Product product, SackSize size) {
+  final price = product.sellingPrice(size);
+  return price == null ? 'Price not set' : '${formatPeso(price)} / sack';
+}
+
+bool _hasExplicitSackStock(Product product, SackSize size) =>
+    size == SackSize.kg25
+    ? product.stock25KgSacks != null
+    : product.stock50KgSacks != null;
+
+class _PaymentOption extends StatelessWidget {
+  const _PaymentOption({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              color: selected ? AppColors.accent : AppColors.mist,
+              size: 21,
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 13)),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.mist,
+                      fontSize: 10.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(15),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 12),
+        child,
+      ],
+    ),
+  );
+}
+
+InputDecoration _saleInputDecoration({String? hint}) => InputDecoration(
+  hintText: hint,
+  hintStyle: TextStyle(color: AppColors.navy.withValues(alpha: 0.55)),
+  filled: true,
+  fillColor: AppColors.sage,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide.none,
+  ),
+);
+
+class SaleDetailsScreen extends StatefulWidget {
+  const SaleDetailsScreen({
+    super.key,
+    required this.sale,
+    required this.salesRepository,
+  });
+
+  final SaleTransaction sale;
+  final SalesRepository salesRepository;
+
+  @override
+  State<SaleDetailsScreen> createState() => _SaleDetailsScreenState();
+}
+
+class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
+  final _voidReasonController = TextEditingController();
+  bool _voiding = false;
+
+  @override
+  void dispose() {
+    _voidReasonController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _voidSale() async {
+    _voidReasonController.clear();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surfaceRaised,
+        title: const Text('Void this sale?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Inventory will be restored and the receivable reversed. This cannot be undone.',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _voidReasonController,
+              maxLines: 3,
+              decoration: _saleInputDecoration(hint: 'Required reason'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (_voidReasonController.text.trim().isEmpty) return;
+              Navigator.pop(context, _voidReasonController.text.trim());
+            },
+            child: const Text('Void sale'),
+          ),
+        ],
+      ),
+    );
+    if (reason == null || !mounted) return;
+
+    setState(() => _voiding = true);
+    try {
+      await widget.salesRepository.voidSale(
+        saleId: widget.sale.id,
+        reason: reason,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Sale voided and stock restored.')),
+        );
+        Navigator.of(context).pop();
+      }
+    } on SalesException catch (error) {
+      _showError(error.message);
+    } on FirebaseException catch (error) {
+      _showError(error.message ?? 'Sale could not be voided.');
+    } finally {
+      if (mounted) setState(() => _voiding = false);
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sale = widget.sale;
+    final isVoided = sale.status == SaleStatus.voided;
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: AppColors.navy,
+        title: const Text('Sale details'),
+        iconTheme: const IconThemeData(color: AppColors.white),
+        titleTextStyle: const TextStyle(
+          color: AppColors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+        children: [
+          _SectionCard(
+            title: sale.transactionNumber,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _DetailRow(
+                  'Date',
+                  formatMovementDateTime(sale.transactionDate),
+                ),
+                _DetailRow(
+                  'Payment',
+                  '${sale.paymentMethod == SalePaymentMethod.cash ? 'Cash' : 'Credit'} · '
+                      '${sale.paymentStatus == SalePaymentStatus.paid ? 'Paid' : 'Unpaid'}',
+                ),
+                _DetailRow('Status', isVoided ? 'Voided' : 'Completed'),
+                if (isVoided && sale.voidReason != null)
+                  _DetailRow('Void reason', sale.voidReason!),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            transaction.amount,
-            style: TextStyle(
-              color: isSale ? AppColors.sage : AppColors.accent,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+          const SizedBox(height: 12),
+          _SectionCard(
+            title: 'Items · ${formatSacks(sale.totalSacks)}',
+            child: Column(
+              children: [
+                for (final item in sale.items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.productName,
+                                style: const TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                '${item.sackSize.label} · ${item.quantitySacks} sacks × '
+                                '${formatPeso(item.pricePerSack)}',
+                                style: const TextStyle(
+                                  color: AppColors.mist,
+                                  fontSize: 10.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          formatPeso(item.subtotal),
+                          style: const TextStyle(
+                            color: AppColors.sage,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                const Divider(color: AppColors.mistDim),
+                _DetailRow('Grand total', formatPeso(sale.grandTotal)),
+                if (sale.paymentStatus == SalePaymentStatus.unpaid)
+                  _DetailRow(
+                    'Receivable',
+                    isVoided
+                        ? formatPeso(0)
+                        : formatPeso(sale.receivableAmount),
+                  ),
+              ],
             ),
           ),
+          if (!isVoided) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _voiding ? null : _voidSale,
+              icon: _voiding
+                  ? const SizedBox(
+                      width: 17,
+                      height: 17,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.block_rounded),
+              label: const Text('Void sale'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.danger,
+                minimumSize: const Size.fromHeight(48),
+                side: BorderSide(
+                  color: AppColors.danger.withValues(alpha: 0.45),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _TypePill extends StatelessWidget {
-  const _TypePill({required this.type});
+class _DetailRow extends StatelessWidget {
+  const _DetailRow(this.label, this.value);
 
-  final _TxType type;
+  final String label;
+  final String value;
 
   @override
-  Widget build(BuildContext context) {
-    final isSale = type == _TxType.sale;
-    final color = isSale ? AppColors.sage : AppColors.accent;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.28)),
-      ),
-      child: Text(
-        isSale ? 'Sale' : 'Purchase',
-        style: TextStyle(
-          color: color,
-          fontSize: 8.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.2,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            label,
+            style: const TextStyle(color: AppColors.mist, fontSize: 11),
+          ),
         ),
-      ),
-    );
-  }
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.white,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

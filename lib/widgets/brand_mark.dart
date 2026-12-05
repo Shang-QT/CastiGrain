@@ -4,9 +4,13 @@ import '../theme/app_theme.dart';
 
 /// Rounded sage badge containing a stylised rice grain.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 76});
+  const BrandMark({super.key, this.size = 76, this.scaleShadow = false});
 
   final double size;
+
+  /// When true, the drop shadow scales with [size] instead of using the
+  /// default header proportions.
+  final bool scaleShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +27,8 @@ class BrandMark extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.sage.withValues(alpha: 0.22),
-            blurRadius: 34,
-            offset: const Offset(0, 14),
+            blurRadius: scaleShadow ? size * 0.45 : 34,
+            offset: scaleShadow ? Offset(0, size * 0.18) : const Offset(0, 14),
           ),
         ],
       ),

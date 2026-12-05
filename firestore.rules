@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isNonEmptyString(value) {
+      return value is string && value.size() > 0 && value.size() <= 160;
+    }
+
+    function isNonNegativeNumber(value) {
+      return value is number && value >= 0;
+    }
+
+    function validSale(data) {
+      return isNonEmptyString(data.transactionNumber)
+        && data.transactionDate is timestamp
+        && data.createdAt is timestamp
+        && (data.customerId == null || data.customerId is string)
+        && (data.customerName == null || data.customerName is string)
+        && (data.customerPhone == null || data.customerPhone is string)
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() <= 100
+        && isNonNegativeNumber(data.grandTotal)
+        && data.paymentMethod in ['Cash', 'Credit']
+        && data.paymentStatus in ['Paid', 'Unpaid']
+        && (
+          (data.paymentMethod == 'Cash'
+            && data.paymentStatus == 'Paid'
+            && data.receivableAmount == 0)
+          || (data.paymentMethod == 'Credit'
+            && data.paymentStatus == 'Unpaid'
+            && data.receivableAmount == data.grandTotal)
+        )
+        && data.financialEffectsReversed == false
+        && data.status == 'Completed';
+    }
+
+    function hasValidSackSizes(sizes) {
+      return sizes is list
+        && sizes.size() >= 1
+        && sizes.size() <= 2
+        && (sizes[0] == 25 || sizes[0] == 50)
+        && (
+          sizes.size() == 1
+          || (
+            sizes[1] != sizes[0]
+            && (sizes[1] == 25 || sizes[1] == 50)
+          )
+        );
+    }
+
+    function validProduct(data) {
+      return isNonEmptyString(data.name)
+        && hasValidSackSizes(data.sackSizes)
+        && isNonNegativeNumber(data.stockKg)
+        && (
+          data.weightedAverageCostPerKg == null
+          || isNonNegativeNumber(data.weightedAverageCostPerKg)
+        )
+        && (
+          data.sellingPrice25Kg == null
+          || isNonNegativeNumber(data.sellingPrice25Kg)
+        )
+        && (
+          data.sellingPrice50Kg == null
+          || isNonNegativeNumber(data.sellingPrice50Kg)
+        )
+        && (
+          data.stock25KgSacks == null
+          || isNonNegativeNumber(data.stock25KgSacks)
+        )
+        && (
+          data.stock50KgSacks == null
+          || isNonNegativeNumber(data.stock50KgSacks)
+        )
+        && data.isArchived is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validMovement(data) {
+      return isNonEmptyString(data.productId)
+        && isNonEmptyString(data.productName)
+        && data.type in ['opening', 'received', 'deducted', 'adjustment', 'damaged']
+        && data.quantityKg is number
+        && data.quantityKg != 0
+        && (data.quantitySacks == null || data.quantitySacks is number)
+        && (
+          data.sackSizeKg == null
+          || data.sackSizeKg == 25
+          || data.sackSizeKg == 50
+        )
+        && isNonNegativeNumber(data.previousStockKg)
+        && isNonNegativeNumber(data.newStockKg)
+        && data.createdAt is timestamp
+        && (data.reason == null || data.reason is string)
+        && (data.referenceType == null || data.referenceType is string)
+        && (data.referenceId == null || data.referenceId is string)
+        && (
+          data.unitCostPerKg == null
+          || isNonNegativeNumber(data.unitCostPerKg)
+        )
+        && (
+          data.weightedAverageCostPerKg == null
+          || isNonNegativeNumber(data.weightedAverageCostPerKg)
+        );
+    }
+
+    // Inventory can be read and changed only by an authenticated account.
+    // Registration is currently open, so every registered account can act as
+    // an inventory user. See the README for the remaining authorization gap.
+    match /products/{productId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && validProduct(request.resource.data);
+      allow update: if isSignedIn()
+        && validProduct(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'sackSizes',
+          'stockKg',
+          'weightedAverageCostPerKg',
+          'sellingPrice25Kg',
+          'sellingPrice50Kg',
+          'stock25KgSacks',
+          'stock50KgSacks',
+          'isArchived',
+          'updatedAt'
+        ]);
+      // Only archived products can be permanently deleted.
+      allow delete: if isSignedIn() && resource.data.isArchived == true;
+    }
+
+    // Movement records are append-only. Corrections must create a new
+    // adjustment or reversal record.
+    match /stock_movements/{movementId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && validMovement(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Customer profiles may be maintained by a separate workflow. Sales only
+    // needs read access to show a selectable customer and snapshot their name.
+    match /customers/{customerId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /sales/{saleId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && validSale(request.resource.data);
+      allow update: if isSignedIn()
+        && resource.data.status == 'Completed'
+        && request.resource.data.status == 'Voided'
+        && request.resource.data.voidReason is string
+        && request.resource.data.voidReason.size() > 0
+        && request.resource.data.voidedAt is timestamp
+        && request.resource.data.financialEffectsReversed == true
+        && request.resource.data.receivableAmount == 0
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'voidReason',
+          'voidedAt',
+          'financialEffectsReversed',
+          'receivableAmount'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

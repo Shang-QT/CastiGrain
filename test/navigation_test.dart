@@ -6,6 +6,9 @@ import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 import 'package:castigrain/widgets/app_bottom_nav.dart';
 
+import 'support/fake_inventory_repository.dart';
+import 'support/fake_sales_repository.dart';
+
 void main() {
   Future<void> pumpShell(
     WidgetTester tester, {
@@ -16,13 +19,29 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.dark, home: const MainShell()),
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: MainShell(
+          inventoryRepository: FakeInventoryRepository.seeded(),
+          salesRepository: FakeSalesRepository(),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
 
   int selectedIndex(WidgetTester tester) =>
       tester.widget<AppBottomNav>(find.byType(AppBottomNav)).selectedIndex;
+
+  Future<void> tapTab(WidgetTester tester, String label) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppBottomNav),
+        matching: find.text(label),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('switches between all four screens', (tester) async {
     await pumpShell(tester);
@@ -31,29 +50,26 @@ void main() {
     expect(find.text('Good Day, Admin!'), findsOneWidget);
     expect(selectedIndex(tester), 0);
 
-    await tester.tap(find.text('Inventory'));
-    await tester.pumpAndSettle();
+    await tapTab(tester, 'Inventory');
 
-    expect(find.text('STOCK MANAGEMENT'), findsOneWidget);
+    expect(selectedIndex(tester), 1);
+    expect(find.text('Rice Products'), findsOneWidget);
     expect(find.text('Dinorado Rice'), findsOneWidget);
     expect(selectedIndex(tester), 1);
 
-    await tester.tap(find.text('Transactions'));
-    await tester.pumpAndSettle();
+    await tapTab(tester, 'Transactions');
 
-    expect(find.text('SALES & PURCHASES'), findsOneWidget);
-    expect(find.text('Recent Transactions'), findsOneWidget);
+    expect(find.text('TRANSACTIONS'), findsOneWidget);
+    expect(find.text('Sales history'), findsOneWidget);
     expect(selectedIndex(tester), 2);
 
-    await tester.tap(find.text('Accounting'));
-    await tester.pumpAndSettle();
+    await tapTab(tester, 'Accounting');
 
     expect(find.text('FINANCIALS'), findsOneWidget);
     expect(find.text('Receivables'), findsOneWidget);
     expect(selectedIndex(tester), 3);
 
-    await tester.tap(find.text('Dashboard'));
-    await tester.pumpAndSettle();
+    await tapTab(tester, 'Dashboard');
 
     expect(find.text('Good Day, Admin!'), findsOneWidget);
     expect(selectedIndex(tester), 0);
@@ -62,24 +78,19 @@ void main() {
   testWidgets('navigation works in both directions', (tester) async {
     await pumpShell(tester);
 
-    await tester.tap(find.text('Accounting'));
-    await tester.pumpAndSettle();
+    await tapTab(tester, 'Accounting');
     expect(find.text('FINANCIALS'), findsOneWidget);
 
-    await tester.tap(find.text('Inventory'));
-    await tester.pumpAndSettle();
-    expect(find.text('STOCK MANAGEMENT'), findsOneWidget);
+    await tapTab(tester, 'Inventory');
+    expect(find.text('Rice Products'), findsOneWidget);
 
-    await tester.tap(find.text('Transactions'));
-    await tester.pumpAndSettle();
-    expect(find.text('SALES & PURCHASES'), findsOneWidget);
+    await tapTab(tester, 'Transactions');
+    expect(find.text('TRANSACTIONS'), findsOneWidget);
 
-    await tester.tap(find.text('Dashboard'));
-    await tester.pumpAndSettle();
+    await tapTab(tester, 'Dashboard');
     expect(find.text('Good Day, Admin!'), findsOneWidget);
 
-    await tester.tap(find.text('Inventory'));
-    await tester.pumpAndSettle();
+    await tapTab(tester, 'Inventory');
     expect(find.text('Dinorado Rice'), findsOneWidget);
   });
 
@@ -91,7 +102,7 @@ void main() {
     await tester.tap(find.text('View all').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('STOCK MANAGEMENT'), findsOneWidget);
+    expect(find.text('Rice Products'), findsOneWidget);
     expect(find.text('Dinorado Rice'), findsOneWidget);
     expect(selectedIndex(tester), 1);
   });
@@ -108,9 +119,13 @@ void main() {
       'Accounting',
       'Dashboard',
     ]) {
-      await tester.tap(find.text(tab));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: '$tab overflowed');
+      await tapTab(tester, tab);
+      final exception = tester.takeException();
+      expect(
+        exception,
+        isNull,
+        reason: exception?.toStringDeep() ?? '$tab overflowed',
+      );
     }
   });
 }

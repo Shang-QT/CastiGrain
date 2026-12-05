@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
+import 'support/fake_inventory_repository.dart';
+
 void main() {
   Future<void> pumpDashboard(
     WidgetTester tester, {
@@ -14,7 +16,10 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.dark, home: const MainShell()),
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: MainShell(inventoryRepository: FakeInventoryRepository.seeded()),
+      ),
     );
     await tester.pumpAndSettle();
   }

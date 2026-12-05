@@ -1,4 +1,4 @@
-package com.example.castigrain
+package com.shangqt.castigrain
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "castigrain",
+          "appId": "1:490990898791:android:2d15b0f44d2d1892ad8ec2",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "castigrain",
+          "configurations": {
+            "android": "1:490990898791:android:2d15b0f44d2d1892ad8ec2"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,18 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:castigrain/main.dart';
 
+import 'support/fake_inventory_repository.dart';
+
 void main() {
   Future<void> pumpLogin(
     WidgetTester tester, {
     Size size = const Size(390, 844),
+    Future<void> Function(String email, String password)?
+    signInWithEmailAndPassword,
+    Future<void> Function(String email)? sendPasswordResetEmail,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const CastiGrainApp());
+    await tester.pumpWidget(
+      CastiGrainApp(
+        signInWithEmailAndPassword: signInWithEmailAndPassword,
+        sendPasswordResetEmail: sendPasswordResetEmail,
+        inventoryRepository: FakeInventoryRepository.seeded(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -21,8 +34,8 @@ void main() {
 
     expect(find.text('Casti'), findsOneWidget);
     expect(find.text('Grain'), findsOneWidget);
-    expect(find.text('Welcome Back!'), findsOneWidget);
-    expect(find.text('Email or username'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('Email address'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Forgot Password?'), findsOneWidget);
     expect(find.text('Log In'), findsOneWidget);
@@ -58,12 +71,16 @@ void main() {
     await tester.tap(find.text('Log In'));
     await tester.pump();
 
-    expect(find.text('Enter your email or username'), findsOneWidget);
+    expect(find.text('Enter your email address'), findsOneWidget);
     expect(find.text('Enter your password'), findsOneWidget);
   });
 
   testWidgets('signs in with valid credentials', (tester) async {
-    await pumpLogin(tester);
+    final signIn = Completer<void>();
+    await pumpLogin(
+      tester,
+      signInWithEmailAndPassword: (_, _) => signIn.future,
+    );
 
     await tester.enterText(
       find.byType(TextFormField).at(0),
@@ -75,14 +92,14 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 900));
+    signIn.complete();
     await tester.pumpAndSettle();
 
     expect(find.text('Good Day, Admin!'), findsOneWidget);
   });
 
   testWidgets('navigates between dashboard and inventory', (tester) async {
-    await pumpLogin(tester);
+    await pumpLogin(tester, signInWithEmailAndPassword: (_, _) async {});
 
     await tester.enterText(
       find.byType(TextFormField).at(0),
@@ -90,7 +107,6 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
     await tester.tap(find.text('Log In'));
-    await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();
 
     expect(find.text('Good Day, Admin!'), findsOneWidget);
@@ -118,6 +134,6 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Enter your email or username'), findsOneWidget);
+    expect(find.text('Enter your email address'), findsOneWidget);
   });
 }

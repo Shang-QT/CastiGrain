@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "490990898791",
+    "project_id": "castigrain",
+    "storage_bucket": "castigrain.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:490990898791:android:2d15b0f44d2d1892ad8ec2",
+        "android_client_info": {
+          "package_name": "com.shangqt.castigrain"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "490990898791-tvjoi348h07v6l680504m1r9tn4gc81v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shangqt.castigrain",
+            "certificate_hash": "ff4ed0d359cd5c2836db68583ad294065d7a95e3"
+          }
+        },
+        {
+          "client_id": "490990898791-t0qk99p3q58ih85jqmapsvv28s3785vn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvJ9WBV7MZnRpmYtPL0jjtvhvEg8aBQ70"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "490990898791-t0qk99p3q58ih85jqmapsvv28s3785vn.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

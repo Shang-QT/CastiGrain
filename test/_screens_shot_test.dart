@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
+import 'support/fake_inventory_repository.dart';
+import 'support/fake_sales_repository.dart';
+
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
   for (final path in paths) {
@@ -46,7 +49,11 @@ Future<void> _capture(
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
-        home: MainShell(initialIndex: index),
+        home: MainShell(
+          initialIndex: index,
+          inventoryRepository: FakeInventoryRepository.seeded(),
+          salesRepository: FakeSalesRepository(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
