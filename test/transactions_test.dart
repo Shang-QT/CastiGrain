@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/screens/transactions_screen.dart';
 import 'package:castigrain/models/sale.dart';
+import 'package:castigrain/screens/new_sale_screen.dart';
 import 'package:castigrain/theme/app_theme.dart';
+import 'package:castigrain/widgets/sale_widgets.dart';
 
+import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 import 'support/fake_sales_repository.dart';
 
@@ -22,6 +25,7 @@ void main() {
         home: MainShell(
           initialIndex: 2,
           inventoryRepository: FakeInventoryRepository.seeded(),
+          dashboardRepository: FakeDashboardRepository(),
           salesRepository: salesRepository,
         ),
       ),
@@ -30,20 +34,16 @@ void main() {
     return salesRepository;
   }
 
-  testWidgets('shows sales and leaves purchases unavailable', (tester) async {
+  testWidgets('shows the sales list with payment navigation', (tester) async {
     await pumpTransactions(tester);
 
     expect(find.text('Sales'), findsWidgets);
-    expect(find.text('Purchases'), findsOneWidget);
     expect(find.text('New Sale'), findsOneWidget);
-    expect(find.text('Sales history'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Paid'), findsOneWidget);
+    expect(find.text('Unpaid'), findsOneWidget);
     expect(find.text('No sales recorded yet.'), findsOneWidget);
-
-    await tester.tap(find.text('Purchases'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Purchases are not available yet.'), findsOneWidget);
-    expect(find.text('New Sale'), findsNothing);
+    expect(find.text('Purchases are not available yet.'), findsNothing);
   });
 
   testWidgets('new sale uses active inventory and sack quantities', (
@@ -56,12 +56,19 @@ void main() {
     expect(find.byType(NewSaleScreen), findsOneWidget);
     expect(find.text('Search products'), findsOneWidget);
     expect(find.text('All sizes'), findsOneWidget);
+    expect(find.text('Available Products'), findsOneWidget);
     expect(find.text('25 kg'), findsWidgets);
     expect(find.text('50 kg'), findsWidgets);
     expect(find.text('Add product'), findsWidgets);
     expect(find.text('Old Crop Rice'), findsNothing);
     expect(find.text('Price / kg'), findsNothing);
     expect(find.text('Quantity (kg)'), findsNothing);
+
+    final productCards = find.byType(SaleSectionCard);
+    expect(productCards, findsWidgets);
+    final firstCard = tester.getRect(productCards.at(0));
+    final secondCard = tester.getRect(productCards.at(1));
+    expect(secondCard.top - firstCard.bottom, 12);
   });
 
   testWidgets('catalog filters by sack size and cart shows locked prices', (
@@ -82,11 +89,12 @@ void main() {
 
     await tester.tap(find.text('Add product').first);
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(
-      tester.widget<AlertDialog>(find.byType(AlertDialog)).backgroundColor,
-      AppColors.surface,
+    expect(find.byKey(const ValueKey('add-to-cart-dialog')), findsOneWidget);
+    final quantityLabel = tester.getRect(find.text('Quantity'));
+    final quantityField = tester.getRect(
+      find.byKey(const ValueKey('add-to-cart-quantity')),
     );
+    expect(quantityLabel.bottom, lessThan(quantityField.top));
     await tester.enterText(
       find.byKey(const ValueKey('add-to-cart-quantity')),
       '2',
@@ -100,6 +108,9 @@ void main() {
     expect(find.textContaining('₱1,500.00 / sack'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.byType(TextFormField), findsOneWidget);
+    final cartQuantityLabel = tester.getRect(find.text('Quantity'));
+    final cartQuantityField = tester.getRect(find.byType(TextFormField));
+    expect(cartQuantityLabel.bottom, lessThan(cartQuantityField.top));
   });
 
   testWidgets('checkout records a complete credit sale', (tester) async {
@@ -143,7 +154,7 @@ void main() {
     expect(recordedSales.single.paymentStatus, SalePaymentStatus.unpaid);
     expect(recordedSales.single.customerName, isNull);
     expect(find.text('SAL-sale-1'), findsOneWidget);
-    expect(find.text('Unpaid'), findsOneWidget);
+    expect(find.text('Unpaid'), findsWidgets);
     expect(find.text('₱2,400.00'), findsOneWidget);
     expect(find.text('Walk-in'), findsNothing);
 
@@ -175,5 +186,44 @@ void main() {
     final voidedSale = await repository.watchSales().first;
     expect(voidedSale.single.status, SaleStatus.voided);
     expect(voidedSale.single.voidReason, 'Customer cancelled');
+  });
+
+  testWidgets('shopping cart and payment fit a compact screen', (tester) async {
+    tester.view.physicalSize = const Size(320, 720) * 3;
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: NewSaleScreen(
+          inventoryRepository: FakeInventoryRepository.seeded(),
+          salesRepository: FakeSalesRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Add product').first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Add to cart'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.textContaining('Go to Cart'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Shopping Cart'), findsOneWidget);
+    final quantityLabel = tester.getRect(find.text('Quantity'));
+    final quantityField = tester.getRect(find.byType(TextFormField));
+    expect(quantityLabel.bottom, lessThan(quantityField.top));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.textContaining('Checkout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payment method'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

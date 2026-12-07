@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/dashboard_repository.dart';
+import '../services/firestore_dashboard_repository.dart';
 import '../services/firestore_inventory_repository.dart';
+import '../services/firestore_purchase_repository.dart';
+import '../services/firestore_sales_repository.dart';
+import '../services/firestore_supplier_repository.dart';
 import '../services/inventory_repository.dart';
+import '../services/purchase_repository.dart';
+import '../services/sales_repository.dart';
+import '../services/supplier_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_bottom_nav.dart';
-import '../services/sales_repository.dart';
-import 'accounting_screen.dart';
 import 'add_product_screen.dart';
+import 'admin_settings_screen.dart';
 import 'dashboard_screen.dart';
 import 'inventory_screen.dart';
+import 'purchases_screen.dart';
 import 'transactions_screen.dart';
 
 /// Single parent navigation widget for the four main CastiGrain screens.
@@ -23,14 +31,20 @@ class MainShell extends StatefulWidget {
     this.initialIndex = 0,
     this.inventoryRepository,
     this.salesRepository,
+    this.dashboardRepository,
+    this.purchaseRepository,
+    this.supplierRepository,
   });
 
   final int initialIndex;
 
   /// Optional injected storage used by widget tests. Production falls back to
-  /// the Firestore repository.
+  /// the Firestore repositories.
   final InventoryRepository? inventoryRepository;
   final SalesRepository? salesRepository;
+  final DashboardRepository? dashboardRepository;
+  final PurchaseRepository? purchaseRepository;
+  final SupplierRepository? supplierRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -42,13 +56,31 @@ class _MainShellState extends State<MainShell> {
       : 0;
   late final InventoryRepository _inventoryRepository =
       widget.inventoryRepository ?? FirestoreInventoryRepository();
+  late final SalesRepository _salesRepository =
+      widget.salesRepository ?? FirestoreSalesRepository();
+  late final DashboardRepository _dashboardRepository =
+      widget.dashboardRepository ?? FirestoreDashboardRepository();
+  late final PurchaseRepository _purchaseRepository =
+      widget.purchaseRepository ?? FirestorePurchaseRepository();
+  late final SupplierRepository _supplierRepository =
+      widget.supplierRepository ?? FirestoreSupplierRepository();
+  int _unpaidPurchasesRequest = 0;
 
   static bool _isValidIndex(int index) =>
       index >= 0 && index < AppBottomNav.destinations.length;
 
   void _select(int index) {
     if (index == _selectedIndex) return;
-    setState(() => _selectedIndex = index);
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  void _openUnpaidPurchases() {
+    setState(() {
+      _selectedIndex = 3;
+      _unpaidPurchasesRequest++;
+    });
   }
 
   void _showMessage(String message) {
@@ -68,6 +100,15 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
+  Future<void> _openAdminSettings() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            AdminSettingsScreen(supplierRepository: _supplierRepository),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -78,22 +119,42 @@ class _MainShellState extends State<MainShell> {
       ),
       child: AppBackground(
         child: Scaffold(
-          extendBody: true,
+          extendBody: false,
           backgroundColor: Colors.transparent,
           body: IndexedStack(
             index: _selectedIndex,
             children: [
-              DashboardScreen(onOpenInventory: () => _select(1)),
+              DashboardScreen(
+                inventoryRepository: _inventoryRepository,
+                dashboardRepository: _dashboardRepository,
+                salesRepository: _salesRepository,
+                purchaseRepository: _purchaseRepository,
+                onOpenInventory: () => _select(1),
+                onOpenSales: () => _select(2),
+                onOpenPurchases: () => _select(3),
+                onOpenUnpaidPurchases: _openUnpaidPurchases,
+                onOpenSettings: _openAdminSettings,
+                isActive: _selectedIndex == 0,
+              ),
               InventoryScreen(
                 repository: _inventoryRepository,
                 onAddProduct: _openAddProduct,
+                onOpenSettings: _openAdminSettings,
               ),
               TransactionsScreen(
                 inventoryRepository: _inventoryRepository,
-                salesRepository: widget.salesRepository,
+                salesRepository: _salesRepository,
+                onOpenSettings: _openAdminSettings,
                 isActive: _selectedIndex == 2,
               ),
-              const AccountingScreen(),
+              PurchasesScreen(
+                inventoryRepository: _inventoryRepository,
+                purchaseRepository: _purchaseRepository,
+                supplierRepository: _supplierRepository,
+                onOpenSettings: _openAdminSettings,
+                isActive: _selectedIndex == 3,
+                unpaidRequest: _unpaidPurchasesRequest,
+              ),
             ],
           ),
           bottomNavigationBar: AppBottomNav(

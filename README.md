@@ -3,10 +3,11 @@
 A Flutter app for **CastiGrain**, a rice trading inventory and management app for
 rice store owners and administrators.
 
-Inventory is backed by Cloud Firestore. Authentication uses Firebase
-Authentication (email/password, registration, password reset, and Google
-Sign-In). Sales transactions are backed by Cloud Firestore. Dashboard and
-Accounting still use sample data; Purchases are not implemented.
+Inventory, Sales, Purchases, and Suppliers are backed by Cloud Firestore.
+Authentication uses Firebase Authentication (email/password, registration,
+password reset, and Google Sign-In). Dashboard still uses sample data. The
+Accounting screen remains in the codebase for existing content but is no longer
+part of the bottom navigation.
 
 ## Screens
 
@@ -23,7 +24,8 @@ Accounting still use sample data; Purchases are not implemented.
 
 - Header with the brand mark, notification bell, and admin avatar
 - Summary cards, recent transactions, and low-stock products
-- Floating bottom navigation: Dashboard, Inventory, Transactions, Accounting
+- Floating bottom navigation: Dashboard, Inventory, Sales, Purchases
+- The admin avatar opens Admin Settings for supplier management
 
 ### Inventory
 
@@ -52,6 +54,37 @@ Accounting still use sample data; Purchases are not implemented.
 Stock is stored in kilograms as the single source of truth. Sack quantities are
 converted to kilograms on entry, and equivalent sack counts are always
 calculated from the kilogram balance.
+
+### Purchases
+
+- The page title row, search field, filter button, and card spacing match the
+  Inventory screen
+- Search by reference, supplier, or product, with a receiving-status filter and
+  All / Paid / Unpaid payment navigation
+- New Purchase selects an existing supplier and lets the user add products at an
+  editable purchase cost per sack. The product step offers existing Inventory
+  products or a brand-new product name, and the sack size is chosen freely as
+  25 kg or 50 kg rather than being limited to the product's current sizes. A
+  product purchased in both 25 kg and 50 kg is kept as two separate cart lines
+- A brand-new product is created with zero stock when the purchase is saved. It
+  has no selling price until one is set in Inventory, and receiving the purchase
+  adds the purchased sacks and any newly used sack size
+- The purchase total is always `quantity × purchase cost per sack`. Selling
+  prices, weighted-average cost, and kilogram costing are never part of a
+  purchase
+- Saving creates a `Pending Receipt` purchase and does **not** change stock
+- Receiving is a single Firestore transaction: it verifies the purchase is still
+  pending, adds any purchased sack size the product did not support yet,
+  increments only the matching per-size sack fields, keeps the legacy kilogram
+  balance aligned, and appends `received` stock movements. Receiving is
+  idempotent and cannot be repeated
+- Cancelling is allowed only before receiving. Cancelled purchases stay in
+  history, never affect stock, and are shown only as cancelled records
+- Payment status (`Paid` / `Unpaid`) is independent from receiving status and can
+  be changed at any time, including after receiving or cancellation
+
+Supplier creation and editing live in Admin Settings. The Purchases flow only
+selects from the suppliers maintained there.
 
 ## Data model
 
@@ -94,8 +127,8 @@ documents, are ignored.
 | `previousStockKg`          | number    | Stock before the movement                        |
 | `newStockKg`               | number    | Stock after the movement                         |
 | `reason`                   | string?   | User note or reference                           |
-| `referenceType`            | string?   | Reserved for future Purchases/Sales references   |
-| `referenceId`              | string?   | Reserved for future Purchases/Sales references   |
+| `referenceType`            | string?   | `sale` or `purchase` when linked to a document   |
+| `referenceId`              | string?   | Related sale or purchase document ID             |
 | `unitCostPerKg`            | number?   | Cost used for weighted-average calculations      |
 | `weightedAverageCostPerKg` | number?   | Cost snapshot after the movement                 |
 
@@ -103,10 +136,50 @@ Stock changes and their movement records are written in the same Firestore
 transaction. Movement documents are append-only: the app has no update or delete
 path, and Security Rules reject both.
 
+### `suppliers/{supplierId}`
+
+| Field           | Type      | Notes                                      |
+| --------------- | --------- | ------------------------------------------ |
+| `name`          | string    | Supplier name                              |
+| `contactPerson` | string?   | Optional contact person                    |
+| `phone`         | string?   | Optional phone number                      |
+| `address`       | string?   | Optional address                           |
+| `isArchived`    | boolean   | Archived suppliers are hidden from new purchases |
+| `createdAt`     | timestamp | Server timestamp                           |
+| `updatedAt`     | timestamp | Server timestamp                           |
+
+Suppliers are created, edited, and archived only in Admin Settings.
+
+### `purchases/{purchaseId}`
+
+| Field                    | Type      | Notes                                                |
+| ------------------------ | --------- | ---------------------------------------------------- |
+| `purchaseNumber`         | string    | `PUR-YYYYMMDD-XXXXXX` reference                      |
+| `purchaseDate`           | timestamp | Server timestamp                                     |
+| `createdAt`              | timestamp | Server timestamp                                     |
+| `supplierId`             | string    | Selected supplier                                    |
+| `supplierName`           | string    | Supplier name snapshot                               |
+| `supplierContactPerson`  | string?   | Supplier contact snapshot                            |
+| `supplierPhone`          | string?   | Supplier phone snapshot                              |
+| `supplierAddress`        | string?   | Supplier address snapshot                            |
+| `items`                  | array     | Purchase lines (maximum 100)                         |
+| `totalPurchaseCost`      | number    | Sum of `quantitySacks × purchaseCostPerSack`         |
+| `receivingStatus`        | string    | `Pending Receipt`, `Received`, or `Cancelled`        |
+| `paymentStatus`          | string    | `Paid` or `Unpaid`                                   |
+| `inventoryApplied`       | boolean   | Guards against receiving twice                       |
+| `receivedAt`             | timestamp?| Set when received                                    |
+| `cancelledAt`            | timestamp?| Set when cancelled                                   |
+| `cancellationReason`     | string?   | Optional cancellation note                           |
+| `updatedAt`              | timestamp | Server timestamp                                     |
+
+Each purchase item stores `productId`, a product-name snapshot, `sackSizeKg`
+(`25` or `50`), integer `quantitySacks`, `purchaseCostPerSack`, and `subtotal`.
+Purchase cost is independent from the product's selling price and is never used
+to change weighted-average cost.
+
 ### Sales
 
-The Transactions screen provides Sales and Purchases tabs. Sales are
-implemented; Purchases remains a placeholder.
+The Sales screen is dedicated to sales history and the cart/checkout flow.
 
 #### `sales/{saleId}`
 
@@ -162,8 +235,10 @@ sizes require a recorded stock balance for every size before they can be sold.
 The rules require `request.auth != null` for every inventory read and write, so
 signed-out users have no access. However, registration is open, and there is no
 custom-claim or allow-list check. Any account that can register can therefore
-read and change inventory, create sales, and void completed sales. Firebase
-Authentication by itself does **not** provide admin-only access. Customer
+read and change inventory, create sales, void completed sales, and manage
+suppliers and purchases. Firebase Authentication by itself does **not** provide
+admin-only access. Supplier and purchase documents are readable and writable by
+authenticated users, subject to the purchase status-transition rules. Customer
 documents are readable by authenticated users and cannot be changed through
 these rules.
 
@@ -188,15 +263,21 @@ lib/
 ├── firebase_options.dart          # Generated Firebase configuration
 ├── models/
 │   ├── product.dart               # Product, SackSize, ProductDraft
+│   ├── purchase.dart              # Purchase cart, records, and calculations
 │   ├── sale.dart                  # Cart, sale snapshots, and calculations
-│   └── stock_movement.dart        # Movement types and records
+│   ├── stock_movement.dart        # Movement types and records
+│   └── supplier.dart              # Supplier and SupplierDraft
 ├── screens/
 │   ├── login_screen.dart          # Firebase sign-in
 │   ├── register_screen.dart       # Account registration
 │   ├── dashboard_screen.dart      # Dashboard (sample data)
 │   ├── main_shell.dart            # Bottom navigation and repository wiring
 │   ├── inventory_screen.dart      # Firestore inventory list and summary
-│   ├── transactions_screen.dart   # Sales history, cart, checkout, and voiding
+│   ├── transactions_screen.dart   # Sales list, cart, checkout, and voiding
+│   ├── purchases_screen.dart      # Purchases list, payment navigation, filters
+│   ├── new_purchase_screen.dart   # Supplier selection, cart, and saving
+│   ├── purchase_details_screen.dart# Receiving, cancelling, and payments
+│   ├── admin_settings_screen.dart # Supplier management
 │   ├── add_product_screen.dart    # Create product and opening stock
 │   ├── edit_product_screen.dart   # Edit descriptive details only
 │   ├── product_details_screen.dart# Details and movement history
@@ -206,6 +287,10 @@ lib/
 │   ├── firestore_inventory_repository.dart# Firestore transactions
 │   ├── sales_repository.dart              # Sales repository contract
 │   ├── firestore_sales_repository.dart    # Atomic checkout and voiding
+│   ├── purchase_repository.dart           # Purchases repository contract
+│   ├── firestore_purchase_repository.dart # Atomic receiving/cancelling
+│   ├── supplier_repository.dart           # Suppliers repository contract
+│   ├── firestore_supplier_repository.dart # Supplier CRUD and archiving
 │   └── inventory_calculations.dart        # Conversions/validation/costing
 ├── theme/app_theme.dart           # Colour palette and theme
 ├── utils/inventory_formatters.dart# Number, peso, and date formatting
@@ -215,6 +300,7 @@ lib/
     ├── app_header.dart            # Shared brand header
     ├── auth_widgets.dart          # Shared auth field styling
     ├── inventory_widgets.dart     # Shared inventory components
+    ├── purchase_widgets.dart      # Shared purchase components
     └── brand_mark.dart            # Rice-grain logo mark
 ```
 

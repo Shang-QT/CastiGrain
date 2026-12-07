@@ -6,6 +6,7 @@ import '../services/inventory_repository.dart';
 import '../theme/app_theme.dart';
 import '../utils/inventory_formatters.dart';
 import '../widgets/inventory_widgets.dart';
+import '../widgets/subpage_header.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key, required this.repository});
@@ -24,10 +25,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _sacks25Controller = TextEditingController();
   final _sacks50Controller = TextEditingController();
 
-  SackSize? _sackSize;
+  SackSize _sackSize = SackSize.kg25;
 
   bool _isSubmitting = false;
-  String? _sackSizeError;
 
   @override
   void dispose() {
@@ -45,7 +45,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   double get _openingStockKg {
     final size = _sackSize;
-    if (size == null) return 0;
     final controller = size == SackSize.kg25
         ? _sacks25Controller
         : _sacks50Controller;
@@ -55,16 +54,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
   void _selectSackSize(SackSize size) {
     setState(() {
       if (_sackSize != size) {
-        if (_sackSize == SackSize.kg25) {
-          _price25Controller.clear();
-          _sacks25Controller.clear();
-        } else if (_sackSize == SackSize.kg50) {
+        if (size == SackSize.kg25) {
           _price50Controller.clear();
           _sacks50Controller.clear();
+        } else {
+          _price25Controller.clear();
+          _sacks25Controller.clear();
         }
       }
       _sackSize = size;
-      _sackSizeError = null;
     });
   }
 
@@ -78,11 +76,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
 
-    setState(() {
-      _sackSizeError = _sackSize == null ? 'Select a sack size.' : null;
-    });
     final selectedSackSize = _sackSize;
-    if (!_formKey.currentState!.validate() || selectedSackSize == null) return;
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSubmitting = true);
     try {
@@ -122,192 +117,164 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget build(BuildContext context) {
     return InventoryPageScaffold(
       children: [
-        const InventoryPageTitle('Add Product'),
-        const SizedBox(height: 26),
+        SubpageHeader(
+          title: 'Add Product',
+          onBack: () => Navigator.of(context).maybePop(),
+        ),
+        const SizedBox(height: 20),
         Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const InventoryFormHeading('Product information'),
-              const SizedBox(height: 12),
-              const InventoryFieldLabel('Product name'),
-              TextFormField(
-                key: const ValueKey('add-product-name'),
-                controller: _nameController,
-                enabled: !_isSubmitting,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.words,
-                style: inventoryFieldTextStyle,
-                cursorColor: AppColors.navy,
-                decoration: inventoryFieldDecoration(
-                  hint: 'Enter rice product name',
-                  enabled: !_isSubmitting,
-                  prefixIcon: Icons.rice_bowl_outlined,
-                ),
-                validator: (value) => InventoryValidation.requiredText(
-                  value,
-                  label: 'the product name',
-                ),
-              ),
-              const SizedBox(height: 28),
-              const InventoryFormHeading('Available sack size'),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  InventoryChoiceChip(
-                    key: const ValueKey('add-sack-size-25'),
-                    label: '25 kg sacks',
-                    selected: _sackSize == SackSize.kg25,
-                    onTap: _isSubmitting
-                        ? null
-                        : () => _selectSackSize(SackSize.kg25),
-                    icon: Icons.inventory_2_outlined,
-                  ),
-                  InventoryChoiceChip(
-                    key: const ValueKey('add-sack-size-50'),
-                    label: '50 kg sacks',
-                    selected: _sackSize == SackSize.kg50,
-                    onTap: _isSubmitting
-                        ? null
-                        : () => _selectSackSize(SackSize.kg50),
-                    icon: Icons.inventory_2_outlined,
-                  ),
-                ],
-              ),
-              if (_sackSizeError != null) ...[
-                const SizedBox(height: 7),
-                Text(
-                  _sackSizeError!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-              if (_sackSize != null) ...[
-                const SizedBox(height: 28),
-                const InventoryFormHeading('Selling price'),
-                const SizedBox(height: 12),
-                if (_sackSize == SackSize.kg25) ...[
-                  const InventoryFieldLabel('Price per 25 kg sack (₱)'),
-                  TextFormField(
-                    key: const ValueKey('add-price-25'),
-                    controller: _price25Controller,
-                    enabled: !_isSubmitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.next,
-                    style: inventoryFieldTextStyle,
-                    cursorColor: AppColors.navy,
-                    decoration: inventoryFieldDecoration(
-                      hint: 'Enter 25 kg sack price',
+              InventoryFormSection(
+                title: 'Product information',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InventoryFieldLabel('Product name'),
+                    TextFormField(
+                      key: const ValueKey('add-product-name'),
+                      controller: _nameController,
                       enabled: !_isSubmitting,
-                      prefixIcon: Icons.payments_outlined,
+                      textInputAction: TextInputAction.next,
+                      textCapitalization: TextCapitalization.words,
+                      style: inventoryFieldTextStyle,
+                      cursorColor: AppColors.navy,
+                      decoration: inventoryFieldDecoration(
+                        hint: 'Enter rice product name',
+                        enabled: !_isSubmitting,
+                        prefixIcon: Icons.rice_bowl_outlined,
+                      ),
+                      validator: (value) => InventoryValidation.requiredText(
+                        value,
+                        label: 'the product name',
+                      ),
                     ),
-                    validator: (value) => InventoryValidation.nonNegativeNumber(
-                      value,
-                      label: 'the 25 kg sack selling price',
-                    ),
-                  ),
-                ],
-                if (_sackSize == SackSize.kg50) ...[
-                  const InventoryFieldLabel('Price per 50 kg sack (₱)'),
-                  TextFormField(
-                    key: const ValueKey('add-price-50'),
-                    controller: _price50Controller,
-                    enabled: !_isSubmitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.next,
-                    style: inventoryFieldTextStyle,
-                    cursorColor: AppColors.navy,
-                    decoration: inventoryFieldDecoration(
-                      hint: 'Enter 50 kg sack price',
-                      enabled: !_isSubmitting,
-                      prefixIcon: Icons.payments_outlined,
-                    ),
-                    validator: (value) => InventoryValidation.nonNegativeNumber(
-                      value,
-                      label: 'the 50 kg sack selling price',
-                    ),
-                  ),
-                ],
-              ],
-              const SizedBox(height: 28),
-              const InventoryFormHeading('Opening stock'),
-              const SizedBox(height: 12),
-              if (_sackSize == null)
-                Text(
-                  'Select a sack size to enter opening stock.',
-                  style: TextStyle(
-                    color: AppColors.mist.withValues(alpha: 0.9),
-                    fontSize: 11.5,
-                    height: 1.4,
-                  ),
-                )
-              else
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final stacked = constraints.maxWidth < 330;
-                    final fields = <Widget>[
-                      if (_sackSize == SackSize.kg25)
-                        _SackQuantityField(
-                          fieldKey: const ValueKey('add-sacks-25'),
-                          label: '25 kg sacks',
-                          hint: '25 kg sacks quantity',
-                          controller: _sacks25Controller,
-                          enabled: !_isSubmitting,
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      if (_sackSize == SackSize.kg50)
-                        _SackQuantityField(
-                          fieldKey: const ValueKey('add-sacks-50'),
-                          label: '50 kg sacks',
-                          hint: '50 kg sacks quantity',
-                          controller: _sacks50Controller,
-                          enabled: !_isSubmitting,
-                          onChanged: (_) => setState(() {}),
-                        ),
-                    ];
-                    if (stacked) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = 0; i < fields.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 14),
-                            fields[i],
-                          ],
-                        ],
-                      );
-                    }
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (var i = 0; i < fields.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 10),
-                          Expanded(child: fields[i]),
-                        ],
-                      ],
-                    );
-                  },
+                  ],
                 ),
-              const SizedBox(height: 14),
-              _OpeningStockPreview(
-                stockKg: _openingStockKg,
-                  sackSize: _sackSize,
-                  sacks: switch (_sackSize) {
-                    SackSize.kg25 => _parse(_sacks25Controller),
-                    SackSize.kg50 => _parse(_sacks50Controller),
-                    null => 0,
-                  },
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 12),
+              InventoryFormSection(
+                title: 'Available sack size',
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    InventoryChoiceChip(
+                      key: const ValueKey('add-sack-size-25'),
+                      label: '25 kg sacks',
+                      selected: _sackSize == SackSize.kg25,
+                      onTap: _isSubmitting
+                          ? null
+                          : () => _selectSackSize(SackSize.kg25),
+                      icon: Icons.inventory_2_outlined,
+                    ),
+                    InventoryChoiceChip(
+                      key: const ValueKey('add-sack-size-50'),
+                      label: '50 kg sacks',
+                      selected: _sackSize == SackSize.kg50,
+                      onTap: _isSubmitting
+                          ? null
+                          : () => _selectSackSize(SackSize.kg50),
+                      icon: Icons.inventory_2_outlined,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              InventoryFormSection(
+                title: 'Selling price',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_sackSize == SackSize.kg25) ...[
+                      const InventoryFieldLabel('Price per 25 kg sack (₱)'),
+                      TextFormField(
+                        key: const ValueKey('add-price-25'),
+                        controller: _price25Controller,
+                        enabled: !_isSubmitting,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        style: inventoryFieldTextStyle,
+                        cursorColor: AppColors.navy,
+                        decoration: inventoryFieldDecoration(
+                          hint: 'Enter 25 kg sack price',
+                          enabled: !_isSubmitting,
+                          prefixIcon: Icons.payments_outlined,
+                        ),
+                        validator: (value) =>
+                            InventoryValidation.nonNegativeNumber(
+                              value,
+                              label: 'the 25 kg sack selling price',
+                            ),
+                      ),
+                    ],
+                    if (_sackSize == SackSize.kg50) ...[
+                      const InventoryFieldLabel('Price per 50 kg sack (₱)'),
+                      TextFormField(
+                        key: const ValueKey('add-price-50'),
+                        controller: _price50Controller,
+                        enabled: !_isSubmitting,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        style: inventoryFieldTextStyle,
+                        cursorColor: AppColors.navy,
+                        decoration: inventoryFieldDecoration(
+                          hint: 'Enter 50 kg sack price',
+                          enabled: !_isSubmitting,
+                          prefixIcon: Icons.payments_outlined,
+                        ),
+                        validator: (value) =>
+                            InventoryValidation.nonNegativeNumber(
+                              value,
+                              label: 'the 50 kg sack selling price',
+                            ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              InventoryFormSection(
+                title: 'Opening stock',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_sackSize == SackSize.kg25)
+                      _SackQuantityField(
+                        fieldKey: const ValueKey('add-sacks-25'),
+                        label: '25 kg sacks',
+                        hint: '25 kg sacks quantity',
+                        controller: _sacks25Controller,
+                        enabled: !_isSubmitting,
+                        onChanged: (_) => setState(() {}),
+                      )
+                    else
+                      _SackQuantityField(
+                        fieldKey: const ValueKey('add-sacks-50'),
+                        label: '50 kg sacks',
+                        hint: '50 kg sacks quantity',
+                        controller: _sacks50Controller,
+                        enabled: !_isSubmitting,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    const SizedBox(height: 14),
+                    _OpeningStockPreview(
+                      stockKg: _openingStockKg,
+                      sackSize: _sackSize,
+                      sacks: _sackSize == SackSize.kg25
+                          ? _parse(_sacks25Controller)
+                          : _parse(_sacks50Controller),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               InventoryPrimaryButton(
                 label: 'Save Product',
                 loadingLabel: 'Saving product...',

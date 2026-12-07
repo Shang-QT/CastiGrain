@@ -32,7 +32,7 @@ class InventoryPageScaffold extends StatelessWidget {
             bottom: false,
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 36),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 36),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: children,
@@ -302,7 +302,7 @@ InputDecoration inventoryFieldDecoration({
 }) {
   OutlineInputBorder border(Color color, double width) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: color, width: width),
     );
   }
@@ -319,7 +319,7 @@ InputDecoration inventoryFieldDecoration({
         ? AppColors.sage
         : AppColors.sage.withValues(alpha: 0.55),
     isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
     prefixIcon: prefixIcon == null
         ? null
         : Icon(
@@ -330,9 +330,9 @@ InputDecoration inventoryFieldDecoration({
     prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
     suffixIcon: suffixIcon,
     suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-    border: border(Colors.transparent, 0),
-    enabledBorder: border(Colors.transparent, 0),
-    disabledBorder: border(Colors.transparent, 0),
+    border: border(AppColors.navy.withValues(alpha: 0.16), 1),
+    enabledBorder: border(AppColors.navy.withValues(alpha: 0.16), 1),
+    disabledBorder: border(AppColors.navy.withValues(alpha: 0.1), 1),
     focusedBorder: border(AppColors.accentDeep, 1.6),
     errorBorder: border(AppColors.danger, 1.4),
     focusedErrorBorder: border(AppColors.danger, 1.8),
@@ -556,8 +556,8 @@ class InventoryStatusPill extends StatelessWidget {
         : switch (status) {
             ProductStockStatus.inStock => (
               'In Stock',
-              AppColors.navy.withValues(alpha: 0.08),
-              AppColors.navy.withValues(alpha: 0.72),
+              AppColors.sage,
+              AppColors.navy,
             ),
             ProductStockStatus.lowStock => (
               'Low Stock',
@@ -608,7 +608,7 @@ class InventorySurfaceCard extends StatelessWidget {
   const InventorySurfaceCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(15),
   });
 
   final Widget child;
@@ -620,10 +620,42 @@ class InventorySurfaceCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
       ),
       child: child,
+    );
+  }
+}
+
+class InventoryFormSection extends StatelessWidget {
+  const InventoryFormSection({
+    super.key,
+    required this.title,
+    required this.child,
+  });
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return InventorySurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
     );
   }
 }

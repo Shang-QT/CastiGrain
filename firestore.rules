@@ -110,6 +110,56 @@ service cloud.firestore {
         );
     }
 
+    function validSupplier(data) {
+      return isNonEmptyString(data.name)
+        && (data.contactPerson == null || data.contactPerson is string)
+        && (data.phone == null || data.phone is string)
+        && (data.address == null || data.address is string)
+        && data.isArchived is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validPurchase(data) {
+      return isNonEmptyString(data.purchaseNumber)
+        && data.purchaseDate is timestamp
+        && data.createdAt is timestamp
+        && isNonEmptyString(data.supplierId)
+        && isNonEmptyString(data.supplierName)
+        && (
+          data.get('supplierContactPerson', null) == null
+          || data.get('supplierContactPerson', null) is string
+        )
+        && (
+          data.get('supplierPhone', null) == null
+          || data.get('supplierPhone', null) is string
+        )
+        && (
+          data.get('supplierAddress', null) == null
+          || data.get('supplierAddress', null) is string
+        )
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() <= 100
+        && isNonNegativeNumber(data.totalPurchaseCost)
+        && data.paymentStatus in ['Paid', 'Unpaid']
+        && data.receivingStatus in ['Pending Receipt', 'Received', 'Cancelled']
+        && data.inventoryApplied is bool
+        && data.updatedAt is timestamp
+        && (
+          (data.receivingStatus == 'Pending Receipt'
+            && data.inventoryApplied == false
+            && data.get('receivedAt', null) == null
+            && data.get('cancelledAt', null) == null)
+          || (data.receivingStatus == 'Received'
+            && data.inventoryApplied == true
+            && data.get('receivedAt', null) is timestamp)
+          || (data.receivingStatus == 'Cancelled'
+            && data.inventoryApplied == false
+            && data.get('cancelledAt', null) is timestamp)
+        );
+    }
+
     // Inventory can be read and changed only by an authenticated account.
     // Registration is currently open, so every registered account can act as
     // an inventory user. See the README for the remaining authorization gap.
@@ -147,6 +197,76 @@ service cloud.firestore {
     match /customers/{customerId} {
       allow read: if isSignedIn();
       allow write: if false;
+    }
+
+    // Suppliers are maintained from Admin Settings and selected by Purchases.
+    match /suppliers/{supplierId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && validSupplier(request.resource.data);
+      allow update: if isSignedIn()
+        && validSupplier(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'contactPerson',
+          'phone',
+          'address',
+          'isArchived',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Purchase creation never changes inventory. Receiving, cancelling, and
+    // payment updates are deliberately separate transitions.
+    match /purchases/{purchaseId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && validPurchase(request.resource.data)
+        && request.resource.data.receivingStatus == 'Pending Receipt'
+        && request.resource.data.inventoryApplied == false;
+      allow update: if isSignedIn() && (
+        // Payment-only updates are independent from receiving.
+        (
+          validPurchase(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'paymentStatus',
+            'paidAt',
+            'updatedAt'
+          ])
+        )
+        // Pending Receipt -> Received, exactly once.
+        || (
+          resource.data.receivingStatus == 'Pending Receipt'
+          && resource.data.inventoryApplied == false
+          && request.resource.data.receivingStatus == 'Received'
+          && request.resource.data.inventoryApplied == true
+          && request.resource.data.receivedAt is timestamp
+          && validPurchase(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'receivingStatus',
+            'inventoryApplied',
+            'receivedAt',
+            'updatedAt'
+          ])
+        )
+        // Pending Receipt -> Cancelled, with no inventory effect.
+        || (
+          resource.data.receivingStatus == 'Pending Receipt'
+          && resource.data.inventoryApplied == false
+          && request.resource.data.receivingStatus == 'Cancelled'
+          && request.resource.data.inventoryApplied == false
+          && request.resource.data.cancelledAt is timestamp
+          && validPurchase(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'receivingStatus',
+            'inventoryApplied',
+            'cancelledAt',
+            'cancellationReason',
+            'updatedAt'
+          ])
+        )
+      );
+      allow delete: if false;
     }
 
     match /sales/{saleId} {

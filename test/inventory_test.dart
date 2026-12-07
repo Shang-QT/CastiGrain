@@ -6,6 +6,7 @@ import 'package:castigrain/models/stock_movement.dart';
 import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
+import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 
 void main() {
@@ -22,7 +23,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
-        home: MainShell(initialIndex: 1, inventoryRepository: repo),
+        home: MainShell(
+          initialIndex: 1,
+          inventoryRepository: repo,
+          dashboardRepository: FakeDashboardRepository(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -275,7 +280,7 @@ void main() {
     );
   });
 
-  testWidgets('shows a flat Add Product page with Inventory as the title', (
+  testWidgets('shows Add Product with consistent card sections', (
     tester,
   ) async {
     await pumpInventory(tester);
@@ -283,23 +288,30 @@ void main() {
     await tester.tap(find.text('Add Product'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Inventory'), findsOneWidget);
-    expect(find.text('NEW INVENTORY ITEM'), findsNothing);
-    expect(find.text('Add Product'), findsNothing);
-    expect(find.text('PRODUCT INFORMATION'), findsOneWidget);
+    expect(find.text('Add Product'), findsOneWidget);
+    expect(find.text('Product information'), findsOneWidget);
     expect(find.text('Rice variety'), findsNothing);
     expect(find.text('Opening average cost per kg'), findsNothing);
     expect(find.text('Reorder level'), findsNothing);
     expect(find.text('Save Product'), findsOneWidget);
   });
 
-  testWidgets('adds a product with one selected sack size', (tester) async {
+  testWidgets('adds a product with the default 25 kg sack size', (
+    tester,
+  ) async {
     final repository = await pumpInventory(tester);
 
     await tester.tap(find.text('Add Product'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('add-sack-size-25')));
-    await tester.pump();
+    final nameLabel = tester.getRect(find.text('Product name'));
+    final nameField = tester.getRect(
+      find.byKey(const ValueKey('add-product-name')),
+    );
+    expect(nameLabel.bottom, lessThan(nameField.top));
+    expect(find.byKey(const ValueKey('add-price-25')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-price-50')), findsNothing);
+    expect(find.byKey(const ValueKey('add-sacks-25')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-sacks-50')), findsNothing);
 
     await tester.enterText(
       find.byKey(const ValueKey('add-product-name')),
@@ -384,7 +396,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Enter the product name.'), findsOneWidget);
-    expect(find.text('Select a sack size.'), findsOneWidget);
+    expect(find.text('Enter the 25 kg sack selling price.'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('add-sack-size-25')));
     await tester.pump();
@@ -420,26 +432,27 @@ void main() {
     expect(find.text('Enter the 25 kg sack selling price.'), findsOneWidget);
   });
 
-  testWidgets('requires exactly one selected sack size', (tester) async {
+  testWidgets('defaults to 25 kg and shows only the selected size fields', (
+    tester,
+  ) async {
     await pumpInventory(tester);
 
     await tester.tap(find.text('Add Product'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Save Product'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save Product'));
-    await tester.pumpAndSettle();
-    expect(find.text('Select a sack size.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-sack-size-25')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-price-25')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-sacks-25')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-price-50')), findsNothing);
+    expect(find.byKey(const ValueKey('add-sacks-50')), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('add-sack-size-25')));
-    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('add-sack-size-50')));
     await tester.pump();
 
     expect(find.byKey(const ValueKey('add-price-25')), findsNothing);
+    expect(find.byKey(const ValueKey('add-sacks-25')), findsNothing);
     expect(find.byKey(const ValueKey('add-price-50')), findsOneWidget);
-    expect(find.text('Select a sack size.'), findsNothing);
+    expect(find.byKey(const ValueKey('add-sacks-50')), findsOneWidget);
   });
 
   testWidgets('shows product details and immutable movement history', (
@@ -480,6 +493,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Edit Product'), findsOneWidget);
+    final nameLabel = tester.getRect(find.text('Product name'));
+    final nameField = tester.getRect(
+      find.byKey(const ValueKey('edit-product-name')),
+    );
+    expect(nameLabel.bottom, lessThan(nameField.top));
     expect(find.text('Rice variety'), findsNothing);
     expect(find.text('Reorder level'), findsNothing);
     expect(find.byKey(const ValueKey('edit-sack-size-25')), findsNothing);
@@ -522,6 +540,21 @@ void main() {
 
     expect(find.text('Adjust Stock'), findsOneWidget);
     expect(find.text('0 sacks on hand'), findsOneWidget);
+    final movementLabel = tester.getRect(find.text('Movement type'));
+    final movementField = tester.getRect(
+      find.byKey(const ValueKey('movement-type-dropdown')),
+    );
+    final quantityLabel = tester.getRect(find.textContaining('Quantity ('));
+    final quantityField = tester.getRect(
+      find.byKey(const ValueKey('adjustment-quantity')),
+    );
+    final reasonLabel = tester.getRect(find.text('Reason or reference'));
+    final reasonField = tester.getRect(
+      find.byKey(const ValueKey('adjustment-reason')),
+    );
+    expect(movementLabel.bottom, lessThan(movementField.top));
+    expect(quantityLabel.bottom, lessThan(quantityField.top));
+    expect(reasonLabel.bottom, lessThan(reasonField.top));
     expect(find.byKey(const ValueKey('adjustment-sack-size-50')), findsNothing);
     expect(find.byKey(const ValueKey('unit-kilograms')), findsNothing);
     expect(find.text('Kilograms (kg)'), findsNothing);

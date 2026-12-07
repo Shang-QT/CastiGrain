@@ -8,8 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
+import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
+import 'support/fake_purchase_repository.dart';
 import 'support/fake_sales_repository.dart';
+import 'support/fake_supplier_repository.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -46,13 +49,21 @@ Future<void> _capture(
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
+    final inventory = FakeInventoryRepository.seeded();
+    final suppliers = FakeSupplierRepository.seeded();
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
         home: MainShell(
           initialIndex: index,
-          inventoryRepository: FakeInventoryRepository.seeded(),
+          inventoryRepository: inventory,
+          dashboardRepository: FakeDashboardRepository(),
           salesRepository: FakeSalesRepository(),
+          purchaseRepository: FakePurchaseRepository(
+            inventory: inventory,
+            suppliers: suppliers,
+          ),
+          supplierRepository: suppliers,
         ),
       ),
     );
@@ -80,7 +91,7 @@ void main() {
     await _capture(tester, 2, 'transactions_screen');
   });
 
-  testWidgets('capture accounting', (tester) async {
-    await _capture(tester, 3, 'accounting_screen');
+  testWidgets('capture purchases', (tester) async {
+    await _capture(tester, 3, 'purchases_screen');
   });
 }

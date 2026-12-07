@@ -23,8 +23,8 @@ class AppBottomNav extends StatelessWidget {
   static const destinations = [
     NavDestination('Dashboard', Icons.space_dashboard_rounded),
     NavDestination('Inventory', Icons.inventory_2_outlined),
-    NavDestination('Transactions', Icons.receipt_long_outlined),
-    NavDestination('Accounting', Icons.account_balance_wallet_outlined),
+    NavDestination('Sales', Icons.receipt_long_outlined),
+    NavDestination('Purchases', Icons.shopping_bag_outlined),
   ];
 
   @override

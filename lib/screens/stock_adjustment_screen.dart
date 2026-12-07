@@ -8,6 +8,7 @@ import '../services/inventory_repository.dart';
 import '../theme/app_theme.dart';
 import '../utils/inventory_formatters.dart';
 import '../widgets/inventory_widgets.dart';
+import '../widgets/subpage_header.dart';
 
 class StockAdjustmentScreen extends StatefulWidget {
   const StockAdjustmentScreen({
@@ -174,163 +175,192 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
 
     return InventoryPageScaffold(
       children: [
-        InventorySubPageHeader(
+        SubpageHeader(
           title: 'Adjust Stock',
           onBack: () => Navigator.of(context).maybePop(),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         _CurrentStockSummary(product: widget.product, sackSize: _sackSize!),
-        const SizedBox(height: 26),
+        const SizedBox(height: 12),
         Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const InventoryFormHeading('Movement type'),
-              const SizedBox(height: 12),
-              Container(
-                height: 52,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.sage,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<StockMovementType>(
-                    key: const ValueKey('movement-type-dropdown'),
-                    value: _type,
-                    isExpanded: true,
-                    isDense: true,
-                    borderRadius: BorderRadius.circular(14),
-                    dropdownColor: AppColors.surfaceRaised,
-                    icon: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.navy.withValues(alpha: 0.6),
-                    ),
-                    style: inventoryFieldTextStyle,
-                    selectedItemBuilder: (context) => [
-                      for (final type in _availableTypes)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            type.label,
-                            style: inventoryFieldTextStyle,
-                          ),
-                        ),
-                    ],
-                    items: [
-                      for (final type in _availableTypes)
-                        DropdownMenuItem<StockMovementType>(
-                          value: type,
-                          child: Text(
-                            type.label,
-                            style: const TextStyle(
-                              color: AppColors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                    onChanged: _isSubmitting
-                        ? null
-                        : (type) {
-                            if (type != null) {
-                              setState(() => _type = type);
-                            }
-                          },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 28),
-              const InventoryFormHeading('Quantity'),
-              if (hasMultipleSackSizes) ...[
-                const SizedBox(height: 12),
-                const InventoryFieldLabel('Sack size'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+              InventoryFormSection(
+                title: 'Stock movement',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final size in widget.product.sackSizes)
-                      InventoryChoiceChip(
-                        key: ValueKey('adjustment-sack-size-${size.kilograms}'),
-                        label: '${size.label} sacks',
-                        selected: _sackSize == size,
-                        onTap: _isSubmitting
-                            ? null
-                            : () => setState(() {
-                                _sackSize = size;
-                                _sackSizeError = null;
-                              }),
+                    const InventoryFieldLabel('Movement type'),
+                    Container(
+                      height: 52,
+                      padding: const EdgeInsets.symmetric(horizontal: 13),
+                      decoration: BoxDecoration(
+                        color: AppColors.sage,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.navy.withValues(alpha: 0.16),
+                        ),
                       ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<StockMovementType>(
+                          key: const ValueKey('movement-type-dropdown'),
+                          value: _type,
+                          isExpanded: true,
+                          isDense: true,
+                          borderRadius: BorderRadius.circular(12),
+                          dropdownColor: AppColors.surfaceRaised,
+                          icon: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: AppColors.navy.withValues(alpha: 0.6),
+                          ),
+                          style: inventoryFieldTextStyle,
+                          selectedItemBuilder: (context) => [
+                            for (final type in _availableTypes)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  type.label,
+                                  style: inventoryFieldTextStyle,
+                                ),
+                              ),
+                          ],
+                          items: [
+                            for (final type in _availableTypes)
+                              DropdownMenuItem<StockMovementType>(
+                                value: type,
+                                child: Text(
+                                  type.label,
+                                  style: const TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                          ],
+                          onChanged: _isSubmitting
+                              ? null
+                              : (type) {
+                                  if (type != null) {
+                                    setState(() => _type = type);
+                                  }
+                                },
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                if (_sackSizeError != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    _sackSizeError!,
-                    style: const TextStyle(
-                      color: AppColors.danger,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
+              ),
+              const SizedBox(height: 12),
+              InventoryFormSection(
+                title: 'Quantity',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (hasMultipleSackSizes) ...[
+                      const InventoryFieldLabel('Sack size'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final size in widget.product.sackSizes)
+                            InventoryChoiceChip(
+                              key: ValueKey(
+                                'adjustment-sack-size-${size.kilograms}',
+                              ),
+                              label: '${size.label} sacks',
+                              selected: _sackSize == size,
+                              onTap: _isSubmitting
+                                  ? null
+                                  : () => setState(() {
+                                      _sackSize = size;
+                                      _sackSizeError = null;
+                                    }),
+                            ),
+                        ],
+                      ),
+                      if (_sackSizeError != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _sackSizeError!,
+                          style: const TextStyle(
+                            color: AppColors.danger,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                    ],
+                    InventoryFieldLabel(
+                      'Quantity (${_sackSize!.label} sacks)',
                     ),
-                  ),
-                ],
-              ],
-              const SizedBox(height: 14),
-              InventoryFieldLabel('Quantity (${_sackSize!.label} sacks)'),
-              TextFormField(
-                key: const ValueKey('adjustment-quantity'),
-                controller: _quantityController,
-                enabled: !_isSubmitting,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                textInputAction: TextInputAction.next,
-                style: inventoryFieldTextStyle,
-                cursorColor: AppColors.navy,
-                onChanged: (_) => setState(() {}),
-                decoration: inventoryFieldDecoration(
-                  hint: 'Enter the number of sacks',
-                  enabled: !_isSubmitting,
-                ),
-                validator: (value) => InventoryValidation.positiveWholeNumber(
-                  value,
-                  label: 'Quantity',
+                    TextFormField(
+                      key: const ValueKey('adjustment-quantity'),
+                      controller: _quantityController,
+                      enabled: !_isSubmitting,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.next,
+                      style: inventoryFieldTextStyle,
+                      cursorColor: AppColors.navy,
+                      onChanged: (_) => setState(() {}),
+                      decoration: inventoryFieldDecoration(
+                        hint: 'Enter the number of sacks',
+                        enabled: !_isSubmitting,
+                      ),
+                      validator: (value) =>
+                          InventoryValidation.positiveWholeNumber(
+                            value,
+                            label: 'Quantity',
+                          ),
+                    ),
+                    const SizedBox(height: 12),
+                    _QuantityPreview(
+                      product: widget.product,
+                      quantityKg: _quantityKg,
+                      isIncrease: _increasesStock,
+                      wouldGoNegative: stockWouldGoNegative,
+                      sackSize: _sackSize!,
+                      sacks: _enteredQuantity,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),
-              _QuantityPreview(
-                product: widget.product,
-                quantityKg: _quantityKg,
-                isIncrease: _increasesStock,
-                wouldGoNegative: stockWouldGoNegative,
-                sackSize: _sackSize!,
-                sacks: _enteredQuantity,
-              ),
-              const SizedBox(height: 28),
-              const InventoryFormHeading('Reason'),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const ValueKey('adjustment-reason'),
-                controller: _reasonController,
-                enabled: !_isSubmitting,
-                textInputAction: TextInputAction.done,
-                textCapitalization: TextCapitalization.sentences,
-                maxLines: 2,
-                style: inventoryFieldTextStyle,
-                cursorColor: AppColors.navy,
-                onFieldSubmitted: (_) => _submit(),
-                decoration: inventoryFieldDecoration(
-                  hint: 'e.g. Supplier delivery or stock count correction',
-                  enabled: !_isSubmitting,
+              InventoryFormSection(
+                title: 'Movement note',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InventoryFieldLabel('Reason or reference'),
+                    TextFormField(
+                      key: const ValueKey('adjustment-reason'),
+                      controller: _reasonController,
+                      enabled: !_isSubmitting,
+                      textInputAction: TextInputAction.done,
+                      textCapitalization: TextCapitalization.sentences,
+                      maxLines: 2,
+                      style: inventoryFieldTextStyle,
+                      cursorColor: AppColors.navy,
+                      onFieldSubmitted: (_) => _submit(),
+                      decoration: inventoryFieldDecoration(
+                        hint: 'e.g. Supplier delivery or stock count correction',
+                        enabled: !_isSubmitting,
+                      ),
+                      validator: (value) =>
+                          InventoryValidation.requiredText(
+                            value,
+                            label: 'a reason or reference',
+                          ),
+                    ),
+                  ],
                 ),
-                validator: (value) => InventoryValidation.requiredText(
-                  value,
-                  label: 'a reason or reference',
-                ),
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 20),
               InventoryPrimaryButton(
                 label: 'Record Movement',
                 loadingLabel: 'Recording movement...',

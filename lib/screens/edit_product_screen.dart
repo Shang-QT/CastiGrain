@@ -5,6 +5,7 @@ import '../services/inventory_calculations.dart';
 import '../services/inventory_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/inventory_widgets.dart';
+import '../widgets/subpage_header.dart';
 
 class EditProductScreen extends StatefulWidget {
   const EditProductScreen({
@@ -103,92 +104,110 @@ class _EditProductScreenState extends State<EditProductScreen> {
   Widget build(BuildContext context) {
     return InventoryPageScaffold(
       children: [
-        InventorySubPageHeader(
+        SubpageHeader(
           title: 'Edit Product',
           onBack: () => Navigator.of(context).maybePop(),
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: 20),
         Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const InventoryFormHeading('Product information'),
-              const SizedBox(height: 12),
-              const InventoryFieldLabel('Product name'),
-              TextFormField(
-                key: const ValueKey('edit-product-name'),
-                controller: _nameController,
-                enabled: !_isSubmitting,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.words,
-                style: inventoryFieldTextStyle,
-                cursorColor: AppColors.navy,
-                decoration: inventoryFieldDecoration(
-                  hint: 'Enter rice product name',
-                  enabled: !_isSubmitting,
-                  prefixIcon: Icons.rice_bowl_outlined,
-                ),
-                validator: (value) => InventoryValidation.requiredText(
-                  value,
-                  label: 'the product name',
+              InventoryFormSection(
+                title: 'Product information',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InventoryFieldLabel('Product name'),
+                    TextFormField(
+                      key: const ValueKey('edit-product-name'),
+                      controller: _nameController,
+                      enabled: !_isSubmitting,
+                      textInputAction: TextInputAction.next,
+                      textCapitalization: TextCapitalization.words,
+                      style: inventoryFieldTextStyle,
+                      cursorColor: AppColors.navy,
+                      decoration: inventoryFieldDecoration(
+                        hint: 'Enter rice product name',
+                        enabled: !_isSubmitting,
+                        prefixIcon: Icons.rice_bowl_outlined,
+                      ),
+                      validator: (value) => InventoryValidation.requiredText(
+                        value,
+                        label: 'the product name',
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (widget.product.sackSizes.isNotEmpty) ...[
-                const SizedBox(height: 28),
-                const InventoryFormHeading('Selling prices'),
                 const SizedBox(height: 12),
-                if (widget.product.sackSizes.contains(SackSize.kg25)) ...[
-                  const InventoryFieldLabel('Price per 25 kg sack (₱)'),
-                  TextFormField(
-                    key: const ValueKey('edit-price-25'),
-                    controller: _price25Controller,
-                    enabled: !_isSubmitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.next,
-                    style: inventoryFieldTextStyle,
-                    cursorColor: AppColors.navy,
-                    decoration: inventoryFieldDecoration(
-                      hint: 'Enter 25 kg sack price',
-                      enabled: !_isSubmitting,
-                      prefixIcon: Icons.payments_outlined,
-                    ),
-                    validator: (value) => InventoryValidation.nonNegativeNumber(
-                      value,
-                      label: 'the 25 kg sack selling price',
-                    ),
+                InventoryFormSection(
+                  title: 'Selling prices',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (widget.product.sackSizes.contains(SackSize.kg25)) ...[
+                        const InventoryFieldLabel(
+                          'Price per 25 kg sack (₱)',
+                        ),
+                        TextFormField(
+                          key: const ValueKey('edit-price-25'),
+                          controller: _price25Controller,
+                          enabled: !_isSubmitting,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          textInputAction: TextInputAction.next,
+                          style: inventoryFieldTextStyle,
+                          cursorColor: AppColors.navy,
+                          decoration: inventoryFieldDecoration(
+                            hint: 'Enter 25 kg sack price',
+                            enabled: !_isSubmitting,
+                            prefixIcon: Icons.payments_outlined,
+                          ),
+                          validator: (value) =>
+                              InventoryValidation.nonNegativeNumber(
+                                value,
+                                label: 'the 25 kg sack selling price',
+                              ),
+                        ),
+                        if (widget.product.sackSizes.contains(SackSize.kg50))
+                          const SizedBox(height: 14),
+                      ],
+                      if (widget.product.sackSizes.contains(SackSize.kg50)) ...[
+                        const InventoryFieldLabel(
+                          'Price per 50 kg sack (₱)',
+                        ),
+                        TextFormField(
+                          key: const ValueKey('edit-price-50'),
+                          controller: _price50Controller,
+                          enabled: !_isSubmitting,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          textInputAction: TextInputAction.done,
+                          style: inventoryFieldTextStyle,
+                          cursorColor: AppColors.navy,
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: inventoryFieldDecoration(
+                            hint: 'Enter 50 kg sack price',
+                            enabled: !_isSubmitting,
+                            prefixIcon: Icons.payments_outlined,
+                          ),
+                          validator: (value) =>
+                              InventoryValidation.nonNegativeNumber(
+                                value,
+                                label: 'the 50 kg sack selling price',
+                              ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (widget.product.sackSizes.contains(SackSize.kg50))
-                    const SizedBox(height: 14),
-                ],
-                if (widget.product.sackSizes.contains(SackSize.kg50)) ...[
-                  const InventoryFieldLabel('Price per 50 kg sack (₱)'),
-                  TextFormField(
-                    key: const ValueKey('edit-price-50'),
-                    controller: _price50Controller,
-                    enabled: !_isSubmitting,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    style: inventoryFieldTextStyle,
-                    cursorColor: AppColors.navy,
-                    onFieldSubmitted: (_) => _submit(),
-                    decoration: inventoryFieldDecoration(
-                      hint: 'Enter 50 kg sack price',
-                      enabled: !_isSubmitting,
-                      prefixIcon: Icons.payments_outlined,
-                    ),
-                    validator: (value) => InventoryValidation.nonNegativeNumber(
-                      value,
-                      label: 'the 50 kg sack selling price',
-                    ),
-                  ),
-                ],
+                ),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               InventoryPrimaryButton(
                 label: 'Save Changes',
                 loadingLabel: 'Saving changes...',

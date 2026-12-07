@@ -7,6 +7,7 @@ import '../services/inventory_repository.dart';
 import '../theme/app_theme.dart';
 import '../utils/inventory_formatters.dart';
 import '../widgets/inventory_widgets.dart';
+import '../widgets/subpage_header.dart';
 import 'edit_product_screen.dart';
 import 'stock_adjustment_screen.dart';
 
@@ -225,7 +226,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Widget build(BuildContext context) {
     return InventoryPageScaffold(
       children: [
-        InventoryPageHeader(
+        SubpageHeader(
           title: 'Product Details',
           onBack: () => Navigator.of(context).maybePop(),
         ),

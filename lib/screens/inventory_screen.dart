@@ -10,11 +10,17 @@ import '../widgets/inventory_widgets.dart';
 import 'product_details_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({super.key, this.repository, this.onAddProduct});
+  const InventoryScreen({
+    super.key,
+    this.repository,
+    this.onAddProduct,
+    this.onOpenSettings,
+  });
 
   /// Optional injected storage. Production falls back to Firestore.
   final InventoryRepository? repository;
   final VoidCallback? onAddProduct;
+  final VoidCallback? onOpenSettings;
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -172,9 +178,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   onNotifications: () => _showMessage(
                     'Notifications are not part of this module.',
                   ),
-                  onProfile: () => _showMessage(
-                    'Profile settings are not part of this module.',
-                  ),
+                  onProfile:
+                      widget.onOpenSettings ??
+                      () => _showMessage(
+                        'Profile settings are not part of this module.',
+                      ),
                 ),
                 const SizedBox(height: 24),
                 _PageTitle(onAddProduct: widget.onAddProduct),
@@ -489,48 +497,31 @@ class _SummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSage = tone == _SummaryTone.sage;
-    final isDanger = tone == _SummaryTone.danger;
-
-    final background = switch (tone) {
-      _SummaryTone.sage => AppColors.sage,
-      _SummaryTone.warning => AppColors.surfaceRaised,
-      _SummaryTone.danger => AppColors.surfaceRaised,
-    };
+    final background = AppColors.surfaceRaised;
     final foreground = switch (tone) {
-      _SummaryTone.sage => AppColors.navy,
+      _SummaryTone.sage => AppColors.sage,
       _SummaryTone.warning => AppColors.accent,
       _SummaryTone.danger => AppColors.danger,
     };
-    final labelColor = isSage
-        ? AppColors.navy.withValues(alpha: 0.72)
-        : AppColors.mist;
-    final captionColor = isSage
-        ? AppColors.navy.withValues(alpha: 0.62)
-        : AppColors.mist;
-    final iconColor = isSage
-        ? AppColors.navy.withValues(alpha: 0.55)
-        : (isDanger ? AppColors.danger : AppColors.accent);
+    final labelColor = AppColors.mist;
+    final captionColor = AppColors.mist;
+    final iconColor = foreground;
 
     return Container(
-      height: 82,
+      height: 78,
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(18),
-        border: isSage
-            ? null
-            : Border.all(
-                color: (isDanger ? AppColors.danger : AppColors.sage)
-                    .withValues(alpha: isDanger ? 0.24 : 0.16),
-              ),
+        border: Border.all(
+          color: AppColors.mist.withValues(alpha: 0.14),
+          width: 0.6,
+        ),
         boxShadow: [
           BoxShadow(
-            color: (isSage ? background : Colors.black).withValues(
-              alpha: isSage ? 0.16 : 0.28,
-            ),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -726,10 +717,12 @@ class _ProductCard extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           decoration: BoxDecoration(
-            color: AppColors.sage,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: borderColor,
+              color: isLow || isOut
+                  ? borderColor
+                  : AppColors.sage.withValues(alpha: 0.1),
               width: isLow || isOut ? 1.4 : 1,
             ),
             boxShadow: [
@@ -755,13 +748,13 @@ class _ProductCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isLow || isOut
                           ? AppColors.accent.withValues(alpha: 0.24)
-                          : AppColors.navy.withValues(alpha: 0.08),
+                          : AppColors.sage.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: Icon(
                       Icons.rice_bowl_rounded,
                       size: 18,
-                      color: AppColors.navy.withValues(alpha: 0.85),
+                      color: AppColors.sage,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -774,7 +767,7 @@ class _ProductCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.navy,
+                            color: AppColors.white,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             height: 1.2,
@@ -788,7 +781,7 @@ class _ProductCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: AppColors.navy.withValues(alpha: 0.58),
+                            color: AppColors.mist,
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
                             height: 1.2,
@@ -810,7 +803,7 @@ class _ProductCard extends StatelessWidget {
                   Text(
                     formatSacks(product.stockSacks),
                     style: const TextStyle(
-                      color: AppColors.navy,
+                      color: AppColors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.4,
@@ -825,7 +818,7 @@ class _ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: AppColors.navy.withValues(alpha: 0.62),
+                        color: AppColors.sageLight,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                       ),

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:castigrain/screens/main_shell.dart';
+import 'package:castigrain/screens/accounting_screen.dart';
 import 'package:castigrain/theme/app_theme.dart';
-
-import 'support/fake_inventory_repository.dart';
 
 void main() {
   Future<void> pumpAccounting(WidgetTester tester) async {
@@ -15,10 +13,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
-        home: MainShell(
-          initialIndex: 3,
-          inventoryRepository: FakeInventoryRepository.seeded(),
-        ),
+        home: const Scaffold(body: AccountingScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -28,7 +23,7 @@ void main() {
     await pumpAccounting(tester);
 
     expect(find.text('FINANCIALS'), findsOneWidget);
-    expect(find.text('Accounting'), findsNWidgets(2));
+    expect(find.text('Accounting'), findsOneWidget);
     expect(find.text('₱186,400'), findsOneWidget);
     expect(find.text('₱122,150'), findsOneWidget);
     expect(find.text('₱64,250'), findsOneWidget);

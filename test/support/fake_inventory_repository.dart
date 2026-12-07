@@ -245,6 +245,62 @@ class FakeInventoryRepository implements InventoryRepository {
     return id;
   }
 
+  /// Test-only helper: creates a zero-stock product introduced by a purchase.
+  Product createPurchaseProduct({
+    required String name,
+    required Set<SackSize> sackSizes,
+  }) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const InventoryException('Product name is required.');
+    }
+    if (sackSizes.isEmpty) {
+      throw const InventoryException('Select at least one sack size.');
+    }
+    final now = DateTime.now();
+    final sorted = sackSizes.toList()
+      ..sort((a, b) => a.kilograms.compareTo(b.kilograms));
+    final product = Product(
+      id: 'p${_productCounter++}',
+      name: trimmed,
+      sackSizes: sorted,
+      stockKg: 0,
+      sellingPrice25Kg: null,
+      sellingPrice50Kg: null,
+      stock25KgSacks: sorted.contains(SackSize.kg25) ? 0 : null,
+      stock50KgSacks: sorted.contains(SackSize.kg50) ? 0 : null,
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    );
+    _products.add(product);
+    _notify();
+    return product;
+  }
+
+  /// Test-only helper mirroring receiving a purchase in an unsupported size.
+  void ensureSackSizes(String productId, Iterable<SackSize> sizes) {
+    final index = _products.indexWhere((product) => product.id == productId);
+    if (index == -1) {
+      throw const InventoryException('This product no longer exists.');
+    }
+    final product = _products[index];
+    final merged = <SackSize>{...product.sackSizes, ...sizes}.toList()
+      ..sort((a, b) => a.kilograms.compareTo(b.kilograms));
+    final supports25 = merged.contains(SackSize.kg25);
+    final supports50 = merged.contains(SackSize.kg50);
+    final original25 = product.supportsSackSize(SackSize.kg25);
+    final original50 = product.supportsSackSize(SackSize.kg50);
+    _products[index] = product.copyWith(
+      sackSizes: merged,
+      stock25KgSacks: supports25 && !original25 ? 0 : null,
+      stock50KgSacks: supports50 && !original50 ? 0 : null,
+      clearStock25KgSacks: !supports25,
+      clearStock50KgSacks: !supports50,
+      updatedAt: DateTime.now(),
+    );
+  }
+
   @override
   Future<void> updateProductDetails({
     required String productId,
