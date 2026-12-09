@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/dashboard_repository.dart';
+import '../services/firestore_customer_order_repository.dart';
 import '../services/firestore_dashboard_repository.dart';
 import '../services/firestore_inventory_repository.dart';
 import '../services/firestore_purchase_repository.dart';
 import '../services/firestore_sales_repository.dart';
 import '../services/firestore_supplier_repository.dart';
+import '../services/customer_order_repository.dart';
 import '../services/inventory_repository.dart';
 import '../services/purchase_repository.dart';
 import '../services/sales_repository.dart';
@@ -31,9 +33,11 @@ class MainShell extends StatefulWidget {
     this.initialIndex = 0,
     this.inventoryRepository,
     this.salesRepository,
+    this.customerOrderRepository,
     this.dashboardRepository,
     this.purchaseRepository,
     this.supplierRepository,
+    this.now,
   });
 
   final int initialIndex;
@@ -42,9 +46,13 @@ class MainShell extends StatefulWidget {
   /// the Firestore repositories.
   final InventoryRepository? inventoryRepository;
   final SalesRepository? salesRepository;
+  final CustomerOrderRepository? customerOrderRepository;
   final DashboardRepository? dashboardRepository;
   final PurchaseRepository? purchaseRepository;
   final SupplierRepository? supplierRepository;
+
+  /// Fixed date used by golden tests. Production uses the real clock.
+  final DateTime? now;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -58,6 +66,8 @@ class _MainShellState extends State<MainShell> {
       widget.inventoryRepository ?? FirestoreInventoryRepository();
   late final SalesRepository _salesRepository =
       widget.salesRepository ?? FirestoreSalesRepository();
+  late final CustomerOrderRepository _customerOrderRepository =
+      widget.customerOrderRepository ?? FirestoreCustomerOrderRepository();
   late final DashboardRepository _dashboardRepository =
       widget.dashboardRepository ?? FirestoreDashboardRepository();
   late final PurchaseRepository _purchaseRepository =
@@ -112,10 +122,10 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.navy,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: AppBackground(
         child: Scaffold(
@@ -135,6 +145,7 @@ class _MainShellState extends State<MainShell> {
                 onOpenUnpaidPurchases: _openUnpaidPurchases,
                 onOpenSettings: _openAdminSettings,
                 isActive: _selectedIndex == 0,
+                now: widget.now,
               ),
               InventoryScreen(
                 repository: _inventoryRepository,
@@ -144,6 +155,7 @@ class _MainShellState extends State<MainShell> {
               TransactionsScreen(
                 inventoryRepository: _inventoryRepository,
                 salesRepository: _salesRepository,
+                customerOrderRepository: _customerOrderRepository,
                 onOpenSettings: _openAdminSettings,
                 isActive: _selectedIndex == 2,
               ),

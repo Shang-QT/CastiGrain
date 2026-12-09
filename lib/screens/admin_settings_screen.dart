@@ -39,7 +39,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   Future<void> _addSupplier() async {
     final draft = await showDialog<SupplierDraft>(
       context: context,
-      barrierColor: AppColors.navy.withValues(alpha: 0.72),
+      barrierColor: AppColors.ink.withValues(alpha: 0.72),
       builder: (_) => const _SupplierEditorDialog(),
     );
     if (draft == null || !mounted) return;
@@ -59,7 +59,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   Future<void> _editSupplier(Supplier supplier) async {
     final draft = await showDialog<SupplierDraft>(
       context: context,
-      barrierColor: AppColors.navy.withValues(alpha: 0.72),
+      barrierColor: AppColors.ink.withValues(alpha: 0.72),
       builder: (_) => _SupplierEditorDialog(supplier: supplier),
     );
     if (draft == null || !mounted) return;
@@ -106,27 +106,19 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
         InventoryPageHeader(
           eyebrow: 'ADMIN',
           title: 'Settings',
-          subtitle: 'Manage the suppliers available to the Purchases module.',
           onBack: () => Navigator.of(context).pop(),
         ),
         const SizedBox(height: 24),
         Row(
           children: [
-            const Expanded(
-              child: InventoryFormHeading(
-                'Suppliers',
-                description:
-                    'Supplier creation and changes are kept out of the '
-                    'purchase workflow.',
-              ),
-            ),
+            const Expanded(child: InventoryFormHeading('Suppliers')),
             const SizedBox(width: 10),
             TextButton.icon(
               onPressed: _busy ? null : _addSupplier,
               icon: const Icon(Icons.add_rounded, size: 17),
               label: const Text('Add Supplier'),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.accent,
+                foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
             ),
@@ -205,8 +197,8 @@ class _SupplierCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -214,14 +206,14 @@ class _SupplierCard extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: (supplier.isArchived ? AppColors.mist : AppColors.sage)
-                  .withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(11),
+              color: (supplier.isArchived ? AppColors.inkSoft : AppColors.ink)
+                  .withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               Icons.local_shipping_rounded,
               size: 18,
-              color: supplier.isArchived ? AppColors.mist : AppColors.sage,
+              color: supplier.isArchived ? AppColors.inkSoft : AppColors.ink,
             ),
           ),
           const SizedBox(width: 10),
@@ -237,7 +229,7 @@ class _SupplierCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: AppColors.white,
+                          color: AppColors.ink,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -259,7 +251,7 @@ class _SupplierCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.mist,
+                      color: AppColors.inkSoft,
                       fontSize: 10.5,
                       height: 1.3,
                     ),
@@ -272,7 +264,7 @@ class _SupplierCard extends StatelessWidget {
             onPressed: busy ? null : onEdit,
             tooltip: 'Edit supplier',
             icon: const Icon(Icons.edit_outlined),
-            color: AppColors.sageLight,
+            color: AppColors.inkSoft,
             iconSize: 18,
           ),
           IconButton(
@@ -285,7 +277,9 @@ class _SupplierCard extends StatelessWidget {
                   ? Icons.unarchive_outlined
                   : Icons.archive_outlined,
             ),
-            color: supplier.isArchived ? AppColors.accent : AppColors.mist,
+            color: supplier.isArchived
+                ? AppColors.accentInk
+                : AppColors.inkSoft,
             iconSize: 18,
           ),
         ],
@@ -339,7 +333,7 @@ class _SupplierEditorDialogState extends State<_SupplierEditorDialog> {
       title: Text(
         editing ? 'Edit Supplier' : 'Add Supplier',
         style: const TextStyle(
-          color: AppColors.white,
+          color: AppColors.ink,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
@@ -405,7 +399,7 @@ class _SupplierEditorDialogState extends State<_SupplierEditorDialog> {
               : null,
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.accent,
-            foregroundColor: AppColors.navy,
+            foregroundColor: AppColors.ink,
           ),
           child: Text(editing ? 'Save Changes' : 'Add Supplier'),
         ),

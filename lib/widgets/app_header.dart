@@ -18,8 +18,8 @@ class AppHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const BrandMark(size: 42),
-        const SizedBox(width: 12),
+        const BrandMark(size: 40),
+        const SizedBox(width: 11),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,33 +33,33 @@ class AppHeader extends StatelessWidget {
                     Text(
                       'Casti',
                       style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 19,
+                        color: AppColors.ink,
+                        fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
+                        letterSpacing: -0.5,
                         height: 1.1,
                       ),
                     ),
                     Text(
                       'Grain',
                       style: TextStyle(
-                        color: AppColors.accent,
-                        fontSize: 19,
+                        color: AppColors.inkSoft,
+                        fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
+                        letterSpacing: -0.5,
                         height: 1.1,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
                 'RICE TRADING',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColors.mist.withValues(alpha: 0.85),
+                  color: AppColors.inkSoft.withValues(alpha: 0.85),
                   fontSize: 8,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.8,
@@ -105,9 +105,9 @@ class _HeaderAction extends StatelessWidget {
           tooltip: tooltip,
           style: IconButton.styleFrom(
             backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.sageLight,
+            foregroundColor: AppColors.ink,
             fixedSize: const Size(44, 44),
-            side: BorderSide(color: AppColors.sage.withValues(alpha: 0.14)),
+            side: const BorderSide(color: AppColors.border),
             shape: const CircleBorder(),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -142,7 +142,7 @@ class _Avatar extends StatelessWidget {
     return Tooltip(
       message: 'Admin profile',
       child: Material(
-        color: AppColors.sage,
+        color: AppColors.taupe,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -154,7 +154,7 @@ class _Avatar extends StatelessWidget {
               child: Text(
                 'A',
                 style: TextStyle(
-                  color: AppColors.navy,
+                  color: AppColors.ink,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),

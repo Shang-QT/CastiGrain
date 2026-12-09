@@ -22,10 +22,10 @@ class AppPageTitle extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
-                color: AppColors.white,
-                fontSize: 27,
+                color: AppColors.ink,
+                fontSize: 26,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -0.7,
+                letterSpacing: -0.6,
                 height: 1.15,
               ),
             ),
@@ -58,7 +58,7 @@ class AppPageAction extends StatelessWidget {
       label: Text(label),
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.navy,
+        foregroundColor: AppColors.ink,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         minimumSize: const Size(0, 44),
         textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -67,7 +67,7 @@ class AppPageAction extends StatelessWidget {
   }
 }
 
-/// Sage search field used by list screens.
+/// Search field used by list screens.
 class AppSearchField extends StatelessWidget {
   const AppSearchField({
     super.key,
@@ -84,47 +84,47 @@ class AppSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        color: AppColors.sage,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.sage.withValues(alpha: 0.10),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+    return TextField(
+      key: fieldKey,
+      controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      cursorColor: AppColors.ink,
+      style: const TextStyle(
+        color: AppColors.ink,
+        fontSize: 13.5,
+        fontWeight: FontWeight.w500,
       ),
-      child: TextField(
-        key: fieldKey,
-        controller: controller,
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        cursorColor: AppColors.navy,
-        style: const TextStyle(
-          color: AppColors.navy,
+      decoration: InputDecoration(
+        hintText: hintText,
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        hintStyle: const TextStyle(
+          color: AppColors.inkSoft,
           fontSize: 13.5,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w400,
         ),
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: TextStyle(
-            color: AppColors.navy.withValues(alpha: 0.50),
-            fontSize: 13.5,
-            fontWeight: FontWeight.w500,
-          ),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: AppColors.navy.withValues(alpha: 0.55),
-          ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 44),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+        prefixIcon: const Icon(
+          Icons.search_rounded,
+          size: 20,
+          color: AppColors.inkSoft,
         ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 44),
+        border: _border(),
+        enabledBorder: _border(),
+        focusedBorder: _border(color: AppColors.ink, width: 1.4),
       ),
+    );
+  }
+
+  OutlineInputBorder _border({
+    Color color = AppColors.border,
+    double width = 1,
+  }) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
     );
   }
 }
@@ -148,23 +148,30 @@ class AppFilterButton<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<T>(
       tooltip: tooltip,
-      color: AppColors.surfaceRaised,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.border),
+      ),
       onSelected: onSelected,
       itemBuilder: itemBuilder,
       child: Container(
-        width: 52,
+        width: 50,
         height: 50,
         decoration: BoxDecoration(
-          color: AppColors.sage,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isActive ? AppColors.accentDeep : AppColors.border,
+          ),
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.filter_list_rounded,
-              color: AppColors.navy.withValues(alpha: 0.8),
+              color: AppColors.ink,
+              size: 21,
             ),
             if (isActive)
               Positioned(
@@ -206,11 +213,10 @@ class AppSegmentedNav<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
@@ -218,19 +224,19 @@ class AppSegmentedNav<T> extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
-                  right: index == values.length - 1 ? 0 : 5,
+                  right: index == values.length - 1 ? 0 : 4,
                 ),
                 child: Material(
                   key: segmentKey?.call(values[index]),
                   color: values[index] == selected
-                      ? AppColors.sage
+                      ? AppColors.accent
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(9),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(9),
                     onTap: () => onChanged(values[index]),
                     child: SizedBox(
-                      height: 42,
+                      height: 40,
                       child: Center(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -238,10 +244,10 @@ class AppSegmentedNav<T> extends StatelessWidget {
                             labelBuilder(values[index]),
                             style: TextStyle(
                               color: values[index] == selected
-                                  ? AppColors.navy
-                                  : AppColors.mist,
+                                  ? AppColors.ink
+                                  : AppColors.inkSoft,
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),

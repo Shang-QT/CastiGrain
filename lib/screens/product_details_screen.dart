@@ -96,7 +96,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           title: const Text(
             'Archive product?',
             style: TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 18,
               fontWeight: FontWeight.w700,
             ),
@@ -105,7 +105,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             '${product.name} will be hidden from the active inventory. '
             'Its stock and movement history are kept.',
             style: const TextStyle(
-              color: AppColors.mist,
+              color: AppColors.inkSoft,
               fontSize: 13,
               height: 1.5,
             ),
@@ -169,7 +169,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         title: const Text(
           'Delete archived product?',
           style: TextStyle(
-            color: AppColors.white,
+            color: AppColors.ink,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -178,7 +178,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           '${product.name} will be permanently removed from inventory. '
           'Stock movement history and completed sales will be retained.',
           style: const TextStyle(
-            color: AppColors.mist,
+            color: AppColors.inkSoft,
             fontSize: 13,
             height: 1.5,
           ),
@@ -318,7 +318,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       child: Text(
                         'Stock Movement History',
                         style: TextStyle(
-                          color: AppColors.white,
+                          color: AppColors.ink,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
@@ -329,7 +329,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       onPressed: _retry,
                       tooltip: 'Refresh history',
                       style: IconButton.styleFrom(
-                        foregroundColor: AppColors.mist,
+                        foregroundColor: AppColors.inkSoft,
                         fixedSize: const Size(34, 34),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -402,26 +402,15 @@ class _ProductHero extends StatelessWidget {
     final borderColor = isOut
         ? AppColors.danger
         : isLow
-        ? AppColors.accent
-        : Colors.transparent;
+        ? AppColors.accentDeep
+        : AppColors.border;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.sage,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: borderColor, width: isLow || isOut ? 1.5 : 0),
-        boxShadow: [
-          BoxShadow(
-            color: isOut
-                ? AppColors.danger.withValues(alpha: 0.12)
-                : isLow
-                ? AppColors.accent.withValues(alpha: 0.14)
-                : AppColors.sage.withValues(alpha: 0.16),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: isLow || isOut ? 1.5 : 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,13 +421,13 @@ class _ProductHero extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.navy.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.taupeSoft.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.rice_bowl_rounded,
                   size: 23,
-                  color: AppColors.navy.withValues(alpha: 0.85),
+                  color: AppColors.ink.withValues(alpha: 0.85),
                 ),
               ),
               const SizedBox(width: 12),
@@ -451,7 +440,7 @@ class _ProductHero extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.navy,
+                        color: AppColors.ink,
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
@@ -479,7 +468,7 @@ class _ProductHero extends StatelessWidget {
                     Text(
                       'STOCK ON HAND',
                       style: TextStyle(
-                        color: AppColors.navy.withValues(alpha: 0.48),
+                        color: AppColors.ink.withValues(alpha: 0.48),
                         fontSize: 8,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.7,
@@ -499,7 +488,7 @@ class _ProductHero extends StatelessWidget {
                                   ? 'No sack size'
                                   : formatSacks(product.stockSacks),
                               style: const TextStyle(
-                                color: AppColors.navy,
+                                color: AppColors.ink,
                                 fontSize: 28,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.7,
@@ -520,7 +509,7 @@ class _ProductHero extends StatelessWidget {
                   Text(
                     'INVENTORY VALUE',
                     style: TextStyle(
-                      color: AppColors.navy.withValues(alpha: 0.48),
+                      color: AppColors.ink.withValues(alpha: 0.48),
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.7,
@@ -532,7 +521,7 @@ class _ProductHero extends StatelessWidget {
                         ? 'Not set'
                         : formatPeso(product.sellingInventoryValue!),
                     style: const TextStyle(
-                      color: AppColors.navy,
+                      color: AppColors.ink,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -550,7 +539,7 @@ class _ProductHero extends StatelessWidget {
                 : 'Avg ${formatPesoPerKg(product.weightedAverageCostPerKg!)}',
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: AppColors.navy.withValues(alpha: 0.12)),
+          Divider(height: 1, color: AppColors.ink.withValues(alpha: 0.12)),
           const SizedBox(height: 7),
           _HeroDetailRow(
             label: 'Sack sizes',
@@ -590,18 +579,18 @@ class _HeroPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.navy.withValues(alpha: 0.07),
+        color: AppColors.ink.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: AppColors.navy.withValues(alpha: 0.55)),
+          Icon(icon, size: 11, color: AppColors.ink.withValues(alpha: 0.55)),
           const SizedBox(width: 4),
           Text(
             text,
             style: TextStyle(
-              color: AppColors.navy.withValues(alpha: 0.75),
+              color: AppColors.ink.withValues(alpha: 0.75),
               fontSize: 9,
               fontWeight: FontWeight.w700,
             ),
@@ -626,7 +615,7 @@ class _HeroDetailRow extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: AppColors.navy.withValues(alpha: 0.55),
+              color: AppColors.ink.withValues(alpha: 0.55),
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
@@ -640,7 +629,7 @@ class _HeroDetailRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              color: AppColors.navy,
+              color: AppColors.ink,
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
             ),
@@ -667,7 +656,7 @@ class _MovementCard extends StatelessWidget {
     final accent = isDamaged
         ? AppColors.danger
         : isIncrease
-        ? AppColors.sage
+        ? AppColors.taupe
         : AppColors.accent;
     final size = stockCountSackSize;
     final movementSacks = size == null
@@ -714,7 +703,7 @@ class _MovementCard extends StatelessWidget {
                     Text(
                       movement.type.label,
                       style: const TextStyle(
-                        color: AppColors.white,
+                        color: AppColors.ink,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -723,7 +712,7 @@ class _MovementCard extends StatelessWidget {
                     Text(
                       formatMovementDateTime(movement.createdAt),
                       style: const TextStyle(
-                        color: AppColors.mist,
+                        color: AppColors.inkSoft,
                         fontSize: 9.5,
                       ),
                     ),
@@ -751,7 +740,7 @@ class _MovementCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.mist,
+                    color: AppColors.inkSoft,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
@@ -769,7 +758,7 @@ class _MovementCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.84),
+                color: AppColors.ink.withValues(alpha: 0.84),
                 fontSize: 10.5,
                 height: 1.35,
               ),
@@ -781,7 +770,7 @@ class _MovementCard extends StatelessWidget {
               'Average cost: '
               '${formatPesoPerKg(movement.weightedAverageCostPerKg!)}',
               style: TextStyle(
-                color: AppColors.mist.withValues(alpha: 0.82),
+                color: AppColors.inkSoft.withValues(alpha: 0.82),
                 fontSize: 9.5,
               ),
             ),

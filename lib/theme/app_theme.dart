@@ -1,58 +1,389 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// CastiGrain palette, balanced with the 60-30-10 rule:
-/// 60% deep navy, 30% sage, 10% warm gold.
+/// CastiGrain's warm, minimal palette.
+///
+/// Warm white carries the interface, taupe supports structure, and mustard is
+/// reserved for the actions and indicators that need attention.
 abstract final class AppColors {
-  static const Color navy = Color(0xFF0B1325);
-  static const Color navyDeep = Color(0xFF070D1A);
-  static const Color surface = Color(0xFF101B2F);
-  static const Color surfaceRaised = Color(0xFF14203A);
+  /// Main application background.
+  static const Color canvas = Color(0xFFFAF9F6);
 
-  static const Color sage = Color(0xFFA9CDBE);
-  static const Color sageLight = Color(0xFFC6E0D5);
-  static const Color mist = Color(0xFF93AFA2);
-  static const Color mistDim = Color(0xFF7B948A);
+  /// Content surfaces that sit above [canvas].
+  static const Color surface = Color(0xFFFFFFFF);
 
-  static const Color accent = Color(0xFFF2B53A);
-  static const Color accentDeep = Color(0xFFD89E27);
+  /// Quiet panels, input fills, and supporting sections.
+  static const Color surfaceMuted = Color(0xFFF3F0E9);
 
-  static const Color white = Color(0xFFF7FAF8);
-  static const Color danger = Color(0xFFFFB4A2);
+  /// Primary text.
+  static const Color ink = Color(0xFF1A1916);
+
+  /// Secondary text and supporting labels.
+  static const Color inkSoft = Color(0xFF6F6A61);
+
+  /// Supporting panels, selected controls, and quiet accents.
+  static const Color taupe = Color(0xFFAF9F85);
+
+  /// A lighter taupe wash for borders and selected states.
+  static const Color taupeSoft = Color(0xFFE8E1D5);
+
+  /// Primary action color and important highlights.
+  static const Color accent = Color(0xFFF5CF60);
+
+  /// Pressed/hover variant of [accent].
+  static const Color accentDeep = Color(0xFFD9AC33);
+
+  /// Dark mustard for text and icons that need stronger contrast.
+  static const Color accentInk = Color(0xFF7A5B12);
+
+  /// Dividers and subtle outlines.
+  static const Color border = Color(0xFFE7E2D9);
+
+  /// Errors and destructive actions.
+  static const Color danger = Color(0xFFC44536);
+
+  /// Positive status such as completed sales and healthy stock.
+  static const Color success = Color(0xFF477A55);
+}
+
+/// Consistent spacing steps used across the interface.
+abstract final class AppSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
 }
 
 abstract final class AppTheme {
-  static ThemeData get dark {
-    const scheme = ColorScheme.dark(
+  static ThemeData get light {
+    const scheme = ColorScheme(
+      brightness: Brightness.light,
       primary: AppColors.accent,
-      onPrimary: AppColors.navy,
-      secondary: AppColors.sage,
-      onSecondary: AppColors.navy,
+      onPrimary: AppColors.ink,
+      primaryContainer: AppColors.accent,
+      onPrimaryContainer: AppColors.ink,
+      secondary: AppColors.taupe,
+      onSecondary: AppColors.ink,
+      secondaryContainer: AppColors.taupeSoft,
+      onSecondaryContainer: AppColors.ink,
+      tertiary: AppColors.success,
+      onTertiary: AppColors.surface,
       surface: AppColors.surface,
-      onSurface: AppColors.white,
+      onSurface: AppColors.ink,
+      onSurfaceVariant: AppColors.inkSoft,
+      outline: AppColors.border,
+      outlineVariant: AppColors.border,
       error: AppColors.danger,
-      onError: AppColors.navy,
+      onError: AppColors.surface,
+      shadow: Color(0x1A1A1916),
+      scrim: Color(0x661A1916),
+      inverseSurface: AppColors.ink,
+      onInverseSurface: AppColors.surface,
+      inversePrimary: AppColors.accent,
     );
 
-    return ThemeData(
+    final base = ThemeData(
       useMaterial3: true,
+      brightness: Brightness.light,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.navy,
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: AppColors.navy,
-        selectionColor: AppColors.navy.withValues(alpha: 0.22),
-        selectionHandleColor: AppColors.navy,
+      scaffoldBackgroundColor: AppColors.canvas,
+      splashFactory: InkSparkle.splashFactory,
+    );
+
+    final textTheme = base.textTheme
+        .apply(
+          bodyColor: AppColors.ink,
+          displayColor: AppColors.ink,
+          fontFamily: 'Roboto',
+        )
+        .copyWith(
+          headlineMedium: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.6,
+            height: 1.2,
+          ),
+          titleLarge: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+            height: 1.25,
+          ),
+          titleMedium: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            height: 1.3,
+          ),
+          bodyLarge: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            height: 1.45,
+          ),
+          bodyMedium: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            height: 1.45,
+          ),
+          bodySmall: const TextStyle(
+            color: AppColors.inkSoft,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w400,
+            height: 1.4,
+          ),
+          labelLarge: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+          labelMedium: const TextStyle(
+            color: AppColors.inkSoft,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.1,
+          ),
+        );
+
+    return base.copyWith(
+      textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      iconTheme: const IconThemeData(color: AppColors.inkSoft, size: 22),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.border,
+        thickness: 1,
+        space: 1,
       ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.sage,
-        contentTextStyle: const TextStyle(
-          color: AppColors.navy,
-          fontSize: 13.5,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.ink,
+        selectionColor: AppColors.accent.withValues(alpha: 0.45),
+        selectionHandleColor: AppColors.ink,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: AppColors.ink),
+        titleTextStyle: TextStyle(
+          color: AppColors.ink,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+        ),
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.accent,
+          foregroundColor: AppColors.ink,
+          disabledBackgroundColor: AppColors.border,
+          disabledForegroundColor: AppColors.inkSoft,
+          elevation: 0,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.ink,
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.ink,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          side: const BorderSide(color: AppColors.border),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: AppColors.ink,
+          minimumSize: const Size(44, 44),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
+        hintStyle: const TextStyle(
+          color: AppColors.inkSoft,
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+        ),
+        labelStyle: const TextStyle(
+          color: AppColors.inkSoft,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        floatingLabelStyle: const TextStyle(
+          color: AppColors.ink,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
+        prefixIconColor: AppColors.inkSoft,
+        suffixIconColor: AppColors.inkSoft,
+        border: _fieldBorder(AppColors.border),
+        enabledBorder: _fieldBorder(AppColors.border),
+        focusedBorder: _fieldBorder(AppColors.ink, width: 1.4),
+        errorBorder: _fieldBorder(AppColors.danger),
+        focusedErrorBorder: _fieldBorder(AppColors.danger, width: 1.6),
+        disabledBorder: _fieldBorder(AppColors.border),
+        errorStyle: const TextStyle(
+          color: AppColors.danger,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.ink,
+        contentTextStyle: const TextStyle(
+          color: AppColors.surface,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        actionTextColor: AppColors.accent,
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        titleTextStyle: const TextStyle(
+          color: AppColors.ink,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: const TextStyle(
+          color: AppColors.inkSoft,
+          fontSize: 13,
+          height: 1.5,
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: AppColors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        textStyle: const TextStyle(
+          color: AppColors.ink,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: AppColors.border),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: AppColors.border),
+        ),
+      ),
+      dividerColor: AppColors.border,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.inkSoft,
+        linearTrackColor: AppColors.surfaceMuted,
+        circularTrackColor: AppColors.surfaceMuted,
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.accent
+              : AppColors.surface,
+        ),
+        checkColor: const WidgetStatePropertyAll(AppColors.ink),
+        side: const BorderSide(color: AppColors.taupe, width: 1.4),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.ink
+              : AppColors.surface,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.accent
+              : AppColors.surfaceMuted,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(AppColors.border),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.ink
+              : AppColors.taupe,
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: AppColors.ink,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        textStyle: const TextStyle(
+          color: AppColors.surface,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thumbColor: WidgetStatePropertyAll(
+          AppColors.taupe.withValues(alpha: 0.55),
+        ),
+        radius: const Radius.circular(8),
+        thickness: const WidgetStatePropertyAll(5),
+      ),
+    );
+  }
+
+  static OutlineInputBorder _fieldBorder(Color color, {double width = 1}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
     );
   }
 }

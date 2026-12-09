@@ -140,7 +140,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       textInputAction: TextInputAction.next,
                       textCapitalization: TextCapitalization.words,
                       style: inventoryFieldTextStyle,
-                      cursorColor: AppColors.navy,
+                      cursorColor: AppColors.ink,
                       decoration: inventoryFieldDecoration(
                         hint: 'Enter rice product name',
                         enabled: !_isSubmitting,
@@ -199,7 +199,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         ),
                         textInputAction: TextInputAction.next,
                         style: inventoryFieldTextStyle,
-                        cursorColor: AppColors.navy,
+                        cursorColor: AppColors.ink,
                         decoration: inventoryFieldDecoration(
                           hint: 'Enter 25 kg sack price',
                           enabled: !_isSubmitting,
@@ -223,7 +223,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         ),
                         textInputAction: TextInputAction.next,
                         style: inventoryFieldTextStyle,
-                        cursorColor: AppColors.navy,
+                        cursorColor: AppColors.ink,
                         decoration: inventoryFieldDecoration(
                           hint: 'Enter 50 kg sack price',
                           enabled: !_isSubmitting,
@@ -320,7 +320,7 @@ class _SackQuantityField extends StatelessWidget {
           keyboardType: const TextInputType.numberWithOptions(decimal: false),
           textInputAction: TextInputAction.next,
           style: inventoryFieldTextStyle,
-          cursorColor: AppColors.navy,
+          cursorColor: AppColors.ink,
           onChanged: onChanged,
           decoration: inventoryFieldDecoration(hint: hint, enabled: enabled),
           validator: (value) => InventoryValidation.nonNegativeWholeNumber(
@@ -353,7 +353,7 @@ class _OpeningStockPreview extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.only(top: 2),
-          child: Icon(Icons.scale_outlined, size: 16, color: AppColors.accent),
+          child: Icon(Icons.scale_outlined, size: 16, color: AppColors.inkSoft),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -363,7 +363,7 @@ class _OpeningStockPreview extends StatelessWidget {
               const Text(
                 'Calculated opening stock',
                 style: TextStyle(
-                  color: AppColors.mist,
+                  color: AppColors.inkSoft,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -373,7 +373,7 @@ class _OpeningStockPreview extends StatelessWidget {
                 Text(
                   '${formatNumber(sacks)} × ${sackSize!.kilograms} kg',
                   style: TextStyle(
-                    color: AppColors.sage.withValues(alpha: 0.9),
+                    color: AppColors.inkSoft,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w500,
                   ),
@@ -386,7 +386,7 @@ class _OpeningStockPreview extends StatelessWidget {
         Text(
           formatKilograms(stockKg),
           style: const TextStyle(
-            color: AppColors.white,
+            color: AppColors.ink,
             fontSize: 17,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,

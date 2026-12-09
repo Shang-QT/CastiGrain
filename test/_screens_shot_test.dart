@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
+import 'support/fake_customer_order_repository.dart';
 import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 import 'support/fake_purchase_repository.dart';
@@ -53,17 +54,19 @@ Future<void> _capture(
     final suppliers = FakeSupplierRepository.seeded();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: MainShell(
           initialIndex: index,
           inventoryRepository: inventory,
           dashboardRepository: FakeDashboardRepository(),
           salesRepository: FakeSalesRepository(),
+          customerOrderRepository: FakeCustomerOrderRepository(),
           purchaseRepository: FakePurchaseRepository(
             inventory: inventory,
             suppliers: suppliers,
           ),
           supplierRepository: suppliers,
+          now: DateTime(2026, 12, 8),
         ),
       ),
     );

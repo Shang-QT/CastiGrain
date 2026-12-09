@@ -127,7 +127,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       textInputAction: TextInputAction.next,
                       textCapitalization: TextCapitalization.words,
                       style: inventoryFieldTextStyle,
-                      cursorColor: AppColors.navy,
+                      cursorColor: AppColors.ink,
                       decoration: inventoryFieldDecoration(
                         hint: 'Enter rice product name',
                         enabled: !_isSubmitting,
@@ -149,9 +149,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (widget.product.sackSizes.contains(SackSize.kg25)) ...[
-                        const InventoryFieldLabel(
-                          'Price per 25 kg sack (₱)',
-                        ),
+                        const InventoryFieldLabel('Price per 25 kg sack (₱)'),
                         TextFormField(
                           key: const ValueKey('edit-price-25'),
                           controller: _price25Controller,
@@ -161,7 +159,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           ),
                           textInputAction: TextInputAction.next,
                           style: inventoryFieldTextStyle,
-                          cursorColor: AppColors.navy,
+                          cursorColor: AppColors.ink,
                           decoration: inventoryFieldDecoration(
                             hint: 'Enter 25 kg sack price',
                             enabled: !_isSubmitting,
@@ -177,9 +175,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           const SizedBox(height: 14),
                       ],
                       if (widget.product.sackSizes.contains(SackSize.kg50)) ...[
-                        const InventoryFieldLabel(
-                          'Price per 50 kg sack (₱)',
-                        ),
+                        const InventoryFieldLabel('Price per 50 kg sack (₱)'),
                         TextFormField(
                           key: const ValueKey('edit-price-50'),
                           controller: _price50Controller,
@@ -189,7 +185,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           ),
                           textInputAction: TextInputAction.done,
                           style: inventoryFieldTextStyle,
-                          cursorColor: AppColors.navy,
+                          cursorColor: AppColors.ink,
                           onFieldSubmitted: (_) => _submit(),
                           decoration: inventoryFieldDecoration(
                             hint: 'Enter 50 kg sack price',

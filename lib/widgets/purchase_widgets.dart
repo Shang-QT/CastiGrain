@@ -18,17 +18,16 @@ class PurchaseStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (tone) {
-      PurchaseChipTone.sage => AppColors.sage,
-      PurchaseChipTone.accent => AppColors.accent,
+      PurchaseChipTone.sage => AppColors.success,
+      PurchaseChipTone.accent => AppColors.accentInk,
       PurchaseChipTone.danger => AppColors.danger,
-      PurchaseChipTone.muted => AppColors.mist,
+      PurchaseChipTone.muted => AppColors.inkSoft,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,
@@ -72,8 +71,8 @@ class PurchaseSectionCard extends StatelessWidget {
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +83,7 @@ class PurchaseSectionCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color: AppColors.white,
+                    color: AppColors.ink,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -106,7 +105,7 @@ class PurchaseDetailRow extends StatelessWidget {
     this.label,
     this.value, {
     super.key,
-    this.valueColor = AppColors.white,
+    this.valueColor = AppColors.ink,
   });
 
   final String label;
@@ -123,7 +122,7 @@ class PurchaseDetailRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.mist, fontSize: 11),
+              style: const TextStyle(color: AppColors.inkSoft, fontSize: 11),
             ),
           ),
           const SizedBox(width: 10),
@@ -161,18 +160,16 @@ InputDecoration purchaseFieldDecoration({
     hintText: hint,
     labelText: label,
     hintStyle: TextStyle(
-      color: AppColors.navy.withValues(alpha: enabled ? 0.55 : 0.35),
+      color: AppColors.inkSoft.withValues(alpha: enabled ? 0.9 : 0.45),
       fontSize: 13,
     ),
     labelStyle: TextStyle(
-      color: AppColors.navy.withValues(alpha: enabled ? 0.7 : 0.4),
+      color: AppColors.inkSoft.withValues(alpha: enabled ? 1 : 0.5),
       fontSize: 12,
       fontWeight: FontWeight.w600,
     ),
     filled: true,
-    fillColor: enabled
-        ? AppColors.sage
-        : AppColors.sage.withValues(alpha: 0.55),
+    fillColor: enabled ? AppColors.surface : AppColors.surfaceMuted,
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
     suffixIcon: suffixIcon,
@@ -180,7 +177,7 @@ InputDecoration purchaseFieldDecoration({
     helperText: helperText,
     helperMaxLines: 2,
     helperStyle: const TextStyle(
-      color: AppColors.mist,
+      color: AppColors.inkSoft,
       fontSize: 10.5,
       height: 1.35,
     ),
@@ -190,17 +187,17 @@ InputDecoration purchaseFieldDecoration({
       fontSize: 10.5,
       fontWeight: FontWeight.w600,
     ),
-    border: border(AppColors.navy.withValues(alpha: 0.16), 1),
-    enabledBorder: border(AppColors.navy.withValues(alpha: 0.16), 1),
-    disabledBorder: border(AppColors.navy.withValues(alpha: 0.1), 1),
-    focusedBorder: border(AppColors.accentDeep, 1.6),
+    border: border(AppColors.border, 1),
+    enabledBorder: border(AppColors.border, 1),
+    disabledBorder: border(AppColors.border, 1),
+    focusedBorder: border(AppColors.ink, 1.4),
     errorBorder: border(AppColors.danger, 1.4),
     focusedErrorBorder: border(AppColors.danger, 1.8),
   );
 }
 
 const TextStyle purchaseFieldTextStyle = TextStyle(
-  color: AppColors.navy,
+  color: AppColors.ink,
   fontSize: 14,
   fontWeight: FontWeight.w700,
 );

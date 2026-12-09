@@ -6,6 +6,7 @@ import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 import 'package:castigrain/widgets/app_bottom_nav.dart';
 
+import 'support/fake_customer_order_repository.dart';
 import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 import 'support/fake_purchase_repository.dart';
@@ -25,11 +26,12 @@ void main() {
     final suppliers = FakeSupplierRepository.seeded();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: MainShell(
           inventoryRepository: inventory,
           dashboardRepository: FakeDashboardRepository(),
           salesRepository: FakeSalesRepository(),
+          customerOrderRepository: FakeCustomerOrderRepository(),
           purchaseRepository: FakePurchaseRepository(
             inventory: inventory,
             suppliers: suppliers,
@@ -70,8 +72,10 @@ void main() {
     await tapTab(tester, 'Sales');
 
     expect(find.text('Sales'), findsWidgets);
-    expect(find.text('New Sale'), findsOneWidget);
-    expect(find.text('All'), findsOneWidget);
+    expect(find.text('New Customer Orders'), findsOneWidget);
+    expect(find.text('New Sale'), findsNothing);
+    expect(find.text('Sales History'), findsOneWidget);
+    expect(find.byKey(const ValueKey('orders-filter-button')), findsOneWidget);
     expect(selectedIndex(tester), 2);
 
     await tapTab(tester, 'Purchases');

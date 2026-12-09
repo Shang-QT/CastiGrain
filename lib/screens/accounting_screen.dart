@@ -118,7 +118,7 @@ class _PageTitle extends StatelessWidget {
         Text(
           'FINANCIALS',
           style: TextStyle(
-            color: AppColors.mist.withValues(alpha: 0.9),
+            color: AppColors.inkSoft.withValues(alpha: 0.9),
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.5,
@@ -128,7 +128,7 @@ class _PageTitle extends StatelessWidget {
         const Text(
           'Accounting',
           style: TextStyle(
-            color: AppColors.white,
+            color: AppColors.ink,
             fontSize: 27,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.7,
@@ -138,7 +138,7 @@ class _PageTitle extends StatelessWidget {
         const SizedBox(height: 6),
         const Text(
           'Monitor cash flow and outstanding balances.',
-          style: TextStyle(color: AppColors.mist, fontSize: 13, height: 1.4),
+          style: TextStyle(color: AppColors.inkSoft, fontSize: 13, height: 1.4),
         ),
       ],
     );
@@ -201,36 +201,25 @@ class _SummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = isAccent ? AppColors.surfaceRaised : AppColors.sage;
-    final foreground = isAccent ? AppColors.accent : AppColors.navy;
+    final background = isAccent ? AppColors.accent : AppColors.surface;
+    final foreground = isAccent ? AppColors.accentInk : AppColors.ink;
     final labelColor = isAccent
-        ? AppColors.mist
-        : AppColors.navy.withValues(alpha: 0.72);
+        ? AppColors.accentInk.withValues(alpha: 0.8)
+        : AppColors.inkSoft;
     final captionColor = isAccent
-        ? AppColors.mist
-        : AppColors.navy.withValues(alpha: 0.62);
-    final iconColor = isAccent
-        ? AppColors.accent
-        : AppColors.navy.withValues(alpha: 0.55);
+        ? AppColors.accentInk.withValues(alpha: 0.7)
+        : AppColors.inkSoft;
+    final iconColor = isAccent ? AppColors.accentInk : AppColors.inkSoft;
 
     return Container(
       height: 96,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(18),
-        border: isAccent
-            ? Border.all(color: AppColors.sage.withValues(alpha: 0.16))
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: (isAccent ? Colors.black : background).withValues(
-              alpha: isAccent ? 0.28 : 0.16,
-            ),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isAccent ? AppColors.accentDeep : AppColors.border,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,7 +289,7 @@ class _SectionHeader extends StatelessWidget {
           child: Text(
             title,
             style: const TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -312,14 +301,14 @@ class _SectionHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.sage.withValues(alpha: 0.12)),
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: AppColors.border),
           ),
           child: Center(
             child: Text(
               '$count open',
               style: const TextStyle(
-                color: AppColors.sage,
+                color: AppColors.inkSoft,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -341,8 +330,8 @@ class _LedgerCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -353,7 +342,7 @@ class _LedgerCard extends StatelessWidget {
                 thickness: 1,
                 indent: 64,
                 endIndent: 16,
-                color: AppColors.sage.withValues(alpha: 0.07),
+                color: AppColors.border,
               ),
             _LedgerRow(entry: entries[i]),
           ],
@@ -370,7 +359,9 @@ class _LedgerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = entry.isReceivable ? AppColors.sage : AppColors.accent;
+    final accentColor = entry.isReceivable
+        ? AppColors.success
+        : AppColors.accentInk;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -401,7 +392,7 @@ class _LedgerRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.white,
+                    color: AppColors.ink,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -411,7 +402,10 @@ class _LedgerRow extends StatelessWidget {
                   '${entry.reference} · ${entry.due}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.mist, fontSize: 11),
+                  style: const TextStyle(
+                    color: AppColors.inkSoft,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -439,35 +433,21 @@ class _RecordEntryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accent.withValues(alpha: 0.22),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+    return FilledButton.icon(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.accent,
+        foregroundColor: AppColors.ink,
+        minimumSize: const Size.fromHeight(54),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: AppColors.navy,
-          minimumSize: const Size.fromHeight(54),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: const Text(
-          'Record Entry',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.1,
-          ),
+      icon: const Icon(Icons.add_rounded, size: 20),
+      label: const Text(
+        'Record Entry',
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.1,
         ),
       ),
     );

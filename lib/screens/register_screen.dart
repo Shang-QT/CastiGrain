@@ -2,21 +2,30 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/firestore_user_repository.dart';
+import '../services/user_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_widgets.dart';
 
-typedef AdminAccountCreator = Future<bool> Function({
+typedef CustomerAccountCreator = Future<bool> Function({
   required String fullName,
   required String email,
   required String password,
 });
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key, this.createAdminAccount});
+  const RegisterScreen({
+    super.key,
+    this.createCustomerAccount,
+    this.userRepository,
+  });
 
   /// Optional override used by widget tests. Production falls back to
   /// Firebase Authentication.
-  final AdminAccountCreator? createAdminAccount;
+  final CustomerAccountCreator? createCustomerAccount;
+
+  /// Optional profile storage override used by tests.
+  final UserRepository? userRepository;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -31,6 +40,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
   final _confirmPasswordFocusNode = FocusNode();
+  late final UserRepository _userRepository =
+      widget.userRepository ?? FirestoreUserRepository();
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -71,7 +82,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     HapticFeedback.lightImpact();
 
     try {
-      final displayNameUpdated = await _createAdminAccount(
+      final displayNameUpdated = await _createCustomerAccount(
         fullName: _fullNameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
@@ -94,12 +105,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  Future<bool> _createAdminAccount({
+  Future<bool> _createCustomerAccount({
     required String fullName,
     required String email,
     required String password,
   }) {
-    final override = widget.createAdminAccount;
+    final override = widget.createCustomerAccount;
     if (override != null) {
       return override(fullName: fullName, email: email, password: password);
     }
@@ -135,12 +146,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // registration look like it failed entirely.
     }
 
-    // Never leave the new account signed in. The user must return to the
-    // login screen and authenticate explicitly.
+    // Every self-service registration is a customer. The role is written to
+    // Firestore while the new account is still signed in; rules allow only the
+    // customer role on create.
     try {
-      await FirebaseAuth.instance.signOut();
-    } catch (_) {
-      // The registration flow still does not navigate to the dashboard.
+      await _userRepository.createCustomerProfile(
+        uid: user.uid,
+        email: user.email ?? email,
+        fullName: fullName,
+      );
+    } finally {
+      // Never leave the new account signed in, even if the profile write fails.
+      // The user must return to the login screen and authenticate explicitly.
+      try {
+        await FirebaseAuth.instance.signOut();
+      } catch (_) {
+        // The registration flow still does not navigate to the dashboard.
+      }
     }
 
     return displayNameUpdated;
@@ -295,7 +317,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               textCapitalization: TextCapitalization.words,
               autofillHints: const [AutofillHints.name],
               style: authFieldTextStyle,
-              cursorColor: AppColors.navy,
+              cursorColor: AppColors.ink,
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
               onChanged: (_) => _clearAuthErrors(),
               onFieldSubmitted: (_) => _emailFocusNode.requestFocus(),
@@ -323,7 +345,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               autocorrect: false,
               enableSuggestions: false,
               style: authFieldTextStyle,
-              cursorColor: AppColors.navy,
+              cursorColor: AppColors.ink,
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
               onChanged: (_) => _clearAuthErrors(),
               onFieldSubmitted: (_) => _passwordFocusNode.requestFocus(),
@@ -354,7 +376,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.newPassword],
               style: authFieldTextStyle,
-              cursorColor: AppColors.navy,
+              cursorColor: AppColors.ink,
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
               onChanged: (_) => _clearAuthErrors(),
               onFieldSubmitted: (_) => _confirmPasswordFocusNode.requestFocus(),
@@ -391,7 +413,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.newPassword],
               style: authFieldTextStyle,
-              cursorColor: AppColors.navy,
+              cursorColor: AppColors.ink,
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
               onChanged: (_) => _clearAuthErrors(),
               onFieldSubmitted: (_) => _submit(),

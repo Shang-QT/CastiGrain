@@ -64,7 +64,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final available = products.where((product) => !product.isArchived).toList();
     final item = await showDialog<PurchaseCartItem>(
       context: context,
-      barrierColor: AppColors.navy.withValues(alpha: 0.72),
+      barrierColor: AppColors.ink.withValues(alpha: 0.72),
       builder: (_) => _AddPurchaseProductDialog(products: available),
     );
     if (item == null || !mounted) return;
@@ -190,10 +190,10 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.navy,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: AppBackground(
         child: Scaffold(
@@ -206,7 +206,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
               tooltip: 'Back',
               icon: const Icon(Icons.arrow_back_rounded),
             ),
-            iconTheme: const IconThemeData(color: AppColors.white),
+            iconTheme: const IconThemeData(color: AppColors.ink),
           ),
           body: StreamBuilder<List<Supplier>>(
             stream: _suppliersStream,
@@ -236,12 +236,8 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
               decoration: BoxDecoration(
-                color: AppColors.navy.withValues(alpha: 0.96),
-                border: Border(
-                  top: BorderSide(
-                    color: AppColors.sage.withValues(alpha: 0.08),
-                  ),
-                ),
+                color: AppColors.surface,
+                border: const Border(top: BorderSide(color: AppColors.border)),
               ),
               child: FilledButton(
                 onPressed:
@@ -253,7 +249,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                     : _savePurchase,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.accent,
-                  foregroundColor: AppColors.navy,
+                  foregroundColor: AppColors.ink,
                   disabledBackgroundColor: AppColors.accent.withValues(
                     alpha: 0.45,
                   ),
@@ -310,15 +306,15 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                   )
                 : !supplierSnapshot.hasData
                 ? const LinearProgressIndicator(
-                    color: AppColors.accent,
-                    backgroundColor: AppColors.surfaceRaised,
+                    color: AppColors.inkSoft,
+                    backgroundColor: AppColors.surfaceMuted,
                   )
                 : suppliers.isEmpty
                 ? const Text(
                     'No suppliers are available. Ask an admin to add suppliers '
                     'in Admin Settings.',
                     style: TextStyle(
-                      color: AppColors.mist,
+                      color: AppColors.inkSoft,
                       fontSize: 12,
                       height: 1.4,
                     ),
@@ -331,8 +327,8 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                         key: ValueKey(selectedSupplier?.id ?? 'supplier-empty'),
                         initialValue: selectedSupplier?.id,
                         isExpanded: true,
-                        dropdownColor: AppColors.surfaceRaised,
-                        iconEnabledColor: AppColors.navy,
+                        dropdownColor: AppColors.surfaceMuted,
+                        iconEnabledColor: AppColors.ink,
                         style: purchaseFieldTextStyle,
                         decoration: purchaseFieldDecoration(
                           hint: 'Choose a supplier',
@@ -356,7 +352,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                               child: Text(
                                 supplier.name,
                                 style: const TextStyle(
-                                  color: AppColors.white,
+                                  color: AppColors.ink,
                                   fontSize: 13,
                                 ),
                               ),
@@ -416,13 +412,13 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                 PurchaseDetailRow(
                   'Total purchase cost',
                   formatPeso(PurchaseCalculator.total(_cart)),
-                  valueColor: AppColors.accent,
+                  valueColor: AppColors.ink,
                 ),
-                const Divider(color: AppColors.mistDim, height: 20),
+                const Divider(color: AppColors.border, height: 20),
                 const PurchaseDetailRow(
                   'Status',
                   'Pending',
-                  valueColor: AppColors.accent,
+                  valueColor: AppColors.accentInk,
                 ),
               ],
             ),
@@ -468,7 +464,7 @@ class _AddPurchaseProductDialog extends StatefulWidget {
 enum _PurchaseProductMode { existing, newProduct }
 
 const _purchaseDialogLabelStyle = TextStyle(
-  color: AppColors.mist,
+  color: AppColors.inkSoft,
   fontSize: 11,
   fontWeight: FontWeight.w600,
 );
@@ -540,9 +536,9 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
       key: const ValueKey('purchase-product-fields'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.12)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -590,8 +586,8 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
               key: const ValueKey('purchase-product-dropdown'),
               initialValue: _product?.id,
               isExpanded: true,
-              dropdownColor: AppColors.surfaceRaised,
-              iconEnabledColor: AppColors.navy,
+              dropdownColor: AppColors.surfaceMuted,
+              iconEnabledColor: AppColors.ink,
               style: purchaseFieldTextStyle,
               decoration: purchaseFieldDecoration(),
               selectedItemBuilder: (context) => [
@@ -613,7 +609,7 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
                     child: Text(
                       value.name,
                       style: const TextStyle(
-                        color: AppColors.white,
+                        color: AppColors.ink,
                         fontSize: 13,
                       ),
                     ),
@@ -711,20 +707,20 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: AppColors.sage.withValues(alpha: 0.12)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
                 const Expanded(
                   child: Text(
                     'Subtotal',
-                    style: TextStyle(color: AppColors.mist, fontSize: 11),
+                    style: TextStyle(color: AppColors.inkSoft, fontSize: 11),
                   ),
                 ),
                 Text(
                   formatPeso(_subtotal),
                   style: const TextStyle(
-                    color: AppColors.accent,
+                    color: AppColors.ink,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -745,15 +741,8 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.sage.withValues(alpha: 0.18)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.navyDeep.withValues(alpha: 0.65),
-              blurRadius: 28,
-              offset: const Offset(0, 14),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -765,12 +754,12 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.accent.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.add_box_outlined,
-                    color: AppColors.accent,
+                    color: AppColors.accentInk,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -781,7 +770,7 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
                       Text(
                         'Add Product',
                         style: TextStyle(
-                          color: AppColors.white,
+                          color: AppColors.ink,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -789,7 +778,10 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
                       SizedBox(height: 3),
                       Text(
                         'Add stock to this purchase',
-                        style: TextStyle(color: AppColors.mist, fontSize: 11),
+                        style: TextStyle(
+                          color: AppColors.inkSoft,
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
@@ -798,7 +790,7 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
                   tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
-                  color: AppColors.mist,
+                  color: AppColors.inkSoft,
                   visualDensity: VisualDensity.compact,
                 ),
               ],
@@ -837,7 +829,7 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
                     label: const Text('Add to Cart'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.accent,
-                      foregroundColor: AppColors.navy,
+                      foregroundColor: AppColors.ink,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                   ),
@@ -919,7 +911,7 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
       margin: const EdgeInsets.only(bottom: 9),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(13),
       ),
       child: Column(
@@ -937,7 +929,7 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.white,
+                        color: AppColors.ink,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -947,7 +939,7 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
                       '${widget.item.sackSize.label} · '
                       '${formatPeso(widget.item.purchaseCostPerSack)} / sack',
                       style: const TextStyle(
-                        color: AppColors.mist,
+                        color: AppColors.inkSoft,
                         fontSize: 10.5,
                       ),
                     ),
@@ -1029,13 +1021,13 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
               const Expanded(
                 child: Text(
                   'Subtotal',
-                  style: TextStyle(color: AppColors.mist, fontSize: 10.5),
+                  style: TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
                 ),
               ),
               Text(
                 formatPeso(widget.item.subtotal),
                 style: const TextStyle(
-                  color: AppColors.accent,
+                  color: AppColors.ink,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1058,7 +1050,7 @@ class _SupplierSnapshot extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -1067,7 +1059,7 @@ class _SupplierSnapshot extends StatelessWidget {
           Text(
             supplier.name,
             style: const TextStyle(
-              color: AppColors.sageLight,
+              color: AppColors.ink,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -1076,21 +1068,21 @@ class _SupplierSnapshot extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               'Contact: ${supplier.contactPerson}',
-              style: const TextStyle(color: AppColors.mist, fontSize: 10.5),
+              style: const TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
             ),
           ],
           if (supplier.phone != null) ...[
             const SizedBox(height: 2),
             Text(
               'Phone: ${supplier.phone}',
-              style: const TextStyle(color: AppColors.mist, fontSize: 10.5),
+              style: const TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
             ),
           ],
           if (supplier.address != null) ...[
             const SizedBox(height: 2),
             Text(
               supplier.address!,
-              style: const TextStyle(color: AppColors.mist, fontSize: 10.5),
+              style: const TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
             ),
           ],
         ],
@@ -1107,21 +1099,21 @@ class _EmptyCartMessage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(13),
       ),
       child: const Column(
         children: [
           Icon(
             Icons.add_shopping_cart_rounded,
-            color: AppColors.mist,
+            color: AppColors.inkSoft,
             size: 24,
           ),
           SizedBox(height: 7),
           Text(
             'No products added yet.',
             style: TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -1130,7 +1122,7 @@ class _EmptyCartMessage extends StatelessWidget {
           Text(
             'Tap Add Product to record what was purchased from this supplier.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.mist, fontSize: 10.5),
+            style: TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
           ),
         ],
       ),
@@ -1164,7 +1156,7 @@ class _PaymentStatusOption extends StatelessWidget {
                 selected
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_off_rounded,
-                color: selected ? AppColors.accent : AppColors.mist,
+                color: selected ? AppColors.accent : AppColors.inkSoft,
                 size: 21,
               ),
               const SizedBox(width: 11),
@@ -1172,7 +1164,7 @@ class _PaymentStatusOption extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color: AppColors.white,
+                    color: AppColors.ink,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1201,18 +1193,18 @@ class _InlinePurchaseState extends StatelessWidget {
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 26, color: AppColors.mist),
+              Icon(icon, size: 26, color: AppColors.inkSoft),
               const SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.mist, fontSize: 12),
+                style: const TextStyle(color: AppColors.inkSoft, fontSize: 12),
               ),
             ],
           ),

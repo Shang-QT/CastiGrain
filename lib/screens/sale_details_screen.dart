@@ -38,7 +38,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
     _voidReasonController.clear();
     final reason = await showDialog<String>(
       context: context,
-      barrierColor: AppColors.navy.withValues(alpha: 0.72),
+      barrierColor: AppColors.ink.withValues(alpha: 0.72),
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
@@ -46,7 +46,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
         title: const Text(
           'Void this sale?',
           style: TextStyle(
-            color: AppColors.white,
+            color: AppColors.ink,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -58,7 +58,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
             const Text(
               'Inventory will be restored and the receivable reversed. This cannot be undone.',
               style: TextStyle(
-                color: AppColors.mist,
+                color: AppColors.inkSoft,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -83,7 +83,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
             },
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.danger,
-              foregroundColor: AppColors.navy,
+              foregroundColor: AppColors.surface,
             ),
             child: const Text('Void sale'),
           ),
@@ -123,10 +123,10 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
     final sale = widget.sale;
     final isVoided = sale.status == SaleStatus.voided;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.navy,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: AppBackground(
         child: Scaffold(
@@ -134,7 +134,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            iconTheme: const IconThemeData(color: AppColors.white),
+            iconTheme: const IconThemeData(color: AppColors.ink),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
@@ -145,10 +145,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AppColors.sage.withValues(alpha: 0.1),
-                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +157,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                           child: Text(
                             sale.transactionNumber,
                             style: const TextStyle(
-                              color: AppColors.white,
+                              color: AppColors.ink,
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.2,
@@ -168,7 +166,9 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                         ),
                         SaleStatusChip(
                           label: isVoided ? 'Voided' : 'Completed',
-                          color: isVoided ? AppColors.danger : AppColors.sage,
+                          color: isVoided
+                              ? AppColors.danger
+                              : AppColors.success,
                         ),
                       ],
                     ),
@@ -176,7 +176,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                     Text(
                       formatMovementDateTime(sale.transactionDate),
                       style: const TextStyle(
-                        color: AppColors.mist,
+                        color: AppColors.inkSoft,
                         fontSize: 11,
                       ),
                     ),
@@ -188,14 +188,14 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                               ? 'Paid'
                               : 'Unpaid',
                           color: sale.paymentStatus == SalePaymentStatus.paid
-                              ? AppColors.sage
-                              : AppColors.accent,
+                              ? AppColors.success
+                              : AppColors.accentInk,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           formatPeso(sale.grandTotal),
                           style: const TextStyle(
-                            color: AppColors.accent,
+                            color: AppColors.ink,
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
                           ),
@@ -220,13 +220,13 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: AppColors.sage.withValues(alpha: 0.12),
+                                color: AppColors.taupeSoft,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
                                 Icons.rice_bowl_rounded,
                                 size: 17,
-                                color: AppColors.sage,
+                                color: AppColors.ink,
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -237,7 +237,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                                   Text(
                                     item.productName,
                                     style: const TextStyle(
-                                      color: AppColors.white,
+                                      color: AppColors.ink,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -248,7 +248,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                                     '${formatSacks(item.quantitySacks)} × '
                                     '${formatPeso(item.pricePerSack)}',
                                     style: const TextStyle(
-                                      color: AppColors.mist,
+                                      color: AppColors.inkSoft,
                                       fontSize: 10.5,
                                     ),
                                   ),
@@ -259,7 +259,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                             Text(
                               formatPeso(item.subtotal),
                               style: const TextStyle(
-                                color: AppColors.sage,
+                                color: AppColors.ink,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -267,7 +267,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                           ],
                         ),
                       ),
-                    const Divider(color: AppColors.mistDim, height: 20),
+                    const Divider(color: AppColors.border, height: 20),
                     SaleDetailRow('Grand total', formatPeso(sale.grandTotal)),
                   ],
                 ),

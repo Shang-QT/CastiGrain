@@ -6,20 +6,19 @@ import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import 'brand_mark.dart';
 
-/// Dark authentication palette built from the CastiGrain brand colors.
+/// Authentication palette derived from the shared CastiGrain theme.
 abstract final class AuthColors {
-  static const Color background = AppColors.navy;
+  static const Color background = AppColors.canvas;
   static const Color card = AppColors.surface;
-  static const Color ink = AppColors.white;
-  static const Color inkSoft = AppColors.sageLight;
-  static const Color muted = AppColors.mist;
-  static const Color field = AppColors.sage;
-  static const Color fieldText = AppColors.navy;
-  static const Color fieldIcon = AppColors.navy;
-  static const Color fieldBorder = Color(0x33C6E0D5);
-  static const Color blue = AppColors.sageLight;
+  static const Color ink = AppColors.ink;
+  static const Color inkSoft = AppColors.inkSoft;
+  static const Color muted = AppColors.inkSoft;
+  static const Color field = AppColors.surface;
+  static const Color fieldText = AppColors.ink;
+  static const Color fieldIcon = AppColors.inkSoft;
+  static const Color fieldBorder = AppColors.border;
   static const Color primary = AppColors.accent;
-  static const Color onPrimary = AppColors.navy;
+  static const Color onPrimary = AppColors.ink;
   static const Color accent = AppColors.accent;
   static const Color error = AppColors.danger;
 }
@@ -30,7 +29,7 @@ final RegExp authEmailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 const TextStyle authFieldTextStyle = TextStyle(
   color: AuthColors.fieldText,
   fontSize: 15,
-  fontWeight: FontWeight.w600,
+  fontWeight: FontWeight.w500,
   letterSpacing: 0.1,
 );
 
@@ -41,11 +40,9 @@ InputDecoration authFieldDecoration({
   required bool enabled,
   Widget? suffixIcon,
 }) {
-  final radius = BorderRadius.circular(26);
-
   OutlineInputBorder border(Color color, double width) {
     return OutlineInputBorder(
-      borderRadius: radius,
+      borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: color, width: width),
     );
   }
@@ -53,30 +50,28 @@ InputDecoration authFieldDecoration({
   return InputDecoration(
     hintText: hint,
     hintStyle: TextStyle(
-      color: AuthColors.fieldText.withValues(alpha: enabled ? 0.65 : 0.4),
-      fontSize: 14.5,
-      fontWeight: FontWeight.w500,
+      color: AuthColors.fieldText.withValues(alpha: enabled ? 0.45 : 0.3),
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
     ),
     filled: true,
-    fillColor: enabled
-        ? AuthColors.field
-        : AuthColors.field.withValues(alpha: 0.72),
+    fillColor: enabled ? AuthColors.field : AppColors.surfaceMuted,
     isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
     prefixIcon: Icon(
       icon,
-      color: AuthColors.fieldIcon.withValues(alpha: enabled ? 0.6 : 0.35),
+      color: AuthColors.fieldIcon.withValues(alpha: enabled ? 0.9 : 0.45),
       size: 20,
     ),
-    prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+    prefixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 46),
     suffixIcon: suffixIcon,
-    suffixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-    border: border(Colors.transparent, 0),
-    enabledBorder: border(Colors.transparent, 0),
-    disabledBorder: border(Colors.transparent, 0),
-    focusedBorder: border(AppColors.accentDeep, 1.6),
-    errorBorder: border(AuthColors.error, 1.4),
-    focusedErrorBorder: border(AuthColors.error, 1.8),
+    suffixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 46),
+    border: border(AuthColors.fieldBorder, 1),
+    enabledBorder: border(AuthColors.fieldBorder, 1),
+    disabledBorder: border(AuthColors.fieldBorder, 1),
+    focusedBorder: border(AppColors.ink, 1.4),
+    errorBorder: border(AuthColors.error, 1.2),
+    focusedErrorBorder: border(AuthColors.error, 1.6),
     // Reserve the validation-message line up front so showing an error never
     // pushes the surrounding fields down.
     helperText: ' ',
@@ -94,11 +89,11 @@ InputDecoration authFieldDecoration({
 /// Shared secondary text-button styling for auth actions.
 ButtonStyle authTextButtonStyle() {
   return TextButton.styleFrom(
-    foregroundColor: AuthColors.inkSoft,
-    disabledForegroundColor: AppColors.mistDim,
+    foregroundColor: AuthColors.ink,
+    disabledForegroundColor: AppColors.inkSoft,
     textStyle: const TextStyle(
       fontSize: 13,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0,
     ),
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -124,7 +119,7 @@ class AuthScreenScaffold extends StatelessWidget {
     final horizontalPadding = screenWidth < 360 ? 16.0 : 24.0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AuthColors.background,
         body: SafeArea(
@@ -172,7 +167,7 @@ class AuthBrandHeader extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const BrandMark(size: 38, scaleShadow: true),
+            const BrandMark(size: 38),
             const SizedBox(width: 10),
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -194,7 +189,7 @@ class AuthBrandHeader extends StatelessWidget {
                     Text(
                       'Grain',
                       style: TextStyle(
-                        color: AuthColors.accent,
+                        color: AuthColors.inkSoft,
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
@@ -233,9 +228,9 @@ class AuthFieldLabel extends StatelessWidget {
       text,
       style: const TextStyle(
         color: AuthColors.inkSoft,
-        fontSize: 12.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.2,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.1,
       ),
     );
   }
@@ -283,17 +278,17 @@ class AuthPrimaryButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: AuthColors.primary,
         foregroundColor: AuthColors.onPrimary,
-        disabledBackgroundColor: AuthColors.primary.withValues(alpha: 0.55),
-        disabledForegroundColor: AuthColors.onPrimary.withValues(alpha: 0.85),
+        disabledBackgroundColor: AppColors.border,
+        disabledForegroundColor: AppColors.inkSoft,
         elevation: 0,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size.fromHeight(50),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         textStyle: const TextStyle(
-          fontSize: 15,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.2,
+          letterSpacing: 0.1,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 160),
@@ -349,11 +344,11 @@ class AuthPasswordVisibilityButton extends StatelessWidget {
       onPressed: enabled ? onPressed : null,
       tooltip: obscureText ? showLabel : hideLabel,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      constraints: const BoxConstraints.tightFor(width: 46, height: 46),
       splashRadius: 22,
       iconSize: 20,
-      color: AppColors.navy.withValues(alpha: 0.6),
-      disabledColor: AppColors.navy.withValues(alpha: 0.35),
+      color: AppColors.inkSoft,
+      disabledColor: AppColors.inkSoft.withValues(alpha: 0.4),
       icon: Icon(
         obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
       ),

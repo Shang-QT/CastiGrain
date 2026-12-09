@@ -13,8 +13,8 @@ class SaleSectionCard extends StatelessWidget {
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -22,7 +22,7 @@ class SaleSectionCard extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            color: AppColors.white,
+            color: AppColors.ink,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -45,12 +45,15 @@ class SaleStatusChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(7),
-      border: Border.all(color: color.withValues(alpha: 0.25)),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
       label,
-      style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w700),
+      style: TextStyle(
+        color: color,
+        fontSize: 9.5,
+        fontWeight: FontWeight.w700,
+      ),
     ),
   );
 }
@@ -73,17 +76,17 @@ class SaleInlineState extends StatelessWidget {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.border),
     ),
     child: Column(
       children: [
-        Icon(icon, size: 26, color: AppColors.mist),
+        Icon(icon, size: 26, color: AppColors.inkSoft),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.mist, fontSize: 12),
+          style: const TextStyle(color: AppColors.inkSoft, fontSize: 12),
         ),
         ?action,
       ],
@@ -110,7 +113,7 @@ class SaleStageIntro extends StatelessWidget {
       Text(
         eyebrow,
         style: const TextStyle(
-          color: AppColors.mist,
+          color: AppColors.inkSoft,
           fontSize: 10,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.5,
@@ -120,7 +123,7 @@ class SaleStageIntro extends StatelessWidget {
       Text(
         title,
         style: const TextStyle(
-          color: AppColors.white,
+          color: AppColors.ink,
           fontSize: 24,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.5,
@@ -130,7 +133,7 @@ class SaleStageIntro extends StatelessWidget {
       Text(
         description,
         style: const TextStyle(
-          color: AppColors.mist,
+          color: AppColors.inkSoft,
           fontSize: 12,
           height: 1.4,
         ),
@@ -154,7 +157,7 @@ class SaleDetailRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(color: AppColors.mist, fontSize: 11),
+            style: const TextStyle(color: AppColors.inkSoft, fontSize: 11),
           ),
         ),
         const SizedBox(width: 10),
@@ -163,7 +166,7 @@ class SaleDetailRow extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
@@ -176,20 +179,20 @@ class SaleDetailRow extends StatelessWidget {
 
 InputDecoration saleInputDecoration({String? hint}) => InputDecoration(
   hintText: hint,
-  hintStyle: TextStyle(color: AppColors.navy.withValues(alpha: 0.55)),
+  hintStyle: const TextStyle(color: AppColors.inkSoft, fontSize: 13),
   filled: true,
-  fillColor: AppColors.sage,
+  fillColor: AppColors.surface,
   contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
-    borderSide: BorderSide(color: AppColors.navy.withValues(alpha: 0.16)),
+    borderSide: const BorderSide(color: AppColors.border),
   ),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
-    borderSide: BorderSide(color: AppColors.navy.withValues(alpha: 0.16)),
+    borderSide: const BorderSide(color: AppColors.border),
   ),
   focusedBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
-    borderSide: const BorderSide(color: AppColors.accentDeep, width: 1.6),
+    borderSide: const BorderSide(color: AppColors.ink, width: 1.4),
   ),
 );

@@ -1,229 +1,231 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:castigrain/screens/main_shell.dart';
-import 'package:castigrain/screens/transactions_screen.dart';
+import 'package:castigrain/models/customer_order.dart';
+import 'package:castigrain/models/product.dart';
 import 'package:castigrain/models/sale.dart';
-import 'package:castigrain/screens/new_sale_screen.dart';
+import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
-import 'package:castigrain/widgets/sale_widgets.dart';
 
+import 'support/fake_customer_order_repository.dart';
 import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 import 'support/fake_sales_repository.dart';
 
+CustomerOrder _order({
+  String id = 'order-1',
+  String reference = 'ORD-20261208-ABC1234',
+  CustomerOrderStatus status = CustomerOrderStatus.pending,
+  DateTime? createdAt,
+}) {
+  final created = createdAt ?? DateTime(2026, 12, 8, 10, 15);
+  return CustomerOrder(
+    id: id,
+    reference: reference,
+    createdAt: created,
+    createdBy: 'customer-uid',
+    items: const [
+      SaleItem(
+        productId: 'p1',
+        productName: 'Dinorado Rice',
+        sackSize: SackSize.kg25,
+        quantitySacks: 2,
+        pricePerSack: 800,
+        subtotal: 1600,
+      ),
+    ],
+    totalAmount: 1600,
+    status: status,
+    confirmedAt:
+        status == CustomerOrderStatus.confirmed ||
+            status == CustomerOrderStatus.completed
+        ? created
+        : null,
+  );
+}
+
 void main() {
-  Future<FakeSalesRepository> pumpTransactions(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 1000) * 3;
+  Future<FakeCustomerOrderRepository> pumpTransactions(
+    WidgetTester tester, {
+    List<CustomerOrder>? orders,
+    FakeSalesRepository? salesRepository,
+    Size size = const Size(390, 1000),
+  }) async {
+    tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    final salesRepository = FakeSalesRepository();
+    final orderRepository = FakeCustomerOrderRepository(orders: orders);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: MainShell(
           initialIndex: 2,
           inventoryRepository: FakeInventoryRepository.seeded(),
           dashboardRepository: FakeDashboardRepository(),
-          salesRepository: salesRepository,
+          salesRepository: salesRepository ?? FakeSalesRepository(),
+          customerOrderRepository: orderRepository,
         ),
       ),
     );
     await tester.pumpAndSettle();
-    return salesRepository;
+    return orderRepository;
   }
 
-  testWidgets('shows the sales list with payment navigation', (tester) async {
-    await pumpTransactions(tester);
+  testWidgets('sales page shows customer orders and a sales history action', (
+    tester,
+  ) async {
+    await pumpTransactions(tester, orders: [_order()]);
 
     expect(find.text('Sales'), findsWidgets);
-    expect(find.text('New Sale'), findsOneWidget);
-    expect(find.text('All'), findsOneWidget);
-    expect(find.text('Paid'), findsOneWidget);
-    expect(find.text('Unpaid'), findsOneWidget);
-    expect(find.text('No sales recorded yet.'), findsOneWidget);
-    expect(find.text('Purchases are not available yet.'), findsNothing);
+    expect(find.text('New Sale'), findsNothing);
+    expect(find.text('New Customer Orders'), findsOneWidget);
+    expect(find.text('Sales History'), findsOneWidget);
+    expect(find.text('ORD-20261208-ABC1234'), findsOneWidget);
+    expect(find.text('1 pending'), findsOneWidget);
+    expect(find.text('Pending'), findsWidgets);
+    expect(find.byKey(const ValueKey('orders-filter-button')), findsOneWidget);
   });
 
-  testWidgets('new sale uses active inventory and sack quantities', (
+  testWidgets('admin confirms then completes an order without editing items', (
     tester,
   ) async {
-    await pumpTransactions(tester);
-    await tester.tap(find.text('New Sale'));
+    final repository = await pumpTransactions(tester, orders: [_order()]);
+
+    await tester.tap(find.text('ORD-20261208-ABC1234'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NewSaleScreen), findsOneWidget);
-    expect(find.text('Search products'), findsOneWidget);
-    expect(find.text('All sizes'), findsOneWidget);
-    expect(find.text('Available Products'), findsOneWidget);
-    expect(find.text('25 kg'), findsWidgets);
-    expect(find.text('50 kg'), findsWidgets);
-    expect(find.text('Add product'), findsWidgets);
-    expect(find.text('Old Crop Rice'), findsNothing);
-    expect(find.text('Price / kg'), findsNothing);
-    expect(find.text('Quantity (kg)'), findsNothing);
+    expect(find.text('Customer Order'), findsOneWidget);
+    expect(find.text('Ordered products · 2 sacks'), findsOneWidget);
+    expect(find.text('Confirm Order'), findsOneWidget);
+    expect(find.text('Reject Order'), findsOneWidget);
+    // Submitted lines are read-only snapshots.
+    expect(find.byType(TextFormField), findsNothing);
 
-    final productCards = find.byType(SaleSectionCard);
-    expect(productCards, findsWidgets);
-    final firstCard = tester.getRect(productCards.at(0));
-    final secondCard = tester.getRect(productCards.at(1));
-    expect(secondCard.top - firstCard.bottom, 12);
+    await tester.tap(find.byKey(const ValueKey('admin-confirm-order')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('deducted immediately'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm order'));
+    await tester.pumpAndSettle();
+
+    expect(repository.orders.single.status, CustomerOrderStatus.confirmed);
+    expect(find.text('Complete Sale'), findsOneWidget);
+    expect(find.text('Confirm Order'), findsNothing);
+    expect(find.text('Mark as Preparing'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('admin-complete-order')));
+    await tester.pumpAndSettle();
+    expect(find.text('Complete this sale?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Complete sale'));
+    await tester.pumpAndSettle();
+
+    final completed = repository.orders.single;
+    expect(completed.status, CustomerOrderStatus.completed);
+    expect(completed.saleId, isNotNull);
+    expect(find.textContaining('Sales History'), findsWidgets);
+    expect(find.text('Complete Sale'), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    // Completed orders leave the queue and live in Sales History instead.
+    expect(find.text('ORD-20261208-ABC1234'), findsNothing);
+    expect(find.text('No pending customer orders.'), findsOneWidget);
   });
 
-  testWidgets('catalog filters by sack size and cart shows locked prices', (
+  testWidgets('customer order filter button switches status groups', (
     tester,
   ) async {
-    await pumpTransactions(tester);
-    await tester.tap(find.text('New Sale'));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField).first, 'Dinorado');
-    await tester.pumpAndSettle();
-    expect(find.text('Sinandomeng Rice'), findsNothing);
-    await tester.tap(find.text('50 kg').first);
-    await tester.pumpAndSettle();
-    expect(find.text('25 kg'), findsOneWidget);
-    expect(find.text('50 kg'), findsWidgets);
-    expect(find.text('Search products'), findsOneWidget);
-
-    await tester.tap(find.text('Add product').first);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('add-to-cart-dialog')), findsOneWidget);
-    final quantityLabel = tester.getRect(find.text('Quantity'));
-    final quantityField = tester.getRect(
-      find.byKey(const ValueKey('add-to-cart-quantity')),
-    );
-    expect(quantityLabel.bottom, lessThan(quantityField.top));
-    await tester.enterText(
-      find.byKey(const ValueKey('add-to-cart-quantity')),
-      '2',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Add to cart'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Go to Cart'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Shopping Cart'), findsOneWidget);
-    expect(find.textContaining('₱1,500.00 / sack'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.byType(TextFormField), findsOneWidget);
-    final cartQuantityLabel = tester.getRect(find.text('Quantity'));
-    final cartQuantityField = tester.getRect(find.byType(TextFormField));
-    expect(cartQuantityLabel.bottom, lessThan(cartQuantityField.top));
-  });
-
-  testWidgets('checkout records a complete credit sale', (tester) async {
-    final repository = await pumpTransactions(tester);
-    await tester.tap(find.text('New Sale'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Add product').first);
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('add-to-cart-quantity')),
-      '3',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Add to cart'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Go to Cart'));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextFormField).first, '5');
-    await tester.pumpAndSettle();
-    expect(find.text('Check stock'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextFormField).first, '3');
-    await tester.pumpAndSettle();
-    expect(find.text('Check stock'), findsNothing);
-    expect(find.text('₱2,400.00'), findsWidgets);
-
-    await tester.tap(find.textContaining('Checkout'));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).last, const Offset(0, -800));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Customer (optional)'), findsNothing);
-    await tester.tap(find.text('Credit'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Complete Sale'));
-    await tester.pumpAndSettle();
-
-    final recordedSales = await repository.watchSales().first;
-    expect(recordedSales, hasLength(1));
-    expect(recordedSales.single.paymentStatus, SalePaymentStatus.unpaid);
-    expect(recordedSales.single.customerName, isNull);
-    expect(find.text('SAL-sale-1'), findsOneWidget);
-    expect(find.text('Unpaid'), findsWidgets);
-    expect(find.text('₱2,400.00'), findsOneWidget);
-    expect(find.text('Walk-in'), findsNothing);
-
-    await tester.tap(find.text('SAL-sale-1'));
-    await tester.pumpAndSettle();
-    expect(find.text('Customer'), findsNothing);
-    expect(find.text('Phone'), findsNothing);
-    await tester.tap(find.text('Void sale'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Void sale'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Void this sale?'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Customer cancelled');
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Void sale'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Voided'), findsOneWidget);
-    final voidedSale = await repository.watchSales().first;
-    expect(voidedSale.single.status, SaleStatus.voided);
-    expect(voidedSale.single.voidReason, 'Customer cancelled');
-  });
-
-  testWidgets('shopping cart and payment fit a compact screen', (tester) async {
-    tester.view.physicalSize = const Size(320, 720) * 3;
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark,
-        home: NewSaleScreen(
-          inventoryRepository: FakeInventoryRepository.seeded(),
-          salesRepository: FakeSalesRepository(),
+    await pumpTransactions(
+      tester,
+      orders: [
+        _order(),
+        _order(
+          id: 'order-2',
+          reference: 'ORD-CONFIRMED-123',
+          status: CustomerOrderStatus.confirmed,
         ),
-      ),
+      ],
     );
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Add product').first);
+    await tester.tap(find.byKey(const ValueKey('orders-filter-button')));
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    expect(find.text('All (2)'), findsOneWidget);
+    expect(find.text('Pending (1)'), findsOneWidget);
+    expect(find.text('Confirmed (1)'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Add to cart'));
+    await tester.tap(find.byKey(const ValueKey('orders-filter-confirmed')));
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    expect(find.text('ORD-CONFIRMED-123'), findsOneWidget);
+    expect(find.text('ORD-20261208-ABC1234'), findsNothing);
+  });
 
-    await tester.tap(find.textContaining('Go to Cart'));
+  testWidgets('rejecting removes the order from pending but keeps a record', (
+    tester,
+  ) async {
+    final repository = await pumpTransactions(tester, orders: [_order()]);
+
+    await tester.tap(find.text('ORD-20261208-ABC1234'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('admin-reject-order')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Out of stock');
+    await tester.tap(find.widgetWithText(FilledButton, 'Reject order'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Shopping Cart'), findsOneWidget);
-    final quantityLabel = tester.getRect(find.text('Quantity'));
-    final quantityField = tester.getRect(find.byType(TextFormField));
-    expect(quantityLabel.bottom, lessThan(quantityField.top));
-    expect(tester.takeException(), isNull);
+    expect(repository.orders.single.status, CustomerOrderStatus.rejected);
+    expect(repository.orders.single.rejectionReason, 'Out of stock');
 
-    await tester.tap(find.textContaining('Checkout'));
+    await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Payment method'), findsOneWidget);
+    expect(find.text('ORD-20261208-ABC1234'), findsNothing);
+    expect(find.text('No pending customer orders.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('orders-filter-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('orders-filter-rejected')));
+    await tester.pumpAndSettle();
+    expect(find.text('ORD-20261208-ABC1234'), findsOneWidget);
+    expect(repository.orders, hasLength(1));
+  });
+
+  testWidgets('sales history button opens the recorded sales list', (
+    tester,
+  ) async {
+    final salesRepository = FakeSalesRepository();
+    await salesRepository.completeSale(
+      items: const [
+        SaleCartItem(
+          productId: 'p1',
+          productName: 'Dinorado Rice',
+          sackSize: SackSize.kg25,
+          quantitySacks: 1,
+          pricePerSack: 800,
+        ),
+      ],
+      paymentMethod: SalePaymentMethod.cash,
+    );
+
+    await pumpTransactions(tester, salesRepository: salesRepository);
+
+    await tester.tap(find.text('Sales History'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SAL-sale-1'), findsOneWidget);
+    expect(find.text('No sales recorded yet.'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('sales-history-date-filter')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('customer order queue fits a compact screen', (tester) async {
+    await pumpTransactions(
+      tester,
+      orders: [_order()],
+      size: const Size(320, 720),
+    );
     expect(tester.takeException(), isNull);
+    expect(find.text('New Customer Orders'), findsOneWidget);
+    expect(find.text('ORD-20261208-ABC1234'), findsOneWidget);
   });
 }

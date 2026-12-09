@@ -76,7 +76,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
     final quantity = await showDialog<int>(
       context: context,
-      barrierColor: AppColors.navy.withValues(alpha: 0.72),
+      barrierColor: AppColors.ink.withValues(alpha: 0.72),
       builder: (dialogContext) {
         var quantity = 1;
         return StatefulBuilder(
@@ -94,17 +94,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: AppColors.sage.withValues(alpha: 0.18),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.navyDeep.withValues(alpha: 0.65),
-                      blurRadius: 28,
-                      offset: const Offset(0, 14),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -116,12 +107,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: AppColors.sage.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(14),
+                            color: AppColors.taupeSoft,
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
                             Icons.add_shopping_cart_rounded,
-                            color: AppColors.sage,
+                            color: AppColors.ink,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -132,7 +123,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                               Text(
                                 'Add to cart',
                                 style: TextStyle(
-                                  color: AppColors.white,
+                                  color: AppColors.ink,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -141,7 +132,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                               Text(
                                 'Choose a quantity to add',
                                 style: TextStyle(
-                                  color: AppColors.mist,
+                                  color: AppColors.inkSoft,
                                   fontSize: 11,
                                 ),
                               ),
@@ -152,7 +143,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           tooltip: 'Close',
                           onPressed: () => Navigator.pop(dialogContext),
                           icon: const Icon(Icons.close_rounded),
-                          color: AppColors.mist,
+                          color: AppColors.inkSoft,
                           visualDensity: VisualDensity.compact,
                         ),
                       ],
@@ -161,10 +152,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                     Container(
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceRaised,
+                        color: AppColors.surfaceMuted,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: AppColors.mist.withValues(alpha: 0.12),
+                          color: AppColors.inkSoft.withValues(alpha: 0.12),
                         ),
                       ),
                       child: Row(
@@ -173,12 +164,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: AppColors.accent.withValues(alpha: 0.12),
+                              color: AppColors.accent.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
                               Icons.grain_rounded,
-                              color: AppColors.accent,
+                              color: AppColors.accentInk,
                             ),
                           ),
                           const SizedBox(width: 11),
@@ -191,7 +182,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: AppColors.white,
+                                    color: AppColors.ink,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -202,7 +193,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: AppColors.mist,
+                                    color: AppColors.inkSoft,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -216,7 +207,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                     const Text(
                       'Quantity',
                       style: TextStyle(
-                        color: AppColors.white,
+                        color: AppColors.ink,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -229,7 +220,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       style: const TextStyle(
-                        color: AppColors.navy,
+                        color: AppColors.ink,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
@@ -250,21 +241,21 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                         vertical: 9,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.sage.withValues(alpha: 0.08),
+                        color: AppColors.surfaceMuted,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.inventory_2_outlined,
-                            color: AppColors.sage,
+                            color: AppColors.inkSoft,
                             size: 17,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             '$available sacks available',
                             style: const TextStyle(
-                              color: AppColors.sageLight,
+                              color: AppColors.inkSoft,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -289,7 +280,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             label: const Text('Add to cart'),
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.accent,
-                              foregroundColor: AppColors.navy,
+                              foregroundColor: AppColors.ink,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
                               ),
@@ -399,10 +390,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
         if (!didPop && _stage > 0) _goToStage(_stage - 1);
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(
+        value: SystemUiOverlayStyle.dark.copyWith(
           statusBarColor: Colors.transparent,
-          systemNavigationBarColor: AppColors.navy,
-          systemNavigationBarIconBrightness: Brightness.light,
+          systemNavigationBarColor: AppColors.surface,
+          systemNavigationBarIconBrightness: Brightness.dark,
         ),
         child: AppBackground(
           child: Scaffold(
@@ -421,10 +412,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 },
                 icon: const Icon(
                   Icons.arrow_back_rounded,
-                  color: AppColors.white,
+                  color: AppColors.ink,
                 ),
               ),
-              iconTheme: const IconThemeData(color: AppColors.white),
+              iconTheme: const IconThemeData(color: AppColors.ink),
             ),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -450,7 +441,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       if (!productSnapshot.hasData) {
                         return const Center(
                           child: CircularProgressIndicator(
-                            color: AppColors.accent,
+                            color: AppColors.inkSoft,
                           ),
                         );
                       }
@@ -472,11 +463,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
                 decoration: BoxDecoration(
-                  color: AppColors.navy.withValues(alpha: 0.96),
-                  border: Border(
-                    top: BorderSide(
-                      color: AppColors.sage.withValues(alpha: 0.08),
-                    ),
+                  color: AppColors.surface,
+                  border: const Border(
+                    top: BorderSide(color: AppColors.border),
                   ),
                 ),
                 child: _buildStageAction(),
@@ -531,7 +520,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             children: [
               const Icon(
                 Icons.inventory_2_outlined,
-                color: AppColors.sage,
+                color: AppColors.inkSoft,
                 size: 17,
               ),
               const SizedBox(width: 8),
@@ -539,7 +528,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 child: Text(
                   'Available Products',
                   style: TextStyle(
-                    color: AppColors.white,
+                    color: AppColors.ink,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -548,7 +537,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               Text(
                 '${options.length} options',
                 style: const TextStyle(
-                  color: AppColors.mist,
+                  color: AppColors.inkSoft,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
@@ -589,7 +578,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   Text(
                                     size.label,
                                     style: const TextStyle(
-                                      color: AppColors.sageLight,
+                                      color: AppColors.inkSoft,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -598,7 +587,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   Text(
                                     _stockLabel(product, size),
                                     style: const TextStyle(
-                                      color: AppColors.mist,
+                                      color: AppColors.inkSoft,
                                       fontSize: 11,
                                     ),
                                   ),
@@ -606,7 +595,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   Text(
                                     _priceLabel(product, size),
                                     style: const TextStyle(
-                                      color: AppColors.accent,
+                                      color: AppColors.ink,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -652,11 +641,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     selectedColor: AppColors.accent,
     backgroundColor: AppColors.surface,
     labelStyle: TextStyle(
-      color: _sizeFilter == size ? AppColors.navy : AppColors.mist,
+      color: _sizeFilter == size ? AppColors.ink : AppColors.inkSoft,
       fontSize: 11,
       fontWeight: FontWeight.w600,
     ),
-    side: BorderSide(color: AppColors.sage.withValues(alpha: 0.18)),
+    side: const BorderSide(color: AppColors.border),
   );
 
   Widget _buildCart(List<Product> products) {
@@ -745,7 +734,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           Text(
                             item.productName,
                             style: const TextStyle(
-                              color: AppColors.white,
+                              color: AppColors.ink,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -754,7 +743,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           Text(
                             '${item.sackSize.label} · ${item.quantitySacks} sacks × ${formatPeso(item.pricePerSack)}',
                             style: const TextStyle(
-                              color: AppColors.mist,
+                              color: AppColors.inkSoft,
                               fontSize: 10.5,
                             ),
                           ),
@@ -764,7 +753,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                     Text(
                       formatPeso(item.subtotal),
                       style: const TextStyle(
-                        color: AppColors.sage,
+                        color: AppColors.ink,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -772,7 +761,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                   ],
                 ),
               ),
-            const Divider(color: AppColors.mistDim),
+            const Divider(color: AppColors.border),
             SaleDetailRow(
               'Grand total',
               formatPeso(SalesCalculator.grandTotal(_cart)),
@@ -824,7 +813,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             },
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.navy,
+        foregroundColor: AppColors.ink,
         disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.45),
         minimumSize: const Size.fromHeight(50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -861,7 +850,7 @@ class _CartLineEditor extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 9),
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: AppColors.surfaceRaised,
+      color: AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(13),
     ),
     child: Column(
@@ -876,7 +865,7 @@ class _CartLineEditor extends StatelessWidget {
                   Text(
                     item.productName,
                     style: const TextStyle(
-                      color: AppColors.white,
+                      color: AppColors.ink,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -885,7 +874,7 @@ class _CartLineEditor extends StatelessWidget {
                   Text(
                     '${item.sackSize.label} · ${formatPeso(item.pricePerSack)} / sack',
                     style: const TextStyle(
-                      color: AppColors.mist,
+                      color: AppColors.inkSoft,
                       fontSize: 10.5,
                     ),
                   ),
@@ -924,13 +913,16 @@ class _CartLineEditor extends StatelessWidget {
             Expanded(
               child: Text(
                 'Available: ${stock == null ? 'unavailable' : '$stock sacks'}',
-                style: const TextStyle(color: AppColors.mist, fontSize: 10.5),
+                style: const TextStyle(
+                  color: AppColors.inkSoft,
+                  fontSize: 10.5,
+                ),
               ),
             ),
             Text(
               formatPeso(item.subtotal),
               style: const TextStyle(
-                color: AppColors.accent,
+                color: AppColors.ink,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -990,7 +982,7 @@ class _PaymentOption extends StatelessWidget {
               selected
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
-              color: selected ? AppColors.accent : AppColors.mist,
+              color: selected ? AppColors.accentDeep : AppColors.inkSoft,
               size: 21,
             ),
             const SizedBox(width: 11),
@@ -998,7 +990,7 @@ class _PaymentOption extends StatelessWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  color: AppColors.white,
+                  color: AppColors.ink,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1026,25 +1018,25 @@ class _SearchInput extends StatelessWidget {
   Widget build(BuildContext context) => TextField(
     controller: controller,
     onChanged: onChanged,
-    style: const TextStyle(color: AppColors.white, fontSize: 13),
+    style: const TextStyle(color: AppColors.ink, fontSize: 13),
     decoration: InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: AppColors.mistDim, fontSize: 12),
+      hintStyle: const TextStyle(color: AppColors.inkSoft, fontSize: 12),
       prefixIcon: const Icon(
         Icons.search_rounded,
-        color: AppColors.mist,
+        color: AppColors.inkSoft,
         size: 20,
       ),
       filled: true,
-      fillColor: AppColors.surfaceRaised,
+      fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(vertical: 13),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: BorderSide(color: AppColors.sage.withValues(alpha: 0.12)),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: BorderSide(color: AppColors.sage.withValues(alpha: 0.12)),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
     ),
   );

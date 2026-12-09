@@ -6,8 +6,12 @@ import 'package:castigrain/models/stock_movement.dart';
 import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
+import 'support/fake_customer_order_repository.dart';
 import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
+import 'support/fake_purchase_repository.dart';
+import 'support/fake_sales_repository.dart';
+import 'support/fake_supplier_repository.dart';
 
 void main() {
   Future<FakeInventoryRepository> pumpInventory(
@@ -20,13 +24,21 @@ void main() {
     addTearDown(tester.view.reset);
 
     final repo = repository ?? FakeInventoryRepository.seeded();
+    final suppliers = FakeSupplierRepository.seeded();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: MainShell(
           initialIndex: 1,
           inventoryRepository: repo,
           dashboardRepository: FakeDashboardRepository(),
+          customerOrderRepository: FakeCustomerOrderRepository(),
+          salesRepository: FakeSalesRepository(),
+          purchaseRepository: FakePurchaseRepository(
+            inventory: repo,
+            suppliers: suppliers,
+          ),
+          supplierRepository: suppliers,
         ),
       ),
     );
@@ -49,7 +61,7 @@ void main() {
   ) async {
     await pumpInventory(tester);
 
-    expect(find.text('STOCK MANAGEMENT'), findsOneWidget);
+    expect(find.text('RICE TRADING'), findsOneWidget);
     expect(find.text('Inventory'), findsNWidgets(2));
     expect(find.text('ACTIVE PRODUCTS'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
@@ -63,10 +75,10 @@ void main() {
     expect(find.text('Search rice products...'), findsOneWidget);
     expect(find.text('Rice Products'), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('inventory-filter-dropdown')),
+      find.byKey(const ValueKey('inventory-filter-button')),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('inventory-filter-dropdown')));
+    await tester.tap(find.byKey(const ValueKey('inventory-filter-button')));
     await tester.pumpAndSettle();
     expect(find.text('Active (5)'), findsWidgets);
     expect(find.text('Archived (1)'), findsOneWidget);
@@ -144,8 +156,11 @@ void main() {
     await pumpInventory(tester, repository: FakeInventoryRepository());
 
     expect(find.text('No active rice products yet.'), findsOneWidget);
-    expect(find.text('Active (0)'), findsOneWidget);
     expect(find.text('Add Product'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('inventory-filter-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Active (0)'), findsOneWidget);
   });
 
   testWidgets('switches between active and archived products', (tester) async {
@@ -250,9 +265,8 @@ void main() {
       isNotNull,
     );
 
-    await tester.drag(
-      find.byType(SingleChildScrollView).first,
-      const Offset(0, -400),
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('inventory-next-page')),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('inventory-next-page')));

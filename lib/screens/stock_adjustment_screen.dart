@@ -197,11 +197,9 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                       height: 52,
                       padding: const EdgeInsets.symmetric(horizontal: 13),
                       decoration: BoxDecoration(
-                        color: AppColors.sage,
+                        color: AppColors.surfaceMuted,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.navy.withValues(alpha: 0.16),
-                        ),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<StockMovementType>(
@@ -210,10 +208,10 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                           isExpanded: true,
                           isDense: true,
                           borderRadius: BorderRadius.circular(12),
-                          dropdownColor: AppColors.surfaceRaised,
+                          dropdownColor: AppColors.surfaceMuted,
                           icon: Icon(
                             Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.navy.withValues(alpha: 0.6),
+                            color: AppColors.ink.withValues(alpha: 0.6),
                           ),
                           style: inventoryFieldTextStyle,
                           selectedItemBuilder: (context) => [
@@ -233,7 +231,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                                 child: Text(
                                   type.label,
                                   style: const TextStyle(
-                                    color: AppColors.white,
+                                    color: AppColors.ink,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -294,9 +292,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                       ],
                       const SizedBox(height: 14),
                     ],
-                    InventoryFieldLabel(
-                      'Quantity (${_sackSize!.label} sacks)',
-                    ),
+                    InventoryFieldLabel('Quantity (${_sackSize!.label} sacks)'),
                     TextFormField(
                       key: const ValueKey('adjustment-quantity'),
                       controller: _quantityController,
@@ -306,7 +302,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                       ),
                       textInputAction: TextInputAction.next,
                       style: inventoryFieldTextStyle,
-                      cursorColor: AppColors.navy,
+                      cursorColor: AppColors.ink,
                       onChanged: (_) => setState(() {}),
                       decoration: inventoryFieldDecoration(
                         hint: 'Enter the number of sacks',
@@ -345,17 +341,17 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                       textCapitalization: TextCapitalization.sentences,
                       maxLines: 2,
                       style: inventoryFieldTextStyle,
-                      cursorColor: AppColors.navy,
+                      cursorColor: AppColors.ink,
                       onFieldSubmitted: (_) => _submit(),
                       decoration: inventoryFieldDecoration(
-                        hint: 'e.g. Supplier delivery or stock count correction',
+                        hint:
+                            'e.g. Supplier delivery or stock count correction',
                         enabled: !_isSubmitting,
                       ),
-                      validator: (value) =>
-                          InventoryValidation.requiredText(
-                            value,
-                            label: 'a reason or reference',
-                          ),
+                      validator: (value) => InventoryValidation.requiredText(
+                        value,
+                        label: 'a reason or reference',
+                      ),
                     ),
                   ],
                 ),
@@ -373,7 +369,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                 'Movements are permanent. Record another movement to correct one.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.mist.withValues(alpha: 0.86),
+                  color: AppColors.inkSoft.withValues(alpha: 0.86),
                   fontSize: 10.5,
                   height: 1.4,
                 ),
@@ -398,8 +394,8 @@ class _CurrentStockSummary extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -407,13 +403,13 @@ class _CurrentStockSummary extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.sage.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.taupeSoft,
+              borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.warehouse_rounded,
               size: 17,
-              color: AppColors.sageLight.withValues(alpha: 0.9),
+              color: AppColors.inkSoft,
             ),
           ),
           const SizedBox(width: 10),
@@ -426,7 +422,7 @@ class _CurrentStockSummary extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.white,
+                    color: AppColors.ink,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -437,7 +433,7 @@ class _CurrentStockSummary extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.mist,
+                    color: AppColors.inkSoft,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
@@ -476,7 +472,7 @@ class _QuantityPreview extends StatelessWidget {
     final newStock = product.stockKg + signedKg;
     final accent = wouldGoNegative
         ? AppColors.danger
-        : (isIncrease ? AppColors.sageLight : AppColors.accent);
+        : (isIncrease ? AppColors.taupe : AppColors.accent);
     final size = sackSize;
     final detail = formatSacks(sacks);
     final currentSacks = product.stockKg / size.kilograms;
@@ -485,7 +481,7 @@ class _QuantityPreview extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(13),
         border: Border.all(color: accent.withValues(alpha: 0.28)),
       ),
@@ -516,7 +512,7 @@ class _QuantityPreview extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.white,
+                    color: AppColors.ink,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -530,7 +526,9 @@ class _QuantityPreview extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: wouldGoNegative ? AppColors.danger : AppColors.mist,
+                    color: wouldGoNegative
+                        ? AppColors.danger
+                        : AppColors.inkSoft,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w500,
                   ),

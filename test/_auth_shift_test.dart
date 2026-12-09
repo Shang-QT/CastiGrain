@@ -13,12 +13,12 @@ void main() {
     addTearDown(tester.view.reset);
 
     for (final screen in [const LoginScreen(), const RegisterScreen()]) {
-      await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: screen));
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: screen));
       await tester.pumpAndSettle();
 
       expect(
         tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
-        AppColors.navy,
+        AppColors.canvas,
       );
       expect(find.byType(CustomScrollView), findsOneWidget);
     }
@@ -30,7 +30,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.dark, home: const LoginScreen()),
+      MaterialApp(theme: AppTheme.light, home: const LoginScreen()),
     );
     await tester.pumpAndSettle();
 
@@ -53,7 +53,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.dark, home: const RegisterScreen()),
+      MaterialApp(theme: AppTheme.light, home: const RegisterScreen()),
     );
     await tester.pumpAndSettle();
 

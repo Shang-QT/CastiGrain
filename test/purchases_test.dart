@@ -7,6 +7,7 @@ import 'package:castigrain/screens/main_shell.dart';
 import 'package:castigrain/services/purchase_repository.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
+import 'support/fake_customer_order_repository.dart';
 import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 import 'support/fake_purchase_repository.dart';
@@ -43,12 +44,13 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: MainShell(
           initialIndex: 3,
           inventoryRepository: inventoryRepository,
           dashboardRepository: FakeDashboardRepository(),
           salesRepository: FakeSalesRepository(),
+          customerOrderRepository: FakeCustomerOrderRepository(),
           purchaseRepository: purchaseRepository,
           supplierRepository: supplierRepository,
         ),

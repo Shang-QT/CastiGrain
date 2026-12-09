@@ -48,7 +48,7 @@ Future<void> _capture(
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         debugShowCheckedModeBanner: false,
         home: screen,
       ),

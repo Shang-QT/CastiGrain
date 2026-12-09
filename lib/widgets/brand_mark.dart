@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Rounded sage badge containing a stylised rice grain.
+/// Quiet taupe badge containing a stylised rice grain.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 76, this.scaleShadow = false});
 
   final double size;
 
-  /// When true, the drop shadow scales with [size] instead of using the
-  /// default header proportions.
+  /// Retained for API compatibility with larger brand placements.
   final bool scaleShadow;
 
   @override
@@ -18,23 +17,12 @@ class BrandMark extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.sageLight, AppColors.sage],
-        ),
-        borderRadius: BorderRadius.circular(size * 0.32),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.sage.withValues(alpha: 0.22),
-            blurRadius: scaleShadow ? size * 0.45 : 34,
-            offset: scaleShadow ? Offset(0, size * 0.18) : const Offset(0, 14),
-          ),
-        ],
+        color: AppColors.taupe,
+        borderRadius: BorderRadius.circular(size * 0.28),
       ),
       child: Center(
         child: CustomPaint(
-          size: Size(size * 0.36, size * 0.54),
+          size: Size(size * 0.34, size * 0.52),
           painter: const _RiceGrainPainter(),
         ),
       ),
@@ -63,7 +51,7 @@ class _RiceGrainPainter extends CustomPainter {
     canvas.drawPath(
       grain,
       Paint()
-        ..color = AppColors.navy
+        ..color = AppColors.ink
         ..style = PaintingStyle.fill,
     );
 
@@ -74,7 +62,7 @@ class _RiceGrainPainter extends CustomPainter {
     canvas.drawPath(
       vein,
       Paint()
-        ..color = AppColors.sage
+        ..color = AppColors.taupe
         ..style = PaintingStyle.stroke
         ..strokeWidth = w * 0.075
         ..strokeCap = StrokeCap.round,

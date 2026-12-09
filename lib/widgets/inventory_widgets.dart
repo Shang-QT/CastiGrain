@@ -19,10 +19,10 @@ class InventoryPageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.navy,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: AppBackground(
         child: Scaffold(
@@ -51,14 +51,12 @@ class InventoryPageHeader extends StatelessWidget {
     super.key,
     this.eyebrow,
     required this.title,
-    this.subtitle,
     required this.onBack,
     this.trailing,
   });
 
   final String? eyebrow;
   final String title;
-  final String? subtitle;
   final VoidCallback onBack;
   final Widget? trailing;
 
@@ -72,9 +70,9 @@ class InventoryPageHeader extends StatelessWidget {
           tooltip: 'Back',
           style: IconButton.styleFrom(
             backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.sageLight,
+            foregroundColor: AppColors.ink,
             fixedSize: const Size(42, 42),
-            side: BorderSide(color: AppColors.sage.withValues(alpha: 0.14)),
+            side: const BorderSide(color: AppColors.border),
             shape: const CircleBorder(),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -91,7 +89,7 @@ class InventoryPageHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.mist.withValues(alpha: 0.9),
+                    color: AppColors.inkSoft.withValues(alpha: 0.9),
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.4,
@@ -104,24 +102,13 @@ class InventoryPageHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: AppColors.white,
+                  color: AppColors.ink,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
                   height: 1.15,
                 ),
               ),
-              if (subtitle != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  subtitle!,
-                  style: const TextStyle(
-                    color: AppColors.mist,
-                    fontSize: 12.5,
-                    height: 1.4,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -141,7 +128,7 @@ class InventorySectionLabel extends StatelessWidget {
     return Text(
       text.toUpperCase(),
       style: const TextStyle(
-        color: AppColors.mist,
+        color: AppColors.inkSoft,
         fontSize: 9.5,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.2,
@@ -174,9 +161,9 @@ class InventorySubPageHeader extends StatelessWidget {
           tooltip: 'Back',
           style: IconButton.styleFrom(
             backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.sageLight,
+            foregroundColor: AppColors.ink,
             fixedSize: const Size(38, 38),
-            side: BorderSide(color: AppColors.sage.withValues(alpha: 0.14)),
+            side: const BorderSide(color: AppColors.border),
             shape: const CircleBorder(),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -189,7 +176,7 @@ class InventorySubPageHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 25,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.6,
@@ -213,7 +200,7 @@ class InventoryPageTitle extends StatelessWidget {
     return Text(
       title,
       style: const TextStyle(
-        color: AppColors.white,
+        color: AppColors.ink,
         fontSize: 30,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.8,
@@ -225,30 +212,13 @@ class InventoryPageTitle extends StatelessWidget {
 
 /// Section heading for flat forms. No surrounding card is used.
 class InventoryFormHeading extends StatelessWidget {
-  const InventoryFormHeading(this.title, {super.key, this.description});
+  const InventoryFormHeading(this.title, {super.key});
 
   final String title;
-  final String? description;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        InventorySectionLabel(title),
-        if (description != null) ...[
-          const SizedBox(height: 5),
-          Text(
-            description!,
-            style: const TextStyle(
-              color: AppColors.mist,
-              fontSize: 10.5,
-              height: 1.35,
-            ),
-          ),
-        ],
-      ],
-    );
+    return InventorySectionLabel(title);
   }
 }
 
@@ -269,9 +239,9 @@ class InventoryFieldLabel extends StatelessWidget {
             child: Text(
               text,
               style: const TextStyle(
-                color: AppColors.sageLight,
+                color: AppColors.inkSoft,
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: 0.1,
               ),
             ),
@@ -281,7 +251,7 @@ class InventoryFieldLabel extends StatelessWidget {
             Text(
               'optional',
               style: TextStyle(
-                color: AppColors.mist.withValues(alpha: 0.85),
+                color: AppColors.inkSoft.withValues(alpha: 0.85),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w500,
               ),
@@ -310,14 +280,12 @@ InputDecoration inventoryFieldDecoration({
   return InputDecoration(
     hintText: hint,
     hintStyle: TextStyle(
-      color: AppColors.navy.withValues(alpha: enabled ? 0.55 : 0.35),
+      color: AppColors.inkSoft.withValues(alpha: enabled ? 0.9 : 0.45),
       fontSize: 13.5,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w400,
     ),
     filled: true,
-    fillColor: enabled
-        ? AppColors.sage
-        : AppColors.sage.withValues(alpha: 0.55),
+    fillColor: enabled ? AppColors.surface : AppColors.surfaceMuted,
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
     prefixIcon: prefixIcon == null
@@ -325,21 +293,21 @@ InputDecoration inventoryFieldDecoration({
         : Icon(
             prefixIcon,
             size: 19,
-            color: AppColors.navy.withValues(alpha: enabled ? 0.55 : 0.3),
+            color: AppColors.inkSoft.withValues(alpha: enabled ? 0.9 : 0.4),
           ),
     prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
     suffixIcon: suffixIcon,
     suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-    border: border(AppColors.navy.withValues(alpha: 0.16), 1),
-    enabledBorder: border(AppColors.navy.withValues(alpha: 0.16), 1),
-    disabledBorder: border(AppColors.navy.withValues(alpha: 0.1), 1),
-    focusedBorder: border(AppColors.accentDeep, 1.6),
+    border: border(AppColors.border, 1),
+    enabledBorder: border(AppColors.border, 1),
+    disabledBorder: border(AppColors.border, 1),
+    focusedBorder: border(AppColors.ink, 1.4),
     errorBorder: border(AppColors.danger, 1.4),
     focusedErrorBorder: border(AppColors.danger, 1.8),
     errorMaxLines: 2,
     helperText: helperText,
     helperStyle: const TextStyle(
-      color: AppColors.mist,
+      color: AppColors.inkSoft,
       fontSize: 11,
       height: 1.4,
     ),
@@ -353,7 +321,7 @@ InputDecoration inventoryFieldDecoration({
 }
 
 const TextStyle inventoryFieldTextStyle = TextStyle(
-  color: AppColors.navy,
+  color: AppColors.ink,
   fontSize: 14.5,
   fontWeight: FontWeight.w600,
   letterSpacing: 0.1,
@@ -375,9 +343,9 @@ class InventoryChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? AppColors.navy : AppColors.sageLight;
+    final foreground = selected ? AppColors.ink : AppColors.inkSoft;
     return Material(
-      color: selected ? AppColors.accent : AppColors.surfaceRaised,
+      color: selected ? AppColors.accent : AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(13),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -387,9 +355,7 @@ class InventoryChoiceChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
-              color: selected
-                  ? AppColors.accent
-                  : AppColors.sage.withValues(alpha: 0.16),
+              color: selected ? AppColors.accent : AppColors.border,
             ),
           ),
           child: FittedBox(
@@ -441,9 +407,9 @@ class InventoryPrimaryButton extends StatelessWidget {
       onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.navy,
+        foregroundColor: AppColors.ink,
         disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.55),
-        disabledForegroundColor: AppColors.navy.withValues(alpha: 0.8),
+        disabledForegroundColor: AppColors.ink.withValues(alpha: 0.8),
         elevation: 0,
         minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -465,7 +431,7 @@ class InventoryPrimaryButton extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      color: AppColors.navy,
+                      color: AppColors.ink,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -503,7 +469,7 @@ class InventorySecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = danger ? AppColors.danger : AppColors.sageLight;
+    final foreground = danger ? AppColors.danger : AppColors.ink;
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
@@ -511,7 +477,7 @@ class InventorySecondaryButton extends StatelessWidget {
         side: BorderSide(
           color: danger
               ? AppColors.danger.withValues(alpha: 0.45)
-              : AppColors.sage.withValues(alpha: 0.28),
+              : AppColors.border,
         ),
         minimumSize: const Size.fromHeight(48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -550,23 +516,23 @@ class InventoryStatusPill extends StatelessWidget {
     final (label, background, foreground) = archived
         ? (
             'Archived',
-            AppColors.navy.withValues(alpha: 0.14),
-            AppColors.navy.withValues(alpha: 0.68),
+            AppColors.ink.withValues(alpha: 0.14),
+            AppColors.ink.withValues(alpha: 0.68),
           )
         : switch (status) {
             ProductStockStatus.inStock => (
               'In Stock',
-              AppColors.sage,
-              AppColors.navy,
+              AppColors.success.withValues(alpha: 0.12),
+              AppColors.success,
             ),
             ProductStockStatus.lowStock => (
               'Low Stock',
               AppColors.accent,
-              AppColors.navy,
+              AppColors.ink,
             ),
             ProductStockStatus.outOfStock => (
               'Out of Stock',
-              AppColors.surfaceRaised,
+              AppColors.surfaceMuted,
               AppColors.danger,
             ),
           };
@@ -620,8 +586,8 @@ class InventorySurfaceCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: child,
     );
@@ -647,7 +613,7 @@ class InventoryFormSection extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
@@ -674,8 +640,8 @@ class InventoryLoadingState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -685,7 +651,7 @@ class InventoryLoadingState extends StatelessWidget {
             height: 26,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: AppColors.accent,
+              color: AppColors.inkSoft,
             ),
           ),
           const SizedBox(height: 12),
@@ -693,7 +659,7 @@ class InventoryLoadingState extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.mist,
+              color: AppColors.inkSoft,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -720,7 +686,7 @@ class InventoryErrorState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.danger.withValues(alpha: 0.24)),
       ),
       child: Column(
@@ -736,7 +702,7 @@ class InventoryErrorState extends StatelessWidget {
             'Unable to load inventory',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
             ),
@@ -746,7 +712,7 @@ class InventoryErrorState extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.mist,
+              color: AppColors.inkSoft,
               fontSize: 11.5,
               height: 1.4,
             ),
@@ -754,7 +720,7 @@ class InventoryErrorState extends StatelessWidget {
           const SizedBox(height: 12),
           TextButton.icon(
             onPressed: onRetry,
-            style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+            style: TextButton.styleFrom(foregroundColor: AppColors.ink),
             icon: const Icon(Icons.refresh_rounded, size: 17),
             label: const Text(
               'Try again',
@@ -785,20 +751,20 @@ class InventoryEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.sage.withValues(alpha: 0.10)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 26, color: AppColors.mist),
+          Icon(icon, size: 26, color: AppColors.inkSoft),
           const SizedBox(height: 8),
           Text(
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -807,7 +773,7 @@ class InventoryEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.mist, fontSize: 11),
+            style: const TextStyle(color: AppColors.inkSoft, fontSize: 11),
           ),
         ],
       ),

@@ -12,6 +12,7 @@ import 'package:castigrain/theme/app_theme.dart';
 import 'package:castigrain/widgets/app_bottom_nav.dart';
 import 'package:castigrain/widgets/app_list_controls.dart';
 
+import 'support/fake_customer_order_repository.dart';
 import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 import 'support/fake_purchase_repository.dart';
@@ -110,10 +111,11 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: MainShell(
           inventoryRepository: inventoryRepository,
           salesRepository: FakeSalesRepository(),
+          customerOrderRepository: FakeCustomerOrderRepository(),
           purchaseRepository: FakePurchaseRepository(
             inventory: inventoryRepository,
             suppliers: suppliers,

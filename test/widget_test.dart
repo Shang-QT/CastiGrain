@@ -4,8 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:castigrain/main.dart';
+import 'package:castigrain/models/app_user.dart';
 
+import 'support/fake_customer_order_repository.dart';
+import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
+import 'support/fake_purchase_repository.dart';
+import 'support/fake_sales_repository.dart';
+import 'support/fake_supplier_repository.dart';
+import 'support/fake_user_repository.dart';
 
 void main() {
   Future<void> pumpLogin(
@@ -14,16 +21,28 @@ void main() {
     Future<void> Function(String email, String password)?
     signInWithEmailAndPassword,
     Future<void> Function(String email)? sendPasswordResetEmail,
+    AppUser? profile,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
+    final inventory = FakeInventoryRepository.seeded();
+    final suppliers = FakeSupplierRepository.seeded();
     await tester.pumpWidget(
       CastiGrainApp(
         signInWithEmailAndPassword: signInWithEmailAndPassword,
         sendPasswordResetEmail: sendPasswordResetEmail,
-        inventoryRepository: FakeInventoryRepository.seeded(),
+        loadSignedInProfile: () async => profile ?? testAdminUser(),
+        inventoryRepository: inventory,
+        salesRepository: FakeSalesRepository(),
+        customerOrderRepository: FakeCustomerOrderRepository(),
+        dashboardRepository: FakeDashboardRepository(),
+        purchaseRepository: FakePurchaseRepository(
+          inventory: inventory,
+          suppliers: suppliers,
+        ),
+        supplierRepository: suppliers,
       ),
     );
     await tester.pumpAndSettle();
@@ -96,6 +115,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Good Day, Admin!'), findsOneWidget);
+  });
+
+  testWidgets('routes a customer account to the customer home', (tester) async {
+    await pumpLogin(
+      tester,
+      signInWithEmailAndPassword: (_, _) async {},
+      profile: testCustomerUser(),
+    );
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'juan@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+    await tester.tap(find.text('Log In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hi, Juan!'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Cart'), findsOneWidget);
+    expect(find.text('My Orders'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Good Day, Admin!'), findsNothing);
+    expect(find.text('Dashboard'), findsNothing);
+    expect(find.text('Inventory'), findsNothing);
+    expect(find.text('Purchases'), findsNothing);
+  });
+
+  testWidgets('roles come from the profile, not the login form', (
+    tester,
+  ) async {
+    await pumpLogin(
+      tester,
+      signInWithEmailAndPassword: (_, _) async {},
+      profile: testCustomerUser(),
+    );
+
+    // Shared login has no role selector or admin switch.
+    expect(find.text('Administrator'), findsNothing);
+    expect(find.text('Role'), findsNothing);
+    expect(find.text('Admin'), findsNothing);
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'juan@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+    await tester.tap(find.text('Log In'));
+    await tester.pumpAndSettle();
+
+    // A customer profile always lands in the customer shell.
+    expect(find.text('Good Day, Admin!'), findsNothing);
+    expect(find.text('Hi, Juan!'), findsOneWidget);
   });
 
   testWidgets('navigates between dashboard and inventory', (tester) async {

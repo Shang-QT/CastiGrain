@@ -204,7 +204,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                   const Padding(
                     padding: EdgeInsets.all(28),
                     child: Center(
-                      child: CircularProgressIndicator(color: AppColors.accent),
+                      child: CircularProgressIndicator(
+                        color: AppColors.inkSoft,
+                      ),
                     ),
                   )
                 else ...[
@@ -229,7 +231,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                               child: Text(
                                 option.label,
                                 style: const TextStyle(
-                                  color: AppColors.white,
+                                  color: AppColors.ink,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -297,9 +299,12 @@ class _PurchaseCard extends StatelessWidget {
         purchase.receivingStatus == PurchaseReceivingStatus.cancelled;
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.border),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
@@ -312,14 +317,14 @@ class _PurchaseCard extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: (cancelled ? AppColors.danger : AppColors.sage)
+                      color: (cancelled ? AppColors.danger : AppColors.success)
                           .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       Icons.shopping_bag_rounded,
                       size: 18,
-                      color: cancelled ? AppColors.danger : AppColors.sage,
+                      color: cancelled ? AppColors.danger : AppColors.success,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -332,7 +337,7 @@ class _PurchaseCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.white,
+                            color: AppColors.ink,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -343,7 +348,7 @@ class _PurchaseCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.mist,
+                            color: AppColors.inkSoft,
                             fontSize: 10.5,
                           ),
                         ),
@@ -354,7 +359,7 @@ class _PurchaseCard extends StatelessWidget {
                   Text(
                     formatPeso(purchase.totalPurchaseCost),
                     style: const TextStyle(
-                      color: AppColors.accent,
+                      color: AppColors.ink,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -371,7 +376,7 @@ class _PurchaseCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.mistDim,
+                        color: AppColors.inkSoft,
                         fontSize: 9.5,
                       ),
                     ),
@@ -409,17 +414,17 @@ class _InlineState extends StatelessWidget {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.sage.withValues(alpha: 0.1)),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.border),
     ),
     child: Column(
       children: [
-        Icon(icon, size: 26, color: AppColors.mist),
+        Icon(icon, size: 26, color: AppColors.inkSoft),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.mist, fontSize: 12),
+          style: const TextStyle(color: AppColors.inkSoft, fontSize: 12),
         ),
         ?action,
       ],

@@ -19,7 +19,7 @@ Future<bool> _createAccountStub({
 void main() {
   Future<void> pumpRegister(
     WidgetTester tester, {
-    AdminAccountCreator? createAdminAccount,
+    CustomerAccountCreator? createCustomerAccount,
     Size size = const Size(390, 1000),
   }) async {
     tester.view.physicalSize = size * 3;
@@ -28,9 +28,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: RegisterScreen(
-          createAdminAccount: createAdminAccount ?? _createAccountStub,
+          createCustomerAccount: createCustomerAccount ?? _createAccountStub,
         ),
         routes: {'/login': (_) => const Scaffold(body: Text('Login route'))},
       ),
@@ -66,7 +66,7 @@ void main() {
     var calls = 0;
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -90,7 +90,7 @@ void main() {
     var calls = 0;
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -112,7 +112,7 @@ void main() {
     var calls = 0;
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -134,7 +134,7 @@ void main() {
     var calls = 0;
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -165,7 +165,7 @@ void main() {
 
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -204,7 +204,7 @@ void main() {
   ) async {
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -230,7 +230,7 @@ void main() {
   ) async {
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -255,7 +255,7 @@ void main() {
   testWidgets('asks the user to wait after too many attempts', (tester) async {
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -283,7 +283,7 @@ void main() {
 
     await pumpRegister(
       tester,
-      createAdminAccount:
+      createCustomerAccount:
           ({
             required String fullName,
             required String email,
@@ -330,7 +330,7 @@ void main() {
 
     await tester.pumpWidget(
       CastiGrainApp(
-        createAdminAccount:
+        createCustomerAccount:
             ({
               required String fullName,
               required String email,
@@ -362,7 +362,7 @@ void main() {
     (tester) async {
       await pumpRegister(
         tester,
-        createAdminAccount:
+        createCustomerAccount:
             ({
               required String fullName,
               required String email,
@@ -390,7 +390,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      CastiGrainApp(createAdminAccount: _createAccountStub),
+      CastiGrainApp(createCustomerAccount: _createAccountStub),
     );
     await tester.pumpAndSettle();
 

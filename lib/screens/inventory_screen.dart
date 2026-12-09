@@ -213,9 +213,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       PopupMenuButton<_InventoryFilter>(
                         key: const ValueKey('inventory-filter-button'),
                         tooltip: 'Filter products',
-                        color: AppColors.surfaceRaised,
+                        color: AppColors.surface,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: AppColors.border),
                         ),
                         onSelected: (filter) {
                           setState(() {
@@ -236,7 +237,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                   outOfStockCount: outOfStockProducts.length,
                                 ),
                                 style: const TextStyle(
-                                  color: AppColors.white,
+                                  color: AppColors.ink,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -244,18 +245,24 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             ),
                         ],
                         child: Container(
-                          width: 52,
+                          width: 50,
                           height: 50,
                           decoration: BoxDecoration(
-                            color: AppColors.sage,
-                            borderRadius: BorderRadius.circular(16),
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _selectedFilter != _InventoryFilter.active
+                                  ? AppColors.accentDeep
+                                  : AppColors.border,
+                            ),
                           ),
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.filter_list_rounded,
-                                color: AppColors.navy.withValues(alpha: 0.8),
+                                color: AppColors.ink,
+                                size: 21,
                               ),
                               if (_selectedFilter != _InventoryFilter.active)
                                 Positioned(
@@ -326,7 +333,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             'Page ${currentPage + 1} of $pageCount',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              color: AppColors.mist,
+                              color: AppColors.inkSoft,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -370,10 +377,10 @@ class _PageTitle extends StatelessWidget {
             child: Text(
               'Inventory',
               style: TextStyle(
-                color: AppColors.white,
-                fontSize: 27,
+                color: AppColors.ink,
+                fontSize: 26,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -0.7,
+                letterSpacing: -0.6,
                 height: 1.15,
               ),
             ),
@@ -385,7 +392,7 @@ class _PageTitle extends StatelessWidget {
             label: const Text('Add Product'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.navy,
+              foregroundColor: AppColors.ink,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               minimumSize: const Size(0, 44),
               textStyle: const TextStyle(
@@ -497,33 +504,27 @@ class _SummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = AppColors.surfaceRaised;
+    final background = AppColors.surface;
     final foreground = switch (tone) {
-      _SummaryTone.sage => AppColors.sage,
-      _SummaryTone.warning => AppColors.accent,
+      _SummaryTone.sage => AppColors.ink,
+      _SummaryTone.warning => AppColors.accentInk,
       _SummaryTone.danger => AppColors.danger,
     };
-    final labelColor = AppColors.mist;
-    final captionColor = AppColors.mist;
-    final iconColor = foreground;
+    final labelColor = AppColors.inkSoft;
+    final captionColor = AppColors.inkSoft;
+    final iconColor = switch (tone) {
+      _SummaryTone.sage => AppColors.inkSoft,
+      _SummaryTone.warning => AppColors.accentInk,
+      _SummaryTone.danger => AppColors.danger,
+    };
 
     return Container(
-      height: 78,
-      padding: const EdgeInsets.all(11),
+      height: 82,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.mist.withValues(alpha: 0.14),
-          width: 0.6,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,45 +604,42 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        color: AppColors.sage,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.sage.withValues(alpha: 0.10),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+    return TextField(
+      key: const ValueKey('inventory-search-field'),
+      controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      cursorColor: AppColors.ink,
+      style: const TextStyle(
+        color: AppColors.ink,
+        fontSize: 13.5,
+        fontWeight: FontWeight.w500,
       ),
-      child: TextField(
-        key: const ValueKey('inventory-search-field'),
-        controller: controller,
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        cursorColor: AppColors.navy,
-        style: const TextStyle(
-          color: AppColors.navy,
+      decoration: InputDecoration(
+        hintText: 'Search rice products...',
+        hintStyle: const TextStyle(
+          color: AppColors.inkSoft,
           fontSize: 13.5,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w400,
         ),
-        decoration: InputDecoration(
-          hintText: 'Search rice products...',
-          hintStyle: TextStyle(
-            color: AppColors.navy.withValues(alpha: 0.50),
-            fontSize: 13.5,
-            fontWeight: FontWeight.w500,
-          ),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: AppColors.navy.withValues(alpha: 0.55),
-          ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 44),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+        prefixIcon: const Icon(
+          Icons.search_rounded,
+          size: 20,
+          color: AppColors.inkSoft,
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 44),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.ink, width: 1.4),
         ),
       ),
     );
@@ -662,7 +660,7 @@ class _SectionHeader extends StatelessWidget {
           child: Text(
             title,
             style: const TextStyle(
-              color: AppColors.white,
+              color: AppColors.ink,
               fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -674,14 +672,14 @@ class _SectionHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.sage.withValues(alpha: 0.12)),
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: AppColors.border),
           ),
           child: Center(
             child: Text(
               '$count ${count == 1 ? 'item' : 'items'}',
               style: const TextStyle(
-                color: AppColors.sage,
+                color: AppColors.inkSoft,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -706,36 +704,23 @@ class _ProductCard extends StatelessWidget {
     final borderColor = isOut
         ? AppColors.danger
         : isLow
-        ? AppColors.accent
-        : AppColors.navy.withValues(alpha: 0.06);
+        ? AppColors.accentDeep
+        : AppColors.border;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isLow || isOut
-                  ? borderColor
-                  : AppColors.sage.withValues(alpha: 0.1),
-              width: isLow || isOut ? 1.4 : 1,
+              color: borderColor,
+              width: isLow || isOut ? 1.2 : 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: isOut
-                    ? AppColors.danger.withValues(alpha: 0.10)
-                    : isLow
-                    ? AppColors.accent.withValues(alpha: 0.12)
-                    : Colors.black.withValues(alpha: 0.16),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -747,14 +732,16 @@ class _ProductCard extends StatelessWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       color: isLow || isOut
-                          ? AppColors.accent.withValues(alpha: 0.24)
-                          : AppColors.sage.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(11),
+                          ? AppColors.accent.withValues(alpha: 0.28)
+                          : AppColors.taupeSoft,
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       Icons.rice_bowl_rounded,
                       size: 18,
-                      color: AppColors.sage,
+                      color: isLow || isOut
+                          ? AppColors.accentInk
+                          : AppColors.ink,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -767,7 +754,7 @@ class _ProductCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.white,
+                            color: AppColors.ink,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             height: 1.2,
@@ -781,7 +768,7 @@ class _ProductCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: AppColors.mist,
+                            color: AppColors.inkSoft,
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
                             height: 1.2,
@@ -803,7 +790,7 @@ class _ProductCard extends StatelessWidget {
                   Text(
                     formatSacks(product.stockSacks),
                     style: const TextStyle(
-                      color: AppColors.white,
+                      color: AppColors.ink,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.4,
@@ -818,7 +805,7 @@ class _ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: AppColors.sageLight,
+                        color: AppColors.inkSoft,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                       ),

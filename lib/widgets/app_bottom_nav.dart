@@ -9,16 +9,21 @@ class NavDestination {
   final IconData icon;
 }
 
-/// Floating four-tab navigation shared by the app screens.
+/// Bottom navigation shared by the admin and customer shells.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
     required this.selectedIndex,
     required this.onSelected,
+    this.items,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+
+  /// Optional destination set. Admin screens use [destinations]; the customer
+  /// shell supplies Home / Cart / My Orders / Profile.
+  final List<NavDestination>? items;
 
   static const destinations = [
     NavDestination('Dashboard', Icons.space_dashboard_rounded),
@@ -29,22 +34,16 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final destinations = items ?? AppBottomNav.destinations;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Container(
-        padding: const EdgeInsets.all(7),
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.sage.withValues(alpha: 0.12)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 30,
-              offset: const Offset(0, 12),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -76,16 +75,16 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.navy : AppColors.mist;
+    final color = selected ? AppColors.ink : AppColors.inkSoft;
 
     return Material(
       color: selected ? AppColors.accent : Colors.transparent,
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(13),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
-          height: 52,
+          height: 50,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -98,7 +97,7 @@ class _NavItem extends StatelessWidget {
                 style: TextStyle(
                   color: color,
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   letterSpacing: 0.1,
                 ),
               ),

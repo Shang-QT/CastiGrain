@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../models/app_user.dart';
+import '../services/firestore_user_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_widgets.dart';
 
@@ -11,18 +13,24 @@ typedef EmailPasswordSignIn = Future<void> Function(
   String password,
 );
 typedef PasswordResetEmailSender = Future<void> Function(String email);
+typedef SignedInProfileLoader = Future<AppUser> Function();
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     this.signInWithEmailAndPassword,
     this.sendPasswordResetEmail,
+    this.loadSignedInProfile,
   });
 
   /// Optional overrides used by widget tests. Production code falls back to
   /// [FirebaseAuth.instance].
   final EmailPasswordSignIn? signInWithEmailAndPassword;
   final PasswordResetEmailSender? sendPasswordResetEmail;
+
+  /// Resolves the Firestore profile and role after authentication. Tests can
+  /// inject this to exercise admin/customer routing without Firebase.
+  final SignedInProfileLoader? loadSignedInProfile;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -91,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/dashboard');
+      await _routeToRoleHome();
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
       if (!_showCredentialAuthError(error)) {
@@ -105,6 +113,35 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() => _isSubmitting = false);
       }
     }
+  }
+
+  /// Loads the account's Firestore profile and opens the matching home.
+  ///
+  /// Admin accounts open the admin dashboard; every other account opens the
+  /// customer shell. The role is never chosen by the client.
+  Future<void> _routeToRoleHome() async {
+    final profile = await _loadSignedInProfile();
+    if (!mounted) return;
+    if (profile.isAdmin) {
+      Navigator.of(context).pushReplacementNamed('/dashboard');
+      return;
+    }
+    Navigator.of(context).pushReplacementNamed('/customer', arguments: profile);
+  }
+
+  Future<AppUser> _loadSignedInProfile() async {
+    final override = widget.loadSignedInProfile;
+    if (override != null) return override();
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw StateError('No signed-in account was found.');
+    }
+    return FirestoreUserRepository().ensureProfile(
+      uid: user.uid,
+      email: user.email ?? '',
+      displayName: user.displayName,
+    );
   }
 
   /// Sends a Firebase password reset email.
@@ -227,7 +264,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await FirebaseAuth.instance.signInWithCredential(credential);
 
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/dashboard');
+      await _routeToRoleHome();
     } on GoogleSignInException catch (error) {
       if (!mounted) return;
       _showMessage(_googleSignInErrorMessage(error));
@@ -442,7 +479,7 @@ class _LoginScreenState extends State<LoginScreen> {
               autocorrect: false,
               enableSuggestions: false,
               style: authFieldTextStyle,
-              cursorColor: AppColors.navy,
+              cursorColor: AppColors.ink,
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
               onChanged: (_) {
                 _clearCredentialErrors();
@@ -478,7 +515,7 @@ class _LoginScreenState extends State<LoginScreen> {
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.password],
               style: authFieldTextStyle,
-              cursorColor: AppColors.navy,
+              cursorColor: AppColors.ink,
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
               onChanged: (_) => _clearCredentialErrors(),
               onFieldSubmitted: (_) => _submit(),
@@ -623,19 +660,19 @@ class _GoogleButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: isLoading ? null : onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.navy,
-        backgroundColor: AppColors.white,
-        disabledForegroundColor: AppColors.navy.withValues(alpha: 0.5),
-        disabledBackgroundColor: AppColors.white.withValues(alpha: 0.9),
-        side: BorderSide(color: AppColors.navy.withValues(alpha: 0.12)),
-        minimumSize: const Size.fromHeight(52),
+        foregroundColor: AppColors.ink,
+        backgroundColor: AppColors.surface,
+        disabledForegroundColor: AppColors.inkSoft,
+        disabledBackgroundColor: AppColors.surfaceMuted,
+        side: const BorderSide(color: AppColors.border),
+        minimumSize: const Size.fromHeight(50),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
           letterSpacing: 0.1,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -649,7 +686,7 @@ class _GoogleButton extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      color: AppColors.navy,
+                      color: AppColors.ink,
                       semanticsLabel: 'Connecting to Google',
                     ),
                   ),

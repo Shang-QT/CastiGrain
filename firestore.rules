@@ -6,12 +6,116 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function userExists(uid) {
+      return exists(userPath(uid));
+    }
+
+    // The role is read from the server-owned profile document. Clients never
+    // choose a role at sign-in; registration writes only 'customer'.
+    function isAdmin() {
+      return isSignedIn()
+        && userExists(request.auth.uid)
+        && get(userPath(request.auth.uid)).data.get('role', 'customer') == 'admin';
+    }
+
+    function isCustomer() {
+      return isSignedIn()
+        && userExists(request.auth.uid)
+        && get(userPath(request.auth.uid)).data.get('role', 'customer') == 'customer';
+    }
+
     function isNonEmptyString(value) {
       return value is string && value.size() > 0 && value.size() <= 160;
     }
 
     function isNonNegativeNumber(value) {
       return value is number && value >= 0;
+    }
+
+    function validPhotoUrl(value) {
+      return value == null
+        || (
+          value is string
+          && value.size() > 0
+          && value.size() <= 2048
+          && value.matches('^https://.*')
+        );
+    }
+
+    function validUserCreate(data) {
+      return data.uid == request.auth.uid
+        && data.role == 'customer'
+        && data.email is string
+        && data.email.size() > 0
+        && data.email.size() <= 160
+        && data.fullName is string
+        && data.fullName.size() > 0
+        && data.fullName.size() <= 120
+        && (
+          data.get('contactNumber', null) == null
+          || (
+            data.contactNumber is string
+            && data.contactNumber.size() <= 40
+          )
+        )
+        && validPhotoUrl(data.get('photoUrl', null))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validSelfUserUpdate(data) {
+      return data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName',
+          'contactNumber',
+          'photoUrl',
+          'updatedAt'
+        ])
+        && data.uid == resource.data.uid
+        && data.email == resource.data.email
+        && data.role == resource.data.role
+        && data.createdAt == resource.data.createdAt
+        && data.fullName is string
+        && data.fullName.size() > 0
+        && data.fullName.size() <= 120
+        && (
+          data.get('contactNumber', null) == null
+          || (
+            data.contactNumber is string
+            && data.contactNumber.size() <= 40
+          )
+        )
+        && validPhotoUrl(data.get('photoUrl', null))
+        && data.updatedAt is timestamp;
+    }
+
+    function validAdminUserUpdate(data) {
+      return data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName',
+          'contactNumber',
+          'photoUrl',
+          'role',
+          'updatedAt'
+        ])
+        && data.uid == resource.data.uid
+        && data.email == resource.data.email
+        && data.createdAt == resource.data.createdAt
+        && data.role in ['admin', 'customer']
+        && data.fullName is string
+        && data.fullName.size() > 0
+        && data.fullName.size() <= 120
+        && (
+          data.get('contactNumber', null) == null
+          || (
+            data.contactNumber is string
+            && data.contactNumber.size() <= 40
+          )
+        )
+        && validPhotoUrl(data.get('photoUrl', null))
+        && data.updatedAt is timestamp;
     }
 
     function validSale(data) {
@@ -160,13 +264,116 @@ service cloud.firestore {
         );
     }
 
-    // Inventory can be read and changed only by an authenticated account.
-    // Registration is currently open, so every registered account can act as
-    // an inventory user. See the README for the remaining authorization gap.
+    // Customer orders are submitted by signed-in customer accounts. Submitted
+    // lines are snapshots: Admin may only change status/timestamps/sale link.
+    function validCustomerOrderCreate(data) {
+      return isNonEmptyString(data.reference)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdBy == request.auth.uid
+        && data.status == 'Pending'
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() <= 100
+        && data.totalAmount is number
+        && data.totalAmount > 0
+        && data.get('confirmedAt', null) == null
+        && data.get('rejectedAt', null) == null
+        && data.get('rejectionReason', null) == null
+        && data.get('completedAt', null) == null
+        && data.get('saleId', null) == null
+        && data.get('stockDeducted', null) == false;
+    }
+
+    function validCustomerOrderUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'confirmedAt',
+          'rejectedAt',
+          'rejectionReason',
+          'completedAt',
+          'saleId',
+          'stockDeducted',
+          'updatedAt'
+        ])
+        && request.resource.data.reference == resource.data.reference
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.items == resource.data.items
+        && request.resource.data.totalAmount == resource.data.totalAmount
+        && request.resource.data.updatedAt is timestamp
+        && (
+          // Pending -> Confirmed (deducts stock immediately).
+          (
+            resource.data.status == 'Pending'
+            && request.resource.data.status == 'Confirmed'
+            && request.resource.data.confirmedAt is timestamp
+            && request.resource.data.stockDeducted == true
+            && request.resource.data.get('rejectedAt', null) == null
+            && request.resource.data.get('completedAt', null) == null
+            && request.resource.data.get('saleId', null) == null
+          )
+          // Pending -> Rejected (never touches stock).
+          || (
+            resource.data.status == 'Pending'
+            && request.resource.data.status == 'Rejected'
+            && request.resource.data.rejectedAt is timestamp
+            && request.resource.data.get('confirmedAt', null) == null
+            && request.resource.data.get('completedAt', null) == null
+            && request.resource.data.get('saleId', null) == null
+            && request.resource.data.get('stockDeducted', null) == false
+            && (
+              request.resource.data.get('rejectionReason', null) == null
+              || (
+                request.resource.data.rejectionReason is string
+                && request.resource.data.rejectionReason.size() <= 300
+              )
+            )
+          )
+          // Confirmed -> Completed (creates the sale, moves to Sales History).
+          || (
+            resource.data.status == 'Confirmed'
+            && request.resource.data.status == 'Completed'
+            && request.resource.data.completedAt is timestamp
+            && request.resource.data.saleId is string
+            && request.resource.data.saleId.size() > 0
+            && request.resource.data.stockDeducted == true
+            && request.resource.data.get('rejectedAt', null) == null
+          )
+        );
+    }
+
+    function validReservation(data) {
+      return isNonEmptyString(data.productId)
+        && isNonNegativeNumber(data.reserved25KgSacks)
+        && isNonNegativeNumber(data.reserved50KgSacks)
+        && data.updatedAt is timestamp;
+    }
+
+    // Account profiles. Owners can read/update only their own profile and can
+    // never change their role. Only admins may read the full user list or
+    // change another account's role.
+    match /users/{userId} {
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && validUserCreate(request.resource.data);
+      allow update: if (
+        (isSignedIn()
+          && request.auth.uid == userId
+          && validSelfUserUpdate(request.resource.data))
+        || (isAdmin() && validAdminUserUpdate(request.resource.data))
+      );
+      allow delete: if false;
+    }
+
+    // Inventory is readable by authenticated customers and admins (the
+    // catalog). Only admins can change inventory.
     match /products/{productId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && validProduct(request.resource.data);
-      allow update: if isSignedIn()
+      allow read: if isAdmin() || isCustomer();
+      allow create: if isAdmin() && validProduct(request.resource.data);
+      allow update: if isAdmin()
         && validProduct(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'name',
@@ -181,29 +388,27 @@ service cloud.firestore {
           'updatedAt'
         ]);
       // Only archived products can be permanently deleted.
-      allow delete: if isSignedIn() && resource.data.isArchived == true;
+      allow delete: if isAdmin() && resource.data.isArchived == true;
     }
 
     // Movement records are append-only. Corrections must create a new
     // adjustment or reversal record.
     match /stock_movements/{movementId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && validMovement(request.resource.data);
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validMovement(request.resource.data);
       allow update, delete: if false;
     }
 
-    // Customer profiles may be maintained by a separate workflow. Sales only
-    // needs read access to show a selectable customer and snapshot their name.
     match /customers/{customerId} {
-      allow read: if isSignedIn();
+      allow read: if isAdmin();
       allow write: if false;
     }
 
     // Suppliers are maintained from Admin Settings and selected by Purchases.
     match /suppliers/{supplierId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && validSupplier(request.resource.data);
-      allow update: if isSignedIn()
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validSupplier(request.resource.data);
+      allow update: if isAdmin()
         && validSupplier(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'name',
@@ -219,12 +424,12 @@ service cloud.firestore {
     // Purchase creation never changes inventory. Receiving, cancelling, and
     // payment updates are deliberately separate transitions.
     match /purchases/{purchaseId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn()
+      allow read: if isAdmin();
+      allow create: if isAdmin()
         && validPurchase(request.resource.data)
         && request.resource.data.receivingStatus == 'Pending Receipt'
         && request.resource.data.inventoryApplied == false;
-      allow update: if isSignedIn() && (
+      allow update: if isAdmin() && (
         // Payment-only updates are independent from receiving.
         (
           validPurchase(request.resource.data)
@@ -270,9 +475,9 @@ service cloud.firestore {
     }
 
     match /sales/{saleId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && validSale(request.resource.data);
-      allow update: if isSignedIn()
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validSale(request.resource.data);
+      allow update: if isAdmin()
         && resource.data.status == 'Completed'
         && request.resource.data.status == 'Voided'
         && request.resource.data.voidReason is string
@@ -287,6 +492,36 @@ service cloud.firestore {
           'financialEffectsReversed',
           'receivableAmount'
         ]);
+      allow delete: if false;
+    }
+
+    // Customer orders. Customers can create and read back only their own
+    // documents (the My Orders list query filters by createdBy). They cannot
+    // change submitted orders. Admins read all orders and perform the allowed
+    // status transitions only.
+    match /customer_orders/{orderId} {
+      allow get: if isAdmin()
+        || (
+          isCustomer()
+          && (resource == null || resource.data.createdBy == request.auth.uid)
+        );
+      allow list: if isAdmin()
+        || (
+          isCustomer()
+          && resource.data.createdBy == request.auth.uid
+        );
+      allow create: if isCustomer()
+        && validCustomerOrderCreate(request.resource.data);
+      allow update: if isAdmin() && validCustomerOrderUpdate();
+      allow delete: if false;
+    }
+
+    // Confirmed-order reservations are admin-only derived counters. They stop
+    // two confirmed orders from consuming the same sacks before fulfillment.
+    match /order_reservations/{productId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && validReservation(request.resource.data);
       allow delete: if false;
     }
   }
