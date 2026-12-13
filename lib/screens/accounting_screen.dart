@@ -217,9 +217,6 @@ class _SummaryTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isAccent ? AppColors.accentDeep : AppColors.border,
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,17 +297,16 @@ class _SectionHeader extends StatelessWidget {
           height: 22,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: AppColors.taupeSoft,
             borderRadius: BorderRadius.circular(7),
-            border: Border.all(color: AppColors.border),
           ),
           child: Center(
             child: Text(
               '$count open',
               style: const TextStyle(
-                color: AppColors.inkSoft,
+                color: AppColors.taupeDeep,
                 fontSize: 10.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -331,7 +327,6 @@ class _LedgerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -342,7 +337,7 @@ class _LedgerCard extends StatelessWidget {
                 thickness: 1,
                 indent: 64,
                 endIndent: 16,
-                color: AppColors.border,
+                color: AppColors.taupe,
               ),
             _LedgerRow(entry: entries[i]),
           ],

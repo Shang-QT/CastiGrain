@@ -54,12 +54,6 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                     alpha: 0.12,
                                   ),
                                   shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: AppColors.success.withValues(
-                                      alpha: 0.35,
-                                    ),
-                                    width: 2,
-                                  ),
                                 ),
                                 child: const Icon(
                                   Icons.check_rounded,
@@ -95,15 +89,17 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
                                 color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.border),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: AppColors.taupe.withValues(alpha: 0.55),
+                                ),
                               ),
                               child: Column(
                                 children: [
                                   const Text(
                                     'YOUR ORDER REFERENCE',
                                     style: TextStyle(
-                                      color: AppColors.inkSoft,
+                                      color: AppColors.taupeDeep,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 1.6,
@@ -126,7 +122,7 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 14),
-                                  const Divider(color: AppColors.border),
+                                  const Divider(color: AppColors.taupe),
                                   const SizedBox(height: 10),
                                   Row(
                                     children: [
@@ -158,7 +154,9 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.surfaceMuted,
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: AppColors.border),
+                                border: Border.all(
+                                  color: AppColors.taupe.withValues(alpha: 0.5),
+                                ),
                               ),
                               child: const Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,

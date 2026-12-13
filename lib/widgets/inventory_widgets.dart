@@ -69,10 +69,9 @@ class InventoryPageHeader extends StatelessWidget {
           onPressed: onBack,
           tooltip: 'Back',
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.surface,
+            backgroundColor: AppColors.surfaceMuted,
             foregroundColor: AppColors.ink,
             fixedSize: const Size(42, 42),
-            side: const BorderSide(color: AppColors.border),
             shape: const CircleBorder(),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -128,7 +127,7 @@ class InventorySectionLabel extends StatelessWidget {
     return Text(
       text.toUpperCase(),
       style: const TextStyle(
-        color: AppColors.inkSoft,
+        color: AppColors.taupeDeep,
         fontSize: 9.5,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.2,
@@ -160,10 +159,9 @@ class InventorySubPageHeader extends StatelessWidget {
           onPressed: onBack,
           tooltip: 'Back',
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.surface,
+            backgroundColor: AppColors.surfaceMuted,
             foregroundColor: AppColors.ink,
             fixedSize: const Size(38, 38),
-            side: const BorderSide(color: AppColors.border),
             shape: const CircleBorder(),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -345,7 +343,7 @@ class InventoryChoiceChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = selected ? AppColors.ink : AppColors.inkSoft;
     return Material(
-      color: selected ? AppColors.accent : AppColors.surfaceMuted,
+      color: selected ? AppColors.accent : AppColors.taupeSoft,
       borderRadius: BorderRadius.circular(13),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -354,9 +352,6 @@ class InventoryChoiceChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(13),
-            border: Border.all(
-              color: selected ? AppColors.accent : AppColors.border,
-            ),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -587,7 +582,6 @@ class InventorySurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: child,
     );
@@ -641,7 +635,6 @@ class InventoryLoadingState extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -687,7 +680,6 @@ class InventoryErrorState extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.24)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -752,7 +744,6 @@ class InventoryEmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

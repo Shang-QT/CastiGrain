@@ -288,7 +288,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const AuthBrandHeader(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const Text(
               'Register',
               style: TextStyle(
@@ -299,7 +299,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 height: 1.1,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             const Text(
               'Create your account to get started.',
               style: TextStyle(
@@ -308,7 +308,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
             TextFormField(
               controller: _fullNameController,
               enabled: !_isSubmitting,
@@ -333,7 +333,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             TextFormField(
               controller: _emailController,
               focusNode: _emailFocusNode,
@@ -365,7 +365,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 return _emailAuthError;
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             TextFormField(
               controller: _passwordController,
               focusNode: _passwordFocusNode,
@@ -402,7 +402,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 return _passwordAuthError;
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             TextFormField(
               controller: _confirmPasswordController,
               focusNode: _confirmPasswordFocusNode,
@@ -443,7 +443,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 20),
             AuthPrimaryButton(
               isLoading: _isSubmitting,
               onPressed: _isSubmitting ? null : _submit,
@@ -451,7 +451,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               loadingLabel: 'Creating account...',
               loadingSemanticsLabel: 'Creating account',
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,

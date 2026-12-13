@@ -235,9 +235,9 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             top: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.surface,
-                border: const Border(top: BorderSide(color: AppColors.border)),
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: FilledButton(
                 onPressed:
@@ -414,7 +414,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                   formatPeso(PurchaseCalculator.total(_cart)),
                   valueColor: AppColors.ink,
                 ),
-                const Divider(color: AppColors.border, height: 20),
+                const Divider(color: AppColors.taupe, height: 20),
                 const PurchaseDetailRow(
                   'Status',
                   'Pending',
@@ -538,7 +538,6 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -707,7 +706,6 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
@@ -742,7 +740,6 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1194,7 +1191,6 @@ class _InlinePurchaseState extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

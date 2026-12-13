@@ -238,9 +238,11 @@ void main() {
     );
     expect(
       tester
-          .widget<AppSegmentedNav<String>>(find.byType(AppSegmentedNav<String>))
-          .selected,
-      'Unpaid',
+          .widget<AppFilterButton>(
+            find.byKey(const ValueKey('purchases-filter-button')),
+          )
+          .isActive,
+      isTrue,
     );
   });
 

@@ -3,17 +3,18 @@ import 'package:flutter/services.dart';
 
 /// CastiGrain's warm, minimal palette.
 ///
-/// Warm white carries the interface, taupe supports structure, and mustard is
-/// reserved for the actions and indicators that need attention.
+/// Taupe (AF9F85) is the structural colour: it tints the canvas, fills quiet
+/// panels and controls, and anchors headers and navigation. White surfaces sit
+/// above it, while mustard is reserved for actions and attention indicators.
 abstract final class AppColors {
-  /// Main application background.
-  static const Color canvas = Color(0xFFFAF9F6);
+  /// Main application background, a soft taupe-tinted warm neutral.
+  static const Color canvas = Color(0xFFF3EEE5);
 
   /// Content surfaces that sit above [canvas].
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Quiet panels, input fills, and supporting sections.
-  static const Color surfaceMuted = Color(0xFFF3F0E9);
+  static const Color surfaceMuted = Color(0xFFE9E2D6);
 
   /// Primary text.
   static const Color ink = Color(0xFF1A1916);
@@ -26,6 +27,12 @@ abstract final class AppColors {
 
   /// A lighter taupe wash for borders and selected states.
   static const Color taupeSoft = Color(0xFFE8E1D5);
+
+  /// A whisper-light taupe tint for cards that should read warmer.
+  static const Color taupeWash = Color(0xFFF6F1E8);
+
+  /// Deep taupe for small text, icons, and outlines that need contrast.
+  static const Color taupeDeep = Color(0xFF7E6E56);
 
   /// Primary action color and important highlights.
   static const Color accent = Color(0xFFF5CF60);
@@ -325,7 +332,7 @@ abstract final class AppTheme {
       ),
       dividerColor: AppColors.border,
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.inkSoft,
+        color: AppColors.taupeDeep,
         linearTrackColor: AppColors.surfaceMuted,
         circularTrackColor: AppColors.surfaceMuted,
       ),

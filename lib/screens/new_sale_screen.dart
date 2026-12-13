@@ -95,7 +95,6 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -107,7 +106,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: AppColors.taupeSoft,
+                            color: AppColors.taupe,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
@@ -154,9 +153,6 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.surfaceMuted,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.inkSoft.withValues(alpha: 0.12),
-                        ),
                       ),
                       child: Row(
                         children: [
@@ -462,11 +458,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               top: false,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  border: const Border(
-                    top: BorderSide(color: AppColors.border),
-                  ),
+                decoration: const BoxDecoration(
+                  color: AppColors.taupeWash,
+                  border: Border(top: BorderSide(color: AppColors.border)),
                 ),
                 child: _buildStageAction(),
               ),
@@ -645,7 +639,6 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       fontSize: 11,
       fontWeight: FontWeight.w600,
     ),
-    side: const BorderSide(color: AppColors.border),
   );
 
   Widget _buildCart(List<Product> products) {
@@ -761,7 +754,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                   ],
                 ),
               ),
-            const Divider(color: AppColors.border),
+            const Divider(color: AppColors.taupe),
             SaleDetailRow(
               'Grand total',
               formatPeso(SalesCalculator.grandTotal(_cart)),

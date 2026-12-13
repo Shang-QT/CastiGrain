@@ -6,6 +6,7 @@ import '../services/inventory_repository.dart';
 import '../theme/app_theme.dart';
 import '../utils/inventory_formatters.dart';
 import '../widgets/app_header.dart';
+import '../widgets/app_list_controls.dart';
 import '../widgets/inventory_widgets.dart';
 import 'product_details_screen.dart';
 
@@ -210,75 +211,41 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      PopupMenuButton<_InventoryFilter>(
+                      AppFilterButton(
                         key: const ValueKey('inventory-filter-button'),
                         tooltip: 'Filter products',
-                        color: AppColors.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: AppColors.border),
-                        ),
-                        onSelected: (filter) {
-                          setState(() {
-                            _selectedFilter = filter;
-                            _currentPage = 0;
-                          });
-                        },
-                        itemBuilder: (context) => [
-                          for (final filter in _InventoryFilter.values)
-                            PopupMenuItem<_InventoryFilter>(
-                              value: filter,
-                              child: Text(
-                                _filterOptionLabel(
-                                  filter,
-                                  activeCount: activeProducts.length,
-                                  archivedCount: archivedProducts.length,
-                                  lowStockCount: lowStockProducts.length,
-                                  outOfStockCount: outOfStockProducts.length,
-                                ),
-                                style: const TextStyle(
-                                  color: AppColors.ink,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                        ],
-                        child: Container(
-                          width: 50,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: _selectedFilter != _InventoryFilter.active
-                                  ? AppColors.accentDeep
-                                  : AppColors.border,
-                            ),
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              const Icon(
-                                Icons.filter_list_rounded,
-                                color: AppColors.ink,
-                                size: 21,
-                              ),
-                              if (_selectedFilter != _InventoryFilter.active)
-                                Positioned(
-                                  top: 9,
-                                  right: 9,
-                                  child: Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.accent,
-                                      shape: BoxShape.circle,
+                        height: 48,
+                        isActive: _selectedFilter != _InventoryFilter.active,
+                        onPressed: () => showAppFilterSheet(
+                          context,
+                          title: 'Filter products',
+                          sections: [
+                            AppFilterSection(
+                              label: 'Show',
+                              options: [
+                                for (final filter in _InventoryFilter.values)
+                                  AppFilterOption(
+                                    label: _filterOptionLabel(
+                                      filter,
+                                      activeCount: activeProducts.length,
+                                      archivedCount: archivedProducts.length,
+                                      lowStockCount: lowStockProducts.length,
+                                      outOfStockCount:
+                                          outOfStockProducts.length,
                                     ),
+                                    selected: filter == _selectedFilter,
+                                    onTap: () => setState(() {
+                                      _selectedFilter = filter;
+                                      _currentPage = 0;
+                                    }),
                                   ),
-                                ),
-                            ],
-                          ),
+                              ],
+                            ),
+                          ],
+                          onReset: () => setState(() {
+                            _selectedFilter = _InventoryFilter.active;
+                            _currentPage = 0;
+                          }),
                         ),
                       ),
                     ],
@@ -504,16 +471,16 @@ class _SummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = AppColors.surface;
+    final background = AppColors.taupeWash;
     final foreground = switch (tone) {
       _SummaryTone.sage => AppColors.ink,
       _SummaryTone.warning => AppColors.accentInk,
       _SummaryTone.danger => AppColors.danger,
     };
-    final labelColor = AppColors.inkSoft;
+    final labelColor = AppColors.taupeDeep;
     final captionColor = AppColors.inkSoft;
     final iconColor = switch (tone) {
-      _SummaryTone.sage => AppColors.inkSoft,
+      _SummaryTone.sage => AppColors.taupeDeep,
       _SummaryTone.warning => AppColors.accentInk,
       _SummaryTone.danger => AppColors.danger,
     };
@@ -524,7 +491,6 @@ class _SummaryTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -671,17 +637,16 @@ class _SectionHeader extends StatelessWidget {
           height: 22,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: AppColors.taupeSoft,
             borderRadius: BorderRadius.circular(7),
-            border: Border.all(color: AppColors.border),
           ),
           child: Center(
             child: Text(
               '$count ${count == 1 ? 'item' : 'items'}',
               style: const TextStyle(
-                color: AppColors.inkSoft,
+                color: AppColors.taupeDeep,
                 fontSize: 10.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -701,11 +666,6 @@ class _ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLow = product.stockStatus == ProductStockStatus.lowStock;
     final isOut = product.stockStatus == ProductStockStatus.outOfStock;
-    final borderColor = isOut
-        ? AppColors.danger
-        : isLow
-        ? AppColors.accentDeep
-        : AppColors.border;
 
     return Material(
       color: Colors.transparent,
@@ -717,10 +677,6 @@ class _ProductCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: borderColor,
-              width: isLow || isOut ? 1.2 : 1,
-            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -733,7 +689,7 @@ class _ProductCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isLow || isOut
                           ? AppColors.accent.withValues(alpha: 0.28)
-                          : AppColors.taupeSoft,
+                          : AppColors.taupe,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(

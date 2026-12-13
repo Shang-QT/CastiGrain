@@ -85,9 +85,15 @@ void main() {
 
     expect(find.text('Purchases'), findsWidgets);
     expect(find.text('New Purchase'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('purchases-filter-button')));
+    await tester.pumpAndSettle();
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
     expect(find.text('Unpaid'), findsOneWidget);
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+
     expect(find.text('No purchases recorded yet.'), findsOneWidget);
   });
 
@@ -308,6 +314,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const ValueKey('purchases-filter-button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('purchases-payment-Unpaid')));
     await tester.pumpAndSettle();
 

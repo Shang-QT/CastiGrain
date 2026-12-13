@@ -128,11 +128,11 @@ class _OrdersHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
-            color: AppColors.taupeSoft,
-            borderRadius: BorderRadius.circular(11),
+            color: AppColors.taupe,
+            borderRadius: BorderRadius.circular(14),
           ),
           child: const Icon(
             Icons.receipt_long_rounded,
@@ -178,8 +178,7 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

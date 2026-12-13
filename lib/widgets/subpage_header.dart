@@ -18,10 +18,9 @@ class SubpageHeader extends StatelessWidget {
             onPressed: onBack,
             tooltip: 'Back',
             style: IconButton.styleFrom(
-              backgroundColor: AppColors.surface,
+              backgroundColor: AppColors.surfaceMuted,
               foregroundColor: AppColors.ink,
               fixedSize: const Size(42, 42),
-              side: const BorderSide(color: AppColors.border),
               shape: const CircleBorder(),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),

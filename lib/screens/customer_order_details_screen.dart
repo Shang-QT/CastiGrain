@@ -298,10 +298,6 @@ class _CustomerOrderDetailsScreenState
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: customerOrderStatusColor(order.status)
-                        .withValues(alpha: 0.25),
-                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,7 +400,7 @@ class _CustomerOrderDetailsScreenState
                           ],
                         ),
                       ),
-                    const Divider(color: AppColors.inkSoft, height: 20),
+                    const Divider(color: AppColors.taupe, height: 20),
                     SaleDetailRow('Order total', formatPeso(order.totalAmount)),
                   ],
                 ),

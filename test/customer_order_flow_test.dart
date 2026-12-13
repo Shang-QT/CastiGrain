@@ -129,9 +129,9 @@ void main() {
 
     expect(find.text('Dinorado Rice'), findsOneWidget);
     expect(find.text('₱800.00'), findsOneWidget);
-    expect(find.text('₱1,500.00'), findsOneWidget);
+    expect(find.text('25 kg'), findsWidgets);
+    expect(find.text('50 kg'), findsWidgets);
     expect(find.text('Old Crop Rice'), findsNothing);
-    expect(find.text('Out of stock'), findsOneWidget);
 
     await tester.tap(find.text('Add').first);
     await tester.pumpAndSettle();
@@ -140,10 +140,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Product details'), findsOneWidget);
-    expect(find.text('Selling price'), findsOneWidget);
-    expect(find.text('Available stock'), findsOneWidget);
-    expect(find.text('Sack size'), findsOneWidget);
     expect(find.text('₱800.00 / sack'), findsOneWidget);
+    expect(find.text('₱32.00 / kg'), findsOneWidget);
+    expect(find.text('Quantity'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('customer-add-to-cart')));
     await tester.pumpAndSettle();

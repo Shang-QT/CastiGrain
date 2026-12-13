@@ -113,7 +113,10 @@ class _CustomerShellState extends State<CustomerShell> {
                 inventoryRepository: widget.inventoryRepository,
                 cart: _cart,
                 customerName: _user.fullName,
+                customerInitials: _user.initials,
+                customerPhotoUrl: _user.photoUrl,
                 onOpenCart: () => _select(1),
+                onOpenOrders: () => _select(2),
               ),
               CustomerCartScreen(
                 cart: _cart,
@@ -140,10 +143,19 @@ class _CustomerShellState extends State<CustomerShell> {
               ),
             ],
           ),
-          bottomNavigationBar: AppBottomNav(
-            selectedIndex: _selectedIndex,
-            onSelected: _select,
-            items: _destinations,
+          bottomNavigationBar: ListenableBuilder(
+            listenable: _cart,
+            builder: (context, _) => AppBottomNav(
+              selectedIndex: _selectedIndex,
+              onSelected: _select,
+              items: _destinations,
+              badges: [
+                null,
+                _cart.isEmpty ? null : _cart.totalSacks,
+                null,
+                null,
+              ],
+            ),
           ),
         ),
       ),

@@ -50,6 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
   static Future<void>? _googleSignInInitialization;
 
   bool _obscurePassword = true;
+  bool _rememberMe = true;
   bool _isSubmitting = false;
   bool _isGoogleSubmitting = false;
   bool _isSendingReset = false;
@@ -444,7 +445,7 @@ class _LoginScreenState extends State<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const AuthBrandHeader(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const Text(
               'Login',
               style: TextStyle(
@@ -455,7 +456,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 1.1,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             const Text(
               'Please sign in to continue.',
               style: TextStyle(
@@ -504,7 +505,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 return _emailAuthError;
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             TextFormField(
               controller: _passwordController,
               focusNode: _passwordFocusNode,
@@ -541,9 +542,81 @@ class _LoginScreenState extends State<LoginScreen> {
                 return _passwordAuthError;
               },
             ),
-            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: _isBusy
+                        ? null
+                        : () => setState(() => _rememberMe = !_rememberMe),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: Checkbox(
+                            value: _rememberMe,
+                            onChanged: _isBusy
+                                ? null
+                                : (value) => setState(
+                                    () => _rememberMe = value ?? false,
+                                  ),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        const Flexible(
+                          child: Text(
+                            'Remember me',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AuthColors.inkSoft,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _isBusy ? null : _sendPasswordReset,
+                  style: authTextButtonStyle().copyWith(
+                    padding: const WidgetStatePropertyAll(
+                      EdgeInsets.symmetric(horizontal: 4),
+                    ),
+                    minimumSize: const WidgetStatePropertyAll(Size(0, 30)),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: _isSendingReset
+                      ? const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AuthColors.inkSoft,
+                                semanticsLabel: 'Sending password reset email',
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Text('Sending...'),
+                          ],
+                        )
+                      : const Text('Forgot Password?'),
+                ),
+              ],
+            ),
             SizedBox(
-              height: 17,
+              height: 16,
               child: _credentialError == null
                   ? null
                   : Semantics(
@@ -554,39 +627,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AuthColors.error,
-                          fontSize: 12,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w500,
-                          height: 1.4,
+                          height: 1.2,
                         ),
                       ),
                     ),
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _isBusy ? null : _sendPasswordReset,
-                style: authTextButtonStyle(),
-                child: _isSendingReset
-                    ? const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AuthColors.inkSoft,
-                              semanticsLabel: 'Sending password reset email',
-                            ),
-                          ),
-                          SizedBox(width: 8),
-                          Text('Sending...'),
-                        ],
-                      )
-                    : const Text('Forgot Password?'),
-              ),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             AuthPrimaryButton(
               isLoading: _isSubmitting,
               onPressed: _isBusy ? null : _submit,
@@ -594,14 +642,12 @@ class _LoginScreenState extends State<LoginScreen> {
               loadingLabel: 'Signing in...',
               loadingSemanticsLabel: 'Signing in',
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             const Row(
               children: [
-                Expanded(
-                  child: Divider(color: AuthColors.fieldBorder, height: 1),
-                ),
+                Expanded(child: Divider(color: AppColors.border, height: 1)),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 14),
                   child: Text(
                     'OR',
                     style: TextStyle(
@@ -612,17 +658,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                Expanded(
-                  child: Divider(color: AuthColors.fieldBorder, height: 1),
-                ),
+                Expanded(child: Divider(color: AppColors.border, height: 1)),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             _GoogleButton(
               isLoading: _isGoogleSubmitting,
               onPressed: _isBusy ? null : _signInWithGoogle,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,

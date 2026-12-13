@@ -82,7 +82,10 @@ void main() {
 
     expect(find.text('Purchases'), findsWidgets);
     expect(find.text('New Purchase'), findsOneWidget);
-    expect(find.text('All'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('purchases-filter-button')),
+      findsOneWidget,
+    );
     expect(selectedIndex(tester), 3);
 
     await tapTab(tester, 'Dashboard');

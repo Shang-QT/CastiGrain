@@ -42,7 +42,7 @@ InputDecoration authFieldDecoration({
 }) {
   OutlineInputBorder border(Color color, double width) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(color: color, width: width),
     );
   }
@@ -73,15 +73,16 @@ InputDecoration authFieldDecoration({
     errorBorder: border(AuthColors.error, 1.2),
     focusedErrorBorder: border(AuthColors.error, 1.6),
     // Reserve the validation-message line up front so showing an error never
-    // pushes the surrounding fields down.
+    // pushes the surrounding fields down. The compact style keeps the gap
+    // between fields tight while preserving that stability.
     helperText: ' ',
-    helperStyle: const TextStyle(fontSize: 12, height: 1.4),
+    helperStyle: const TextStyle(fontSize: 11.5, height: 1.2),
     errorMaxLines: 1,
     errorStyle: const TextStyle(
       color: AuthColors.error,
-      fontSize: 12,
+      fontSize: 11.5,
       fontWeight: FontWeight.w500,
-      height: 1.4,
+      height: 1.2,
     ),
   );
 }

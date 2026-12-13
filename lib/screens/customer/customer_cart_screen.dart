@@ -9,6 +9,7 @@ import '../../services/inventory_repository.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/inventory_formatters.dart';
 import '../../widgets/app_background.dart';
+import '../../widgets/product_sack_thumb.dart';
 import '../../widgets/sale_widgets.dart';
 import 'customer_cart_controller.dart';
 import 'customer_order_confirmation_screen.dart';
@@ -243,11 +244,9 @@ class _CustomerCartScreenState extends State<CustomerCartScreen> {
               top: false,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  border: const Border(
-                    top: BorderSide(color: AppColors.border),
-                  ),
+                decoration: const BoxDecoration(
+                  color: AppColors.taupeWash,
+                  border: Border(top: BorderSide(color: AppColors.border)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -328,7 +327,7 @@ class _CartHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 18, 8),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
       child: Row(
         children: [
           if (!embedded)
@@ -336,12 +335,25 @@ class _CartHeader extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(),
               tooltip: 'Back to products',
               style: IconButton.styleFrom(
-                backgroundColor: AppColors.surface,
+                backgroundColor: AppColors.surfaceMuted,
                 foregroundColor: AppColors.ink,
-                fixedSize: const Size(48, 48),
-                side: const BorderSide(color: AppColors.border),
+                fixedSize: const Size(46, 46),
               ),
               icon: const Icon(Icons.arrow_back_rounded),
+            )
+          else
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: AppColors.taupe,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.shopping_cart_rounded,
+                color: AppColors.ink,
+                size: 22,
+              ),
             ),
           const SizedBox(width: 12),
           Expanded(
@@ -394,11 +406,11 @@ class _CartItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final canIncrease = available == null || item.quantitySacks < available!;
     return Container(
-      padding: const EdgeInsets.fromLTRB(15, 13, 12, 12),
+      padding: const EdgeInsets.fromLTRB(14, 13, 10, 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.taupe.withValues(alpha: 0.55)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -406,6 +418,15 @@ class _CartItemCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ProductSackThumb(
+                productName: item.productName,
+                sackSize: item.sackSize,
+                width: 58,
+                height: 68,
+                borderRadius: 12,
+                showSizeTag: false,
+              ),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,7 +467,7 @@ class _CartItemCard extends StatelessWidget {
                 tooltip: 'Decrease quantity',
                 icon: const Icon(Icons.remove_rounded),
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surfaceMuted,
+                  backgroundColor: AppColors.taupeSoft,
                   foregroundColor: AppColors.ink,
                   disabledForegroundColor: AppColors.inkSoft,
                   fixedSize: const Size(48, 44),
@@ -459,8 +480,10 @@ class _CartItemCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: AppColors.taupe.withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Text(
                   '${item.quantitySacks}',
@@ -478,7 +501,7 @@ class _CartItemCard extends StatelessWidget {
                 tooltip: 'Increase quantity',
                 icon: const Icon(Icons.add_rounded),
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surfaceMuted,
+                  backgroundColor: AppColors.taupeSoft,
                   foregroundColor: AppColors.ink,
                   disabledForegroundColor: AppColors.inkSoft,
                   fixedSize: const Size(48, 44),

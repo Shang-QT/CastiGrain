@@ -397,20 +397,11 @@ class _ProductHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLow = product.stockStatus == ProductStockStatus.lowStock;
-    final isOut = product.stockStatus == ProductStockStatus.outOfStock;
-    final borderColor = isOut
-        ? AppColors.danger
-        : isLow
-        ? AppColors.accentDeep
-        : AppColors.border;
-
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: isLow || isOut ? 1.5 : 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +412,7 @@ class _ProductHero extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.taupeSoft.withValues(alpha: 0.6),
+                  color: AppColors.taupe,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -539,7 +530,7 @@ class _ProductHero extends StatelessWidget {
                 : 'Avg ${formatPesoPerKg(product.weightedAverageCostPerKg!)}',
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: AppColors.ink.withValues(alpha: 0.12)),
+          Divider(height: 1, color: AppColors.taupe),
           const SizedBox(height: 7),
           _HeroDetailRow(
             label: 'Sack sizes',

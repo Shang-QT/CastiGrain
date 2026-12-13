@@ -146,7 +146,6 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +266,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                           ],
                         ),
                       ),
-                    const Divider(color: AppColors.border, height: 20),
+                    const Divider(color: AppColors.taupe, height: 20),
                     SaleDetailRow('Grand total', formatPeso(sale.grandTotal)),
                   ],
                 ),

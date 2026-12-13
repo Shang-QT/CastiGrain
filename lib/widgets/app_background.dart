@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Solid warm-white application backdrop.
+/// Solid taupe-tinted application backdrop.
 ///
 /// CastiGrain intentionally avoids gradients and decorative glows so content
 /// and actions carry the visual hierarchy.

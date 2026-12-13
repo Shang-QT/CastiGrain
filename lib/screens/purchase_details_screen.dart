@@ -258,7 +258,6 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,7 +373,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                           item: purchase.items[index],
                           last: index == purchase.items.length - 1,
                         ),
-                      const Divider(color: AppColors.inkSoft, height: 20),
+                      const Divider(color: AppColors.taupe, height: 20),
                       Row(
                         children: [
                           const Expanded(

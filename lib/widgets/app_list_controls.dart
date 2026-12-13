@@ -118,146 +118,235 @@ class AppSearchField extends StatelessWidget {
     );
   }
 
-  OutlineInputBorder _border({
-    Color color = AppColors.border,
-    double width = 1,
-  }) {
+  OutlineInputBorder _border({Color? color, double width = 1}) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: color, width: width),
+      borderSide: BorderSide(color: color ?? AppColors.border, width: width),
     );
   }
 }
 
 /// Square filter button used beside [AppSearchField].
-class AppFilterButton<T> extends StatelessWidget {
+///
+/// Tapping it opens [showAppFilterSheet], matching the customer catalog's
+/// filter button instead of a small popup menu.
+class AppFilterButton extends StatelessWidget {
   const AppFilterButton({
     super.key,
     required this.tooltip,
-    required this.itemBuilder,
-    required this.onSelected,
+    required this.onPressed,
     this.isActive = false,
+    this.height = 50,
   });
 
   final String tooltip;
-  final PopupMenuItemBuilder<T> itemBuilder;
-  final ValueChanged<T> onSelected;
+  final VoidCallback onPressed;
   final bool isActive;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
-      tooltip: tooltip,
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      onSelected: onSelected,
-      itemBuilder: itemBuilder,
-      child: Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
+        child: InkWell(
+          onTap: onPressed,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isActive ? AppColors.accentDeep : AppColors.border,
-          ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            const Icon(
-              Icons.filter_list_rounded,
-              color: AppColors.ink,
-              size: 21,
-            ),
-            if (isActive)
-              Positioned(
-                top: 9,
-                right: 9,
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: AppColors.accent,
-                    shape: BoxShape.circle,
-                  ),
+          child: SizedBox(
+            width: 50,
+            height: height,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Icon(
+                  Icons.filter_list_rounded,
+                  color: AppColors.ink,
+                  size: 21,
                 ),
-              ),
-          ],
+                if (isActive)
+                  Positioned(
+                    top: 9,
+                    right: 9,
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Segmented navigation used for small mutually exclusive filters.
-class AppSegmentedNav<T> extends StatelessWidget {
-  const AppSegmentedNav({
-    super.key,
-    required this.values,
+/// A single selectable choice inside [showAppFilterSheet].
+class AppFilterOption {
+  const AppFilterOption({
+    required this.label,
     required this.selected,
-    required this.labelBuilder,
-    required this.onChanged,
-    this.segmentKey,
+    required this.onTap,
+    this.key,
   });
 
-  final List<T> values;
-  final T selected;
-  final String Function(T value) labelBuilder;
-  final ValueChanged<T> onChanged;
-  final Key? Function(T value)? segmentKey;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Key? key;
+}
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          for (var index = 0; index < values.length; index++)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  right: index == values.length - 1 ? 0 : 4,
-                ),
-                child: Material(
-                  key: segmentKey?.call(values[index]),
-                  color: values[index] == selected
-                      ? AppColors.accent
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(9),
-                    onTap: () => onChanged(values[index]),
-                    child: SizedBox(
-                      height: 40,
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            labelBuilder(values[index]),
-                            style: TextStyle(
-                              color: values[index] == selected
-                                  ? AppColors.ink
-                                  : AppColors.inkSoft,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
+/// A labelled group of [AppFilterOption]s inside [showAppFilterSheet].
+class AppFilterSection {
+  const AppFilterSection({required this.label, required this.options});
+
+  final String label;
+  final List<AppFilterOption> options;
+}
+
+/// Bottom sheet shared by every admin list filter.
+///
+/// Mirrors the customer catalog filter sheet: rounded top, grabber, reset
+/// action, and pill-shaped options grouped by section.
+Future<void> showAppFilterSheet(
+  BuildContext context, {
+  required String title,
+  required List<AppFilterSection> sections,
+  VoidCallback? onReset,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      return Container(
+        decoration: const BoxDecoration(
+          color: AppColors.canvas,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: AppColors.taupe,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          color: AppColors.ink,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ),
+                    if (onReset != null)
+                      TextButton(
+                        onPressed: () {
+                          onReset();
+                          Navigator.of(sheetContext).pop();
+                        },
+                        child: const Text('Reset'),
+                      ),
+                  ],
+                ),
+                for (final section in sections) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    section.label,
+                    style: const TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final option in section.options)
+                        _AppFilterPill(
+                          option: option,
+                          onTap: () {
+                            option.onTap();
+                            Navigator.of(sheetContext).pop();
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ],
             ),
-        ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _AppFilterPill extends StatelessWidget {
+  const _AppFilterPill({required this.option, required this.onTap});
+
+  final AppFilterOption option;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = option.selected;
+    return Material(
+      key: option.key,
+      color: selected ? AppColors.accent : AppColors.taupeSoft,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                const Icon(Icons.check_rounded, size: 14, color: AppColors.ink),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  option.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? AppColors.ink : AppColors.inkSoft,
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

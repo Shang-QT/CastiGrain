@@ -395,7 +395,6 @@ class _CurrentStockSummary extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -403,13 +402,13 @@ class _CurrentStockSummary extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.taupeSoft,
+              color: AppColors.taupe,
               borderRadius: BorderRadius.circular(9),
             ),
             child: const Icon(
               Icons.warehouse_rounded,
               size: 17,
-              color: AppColors.inkSoft,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(width: 10),
@@ -483,7 +482,6 @@ class _QuantityPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: accent.withValues(alpha: 0.28)),
       ),
       child: Row(
         children: [

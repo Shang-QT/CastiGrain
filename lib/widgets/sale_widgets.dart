@@ -14,7 +14,6 @@ class SaleSectionCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,7 +76,6 @@ class SaleInlineState extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.border),
     ),
     child: Column(
       children: [
@@ -113,7 +111,7 @@ class SaleStageIntro extends StatelessWidget {
       Text(
         eyebrow,
         style: const TextStyle(
-          color: AppColors.inkSoft,
+          color: AppColors.taupeDeep,
           fontSize: 10,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.5,

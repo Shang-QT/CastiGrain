@@ -110,7 +110,7 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.taupeSoft,
+                    color: AppColors.taupe,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
@@ -165,26 +165,30 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
                   ),
                   const SizedBox(width: 8),
                 ],
-                AppFilterButton<_OrderFilter>(
+                AppFilterButton(
                   key: const ValueKey('orders-filter-button'),
                   tooltip: 'Filter customer orders',
                   isActive: _filter != _OrderFilter.pending,
-                  itemBuilder: (context) => [
-                    for (final filter in _OrderFilter.values)
-                      PopupMenuItem<_OrderFilter>(
-                        key: ValueKey('orders-filter-${filter.name}'),
-                        value: filter,
-                        child: Text(
-                          _filterLabel(filter, counts),
-                          style: const TextStyle(
-                            color: AppColors.ink,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                  onPressed: () => showAppFilterSheet(
+                    context,
+                    title: 'Filter orders',
+                    sections: [
+                      AppFilterSection(
+                        label: 'Status',
+                        options: [
+                          for (final filter in _OrderFilter.values)
+                            AppFilterOption(
+                              key: ValueKey('orders-filter-${filter.name}'),
+                              label: _filterLabel(filter, counts),
+                              selected: filter == _filter,
+                              onTap: () => setState(() => _filter = filter),
+                            ),
+                        ],
                       ),
-                  ],
-                  onSelected: (value) => setState(() => _filter = value),
+                    ],
+                    onReset: () =>
+                        setState(() => _filter = _OrderFilter.pending),
+                  ),
                 ),
               ],
             ),

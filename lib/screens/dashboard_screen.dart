@@ -569,16 +569,15 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final toneColor = tone == _CardTone.sage
-        ? AppColors.taupeSoft
+        ? AppColors.taupe
         : AppColors.accent;
     final iconColor = tone == _CardTone.sage
         ? AppColors.ink
         : AppColors.accentInk;
     return Material(
-      color: AppColors.surface,
+      color: AppColors.taupeWash,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -782,7 +781,7 @@ class _PeriodSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: AppColors.taupeSoft,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -1472,6 +1471,15 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
+        Container(
+          width: 4,
+          height: 18,
+          margin: const EdgeInsets.only(right: 9),
+          decoration: BoxDecoration(
+            color: AppColors.taupe,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
         Expanded(
           child: Text(
             title,
@@ -1560,7 +1568,6 @@ class _SurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: child,
     );
@@ -1572,7 +1579,7 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Divider(height: 1, indent: 58, endIndent: 12, color: AppColors.border);
+      Divider(height: 1, indent: 58, endIndent: 12, color: AppColors.taupe);
 }
 
 class _LoadingState extends StatelessWidget {
@@ -1586,7 +1593,7 @@ class _LoadingState extends StatelessWidget {
         width: 22,
         height: 22,
         child: CircularProgressIndicator(
-          color: AppColors.inkSoft,
+          color: AppColors.taupeDeep,
           strokeWidth: 2,
         ),
       ),

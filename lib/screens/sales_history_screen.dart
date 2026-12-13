@@ -151,43 +151,60 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      AppFilterButton<String>(
+                      AppFilterButton(
                         key: const ValueKey('sales-history-date-filter'),
-                        tooltip: 'Filter sale date',
-                        isActive: _dateFilter != 'All time',
-                        itemBuilder: (context) => [
-                          for (final option in const [
-                            'All time',
-                            'Today',
-                            '7 days',
-                            '30 days',
-                          ])
-                            PopupMenuItem<String>(
-                              value: option,
-                              child: Text(
-                                option,
-                                style: const TextStyle(
-                                  color: AppColors.ink,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                        tooltip: 'Filter sales',
+                        isActive:
+                            _dateFilter != 'All time' ||
+                            _paymentFilter != 'All',
+                        onPressed: () => showAppFilterSheet(
+                          context,
+                          title: 'Filter sales',
+                          sections: [
+                            AppFilterSection(
+                              label: 'Date',
+                              options: [
+                                for (final option in const [
+                                  'All time',
+                                  'Today',
+                                  '7 days',
+                                  '30 days',
+                                ])
+                                  AppFilterOption(
+                                    label: option,
+                                    selected: option == _dateFilter,
+                                    onTap: () =>
+                                        setState(() => _dateFilter = option),
+                                  ),
+                              ],
                             ),
-                        ],
-                        onSelected: (value) =>
-                            setState(() => _dateFilter = value),
+                            AppFilterSection(
+                              label: 'Payment',
+                              options: [
+                                for (final option in const [
+                                  'All',
+                                  'Paid',
+                                  'Unpaid',
+                                ])
+                                  AppFilterOption(
+                                    key: ValueKey(
+                                      'sales-history-payment-$option',
+                                    ),
+                                    label: option,
+                                    selected: option == _paymentFilter,
+                                    onTap: () =>
+                                        setState(() => _paymentFilter = option),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          onReset: () => setState(() {
+                            _dateFilter = 'All time';
+                            _paymentFilter = 'All';
+                          }),
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
-                  AppSegmentedNav<String>(
-                    values: const ['All', 'Paid', 'Unpaid'],
-                    selected: _paymentFilter,
-                    labelBuilder: (value) => value,
-                    segmentKey: (value) =>
-                        ValueKey('sales-history-payment-$value'),
-                    onChanged: (value) =>
-                        setState(() => _paymentFilter = value),
                   ),
                   const SizedBox(height: 18),
                   StreamBuilder<List<SaleTransaction>>(
@@ -240,10 +257,7 @@ class _SaleHistoryCard extends StatelessWidget {
         ' · ${formatSacks(sale.totalSacks)}';
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,

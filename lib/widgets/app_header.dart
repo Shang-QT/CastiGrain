@@ -59,7 +59,7 @@ class AppHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColors.inkSoft.withValues(alpha: 0.85),
+                  color: AppColors.taupeDeep,
                   fontSize: 8,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.8,
@@ -104,10 +104,9 @@ class _HeaderAction extends StatelessWidget {
           onPressed: onTap,
           tooltip: tooltip,
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.surface,
+            backgroundColor: AppColors.surfaceMuted,
             foregroundColor: AppColors.ink,
             fixedSize: const Size(44, 44),
-            side: const BorderSide(color: AppColors.border),
             shape: const CircleBorder(),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),

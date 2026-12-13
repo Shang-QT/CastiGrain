@@ -221,36 +221,56 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      AppFilterButton<String>(
-                        tooltip: 'Filter receiving status',
-                        isActive: _receivingFilter != 'All',
-                        itemBuilder: (context) => [
-                          for (final option in _receivingOptions(purchases))
-                            PopupMenuItem<String>(
-                              value: option.value,
-                              child: Text(
-                                option.label,
-                                style: const TextStyle(
-                                  color: AppColors.ink,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                      AppFilterButton(
+                        key: const ValueKey('purchases-filter-button'),
+                        tooltip: 'Filter purchases',
+                        isActive:
+                            _receivingFilter != 'All' ||
+                            _paymentFilter != 'All',
+                        onPressed: () => showAppFilterSheet(
+                          context,
+                          title: 'Filter purchases',
+                          sections: [
+                            AppFilterSection(
+                              label: 'Receiving',
+                              options: [
+                                for (final option in _receivingOptions(
+                                  purchases,
+                                ))
+                                  AppFilterOption(
+                                    label: option.label,
+                                    selected: option.value == _receivingFilter,
+                                    onTap: () => setState(
+                                      () => _receivingFilter = option.value,
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ],
-                        onSelected: (value) =>
-                            setState(() => _receivingFilter = value),
+                            AppFilterSection(
+                              label: 'Payment',
+                              options: [
+                                for (final option in const [
+                                  'All',
+                                  'Paid',
+                                  'Unpaid',
+                                ])
+                                  AppFilterOption(
+                                    key: ValueKey('purchases-payment-$option'),
+                                    label: option,
+                                    selected: option == _paymentFilter,
+                                    onTap: () =>
+                                        setState(() => _paymentFilter = option),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          onReset: () => setState(() {
+                            _receivingFilter = 'All';
+                            _paymentFilter = 'All';
+                          }),
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
-                  AppSegmentedNav<String>(
-                    values: const ['All', 'Paid', 'Unpaid'],
-                    selected: _paymentFilter,
-                    labelBuilder: (value) => value,
-                    segmentKey: (value) => ValueKey('purchases-payment-$value'),
-                    onChanged: (value) =>
-                        setState(() => _paymentFilter = value),
                   ),
                   const SizedBox(height: 18),
                   if (visible.isEmpty)
@@ -299,10 +319,7 @@ class _PurchaseCard extends StatelessWidget {
         purchase.receivingStatus == PurchaseReceivingStatus.cancelled;
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
@@ -415,7 +432,6 @@ class _InlineState extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.border),
     ),
     child: Column(
       children: [

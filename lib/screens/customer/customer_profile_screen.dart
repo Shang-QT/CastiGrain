@@ -429,9 +429,8 @@ class _ProfileHeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        color: AppColors.taupeSoft,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -454,12 +453,11 @@ class _ProfileHeroCard extends StatelessWidget {
                 onPressed: onCopyAccountId,
                 tooltip: 'Copy account ID',
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surfaceMuted,
+                  backgroundColor: AppColors.taupeWash,
                   foregroundColor: AppColors.ink,
                   fixedSize: const Size(46, 46),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: AppColors.border),
                   ),
                 ),
                 icon: const Icon(Icons.qr_code_2_rounded, size: 24),
@@ -597,9 +595,8 @@ class _AvatarTile extends StatelessWidget {
             bottom: 0,
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.taupeSoft,
+                color: AppColors.taupe,
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: AppColors.border),
               ),
             ),
           ),
@@ -623,7 +620,6 @@ class _AvatarTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.accent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surface, width: 2),
                 ),
                 child: const Icon(
                   Icons.photo_camera_rounded,
@@ -678,8 +674,7 @@ class _ProfileDetailsSheet extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -725,7 +720,7 @@ class _ProfileDetailsSheet extends StatelessWidget {
           _EditableProfileTile(
             fieldKey: const ValueKey('profile-contact'),
             icon: Icons.phone_outlined,
-            iconBackground: AppColors.taupeSoft,
+            iconBackground: AppColors.taupe,
             iconColor: AppColors.ink,
             label: 'Phone number',
             hint: 'Add a contact number',
@@ -752,12 +747,12 @@ class _ProfileDetailsSheet extends StatelessWidget {
             valueIcon: Icons.alternate_email_rounded,
           ),
           const SizedBox(height: 18),
-          Divider(color: AppColors.border, height: 1),
+          Divider(color: AppColors.taupe, height: 1),
           const SizedBox(height: 16),
           const Text(
             'Account information',
             style: TextStyle(
-              color: AppColors.ink,
+              color: AppColors.taupeDeep,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
@@ -777,7 +772,6 @@ class _ProfileDetailsSheet extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surfaceMuted,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1079,7 +1073,6 @@ class _IconBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.border),
       ),
       child: Icon(icon, color: foreground, size: 21),
     );
@@ -1149,7 +1142,6 @@ class _LogoutTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surfaceMuted,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.danger.withValues(alpha: 0.28)),
           ),
           child: Row(
             children: [
