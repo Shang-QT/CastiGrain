@@ -55,9 +55,8 @@ user profiles are backed by **Cloud Firestore**. Authentication uses **Firebase
 Authentication** (email/password, registration, password reset, and Google
 Sign-In). Profile photos are stored on **Cloudinary**.
 
-> **Note:** The Admin Dashboard summary is currently populated with sample
-> data. The Accounting screen remains in the codebase but is not part of the
-> bottom navigation.
+> **Note:** The Accounting screen remains in the codebase but is not part of
+> the bottom navigation.
 
 ---
 
@@ -85,7 +84,10 @@ Sign-In). Profile photos are stored on **Cloudinary**.
 ### Admin Dashboard
 
 - Header with brand mark, notification bell, and admin avatar
-- Summary cards, recent transactions, and low-stock products
+- Live summary cards: Today's Sales, Today's Purchases, Total Stock, and
+  Unpaid Purchases
+- Weekly / Monthly Sales Performance chart and Inventory Alerts
+- Recent transactions and inventory alerts sourced from Firestore
 - Floating bottom navigation: Dashboard, Inventory, Sales, Purchases
 - Admin avatar opens **Admin Settings**
 
@@ -510,13 +512,17 @@ security boundary even if a client bypasses the UI.
 
 ## Design System
 
-**Palette (60-30-10)**
+**Warm minimal palette**
 
 | Role | Colour | Hex |
 | --- | --- | --- |
-| Primary | Navy | `#0B1325` |
-| Secondary | Sage | `#A9CDBE` |
-| Accent | Gold | `#F2B53A` |
+| Canvas | Warm neutral | `#F3EEE5` |
+| Surface | White | `#FFFFFF` |
+| Structural | Taupe | `#AF9F85` |
+| Accent | Mustard | `#F5CF60` |
+| Ink | Charcoal | `#1A1916` |
+| Success | Forest green | `#477A55` |
+| Danger | Brick red | `#C44536` |
 
 - Theme definitions live in `lib/theme/app_theme.dart`
 - Number, peso, and date formatting live in `lib/utils/inventory_formatters.dart`
@@ -541,7 +547,7 @@ lib/
 ├── screens/
 │   ├── login_screen.dart                  # Shared sign-in and role routing
 │   ├── register_screen.dart               # Customer registration (customer role only)
-│   ├── dashboard_screen.dart              # Admin dashboard (sample data)
+│   ├── dashboard_screen.dart              # Admin dashboard (live Firestore data)
 │   ├── main_shell.dart                    # Admin navigation and repository wiring
 │   ├── inventory_screen.dart              # Firestore inventory list and summary
 │   ├── transactions_screen.dart           # Customer order queue
