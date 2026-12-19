@@ -211,7 +211,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(
       tester.getRect(find.byType(SingleChildScrollView).first).bottom,
-      lessThanOrEqualTo(tester.getRect(find.byType(AppBottomNav)).top),
+      greaterThan(tester.getRect(find.byType(AppBottomNav)).top),
     );
     await tester.drag(
       find.byType(SingleChildScrollView),

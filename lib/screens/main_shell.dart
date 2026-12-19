@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../models/app_user.dart';
+import '../services/account_security_service.dart';
+import '../services/business_info_repository.dart';
 import '../services/dashboard_repository.dart';
+import '../services/firestore_business_info_repository.dart';
 import '../services/firestore_customer_order_repository.dart';
 import '../services/firestore_dashboard_repository.dart';
 import '../services/firestore_inventory_repository.dart';
 import '../services/firestore_purchase_repository.dart';
 import '../services/firestore_sales_repository.dart';
 import '../services/firestore_supplier_repository.dart';
+import '../services/firestore_user_repository.dart';
 import '../services/customer_order_repository.dart';
 import '../services/inventory_repository.dart';
 import '../services/purchase_repository.dart';
 import '../services/sales_repository.dart';
 import '../services/supplier_repository.dart';
+import '../services/user_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -37,6 +43,10 @@ class MainShell extends StatefulWidget {
     this.dashboardRepository,
     this.purchaseRepository,
     this.supplierRepository,
+    this.userRepository,
+    this.businessInfoRepository,
+    this.accountSecurityService,
+    this.user,
     this.now,
   });
 
@@ -50,6 +60,12 @@ class MainShell extends StatefulWidget {
   final DashboardRepository? dashboardRepository;
   final PurchaseRepository? purchaseRepository;
   final SupplierRepository? supplierRepository;
+  final UserRepository? userRepository;
+  final BusinessInfoRepository? businessInfoRepository;
+  final AccountSecurityService? accountSecurityService;
+
+  /// Signed-in administrator profile, passed from the login route.
+  final AppUser? user;
 
   /// Fixed date used by golden tests. Production uses the real clock.
   final DateTime? now;
@@ -74,6 +90,12 @@ class _MainShellState extends State<MainShell> {
       widget.purchaseRepository ?? FirestorePurchaseRepository();
   late final SupplierRepository _supplierRepository =
       widget.supplierRepository ?? FirestoreSupplierRepository();
+  late final UserRepository _userRepository =
+      widget.userRepository ?? FirestoreUserRepository();
+  late final BusinessInfoRepository _businessInfoRepository =
+      widget.businessInfoRepository ?? FirestoreBusinessInfoRepository();
+  late final AccountSecurityService _accountSecurityService =
+      widget.accountSecurityService ?? FirebaseAccountSecurityService();
   int _unpaidPurchasesRequest = 0;
 
   static bool _isValidIndex(int index) =>
@@ -113,8 +135,13 @@ class _MainShellState extends State<MainShell> {
   Future<void> _openAdminSettings() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) =>
-            AdminSettingsScreen(supplierRepository: _supplierRepository),
+        builder: (_) => AdminSettingsScreen(
+          supplierRepository: _supplierRepository,
+          userRepository: _userRepository,
+          businessInfoRepository: _businessInfoRepository,
+          accountSecurityService: _accountSecurityService,
+          user: widget.user,
+        ),
       ),
     );
   }
@@ -129,7 +156,7 @@ class _MainShellState extends State<MainShell> {
       ),
       child: AppBackground(
         child: Scaffold(
-          extendBody: false,
+          extendBody: true,
           backgroundColor: Colors.transparent,
           body: IndexedStack(
             index: _selectedIndex,

@@ -119,8 +119,8 @@ class _PageTitle extends StatelessWidget {
           'FINANCIALS',
           style: TextStyle(
             color: AppColors.inkSoft.withValues(alpha: 0.9),
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
+            fontSize: AppTextSizes.caption,
+            fontWeight: AppFontWeights.medium,
             letterSpacing: 1.5,
           ),
         ),
@@ -129,16 +129,21 @@ class _PageTitle extends StatelessWidget {
           'Accounting',
           style: TextStyle(
             color: AppColors.ink,
-            fontSize: 27,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.7,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
+            letterSpacing: -0.5,
             height: 1.15,
           ),
         ),
         const SizedBox(height: 6),
         const Text(
           'Monitor cash flow and outstanding balances.',
-          style: TextStyle(color: AppColors.inkSoft, fontSize: 13, height: 1.4),
+          style: TextStyle(
+            color: AppColors.inkSoft,
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.medium,
+            height: 1.4,
+          ),
         ),
       ],
     );
@@ -209,7 +214,6 @@ class _SummaryTile extends StatelessWidget {
     final captionColor = isAccent
         ? AppColors.accentInk.withValues(alpha: 0.7)
         : AppColors.inkSoft;
-    final iconColor = isAccent ? AppColors.accentInk : AppColors.inkSoft;
 
     return Container(
       height: 96,
@@ -230,13 +234,13 @@ class _SummaryTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: labelColor,
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                     letterSpacing: 0.5,
                   ),
                 ),
               ),
-              Icon(icon, size: 16, color: iconColor),
+              Icon(icon, size: 16, color: AppColors.ink),
             ],
           ),
           const Spacer(),
@@ -248,9 +252,9 @@ class _SummaryTile extends StatelessWidget {
               maxLines: 1,
               style: TextStyle(
                 color: foreground,
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
+                fontSize: AppTextSizes.cardTitle,
+                fontWeight: AppFontWeights.bold,
+                letterSpacing: -0.4,
                 height: 1,
               ),
             ),
@@ -262,8 +266,8 @@ class _SummaryTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: captionColor,
-              fontSize: 9,
-              fontWeight: FontWeight.w500,
+              fontSize: AppTextSizes.caption,
+              fontWeight: AppFontWeights.medium,
             ),
           ),
         ],
@@ -287,9 +291,9 @@ class _SectionHeader extends StatelessWidget {
             title,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              fontSize: AppTextSizes.sectionHeader,
+              fontWeight: AppFontWeights.semiBold,
+              letterSpacing: -0.1,
             ),
           ),
         ),
@@ -304,9 +308,9 @@ class _SectionHeader extends StatelessWidget {
             child: Text(
               '$count open',
               style: const TextStyle(
-                color: AppColors.taupeDeep,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
+                color: AppColors.inkSoft,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.medium,
               ),
             ),
           ),
@@ -366,7 +370,7 @@ class _LedgerRow extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: accentColor.withValues(alpha: 0.12),
+              color: AppColors.ink.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -374,7 +378,7 @@ class _LedgerRow extends StatelessWidget {
                   ? Icons.call_received_rounded
                   : Icons.call_made_rounded,
               size: 18,
-              color: accentColor,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(width: 12),
@@ -388,8 +392,8 @@ class _LedgerRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.semiBold,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -399,7 +403,8 @@ class _LedgerRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 11,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.regular,
                   ),
                 ),
               ],
@@ -410,8 +415,8 @@ class _LedgerRow extends StatelessWidget {
             entry.amount,
             style: TextStyle(
               color: accentColor,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.cardTitle,
+              fontWeight: AppFontWeights.bold,
               letterSpacing: -0.2,
             ),
           ),
@@ -440,8 +445,8 @@ class _RecordEntryButton extends StatelessWidget {
       label: const Text(
         'Record Entry',
         style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.semiBold,
           letterSpacing: 0.1,
         ),
       ),

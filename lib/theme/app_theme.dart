@@ -63,6 +63,32 @@ abstract final class AppSpacing {
   static const double xxl = 32;
 }
 
+/// The single typographic scale used by every screen, card, widget, and modal.
+abstract final class AppTextSizes {
+  /// Screen and modal titles.
+  static const double screenTitle = 22;
+
+  /// Product/card titles and primary prices.
+  static const double cardTitle = 17;
+
+  /// Section headers within a screen or card.
+  static const double sectionHeader = 15;
+
+  /// Body copy, inputs, and button labels.
+  static const double body = 14;
+
+  /// Metadata, stock counts, and captions.
+  static const double caption = 12;
+}
+
+/// Font weights paired with [AppTextSizes].
+abstract final class AppFontWeights {
+  static const FontWeight bold = FontWeight.w700;
+  static const FontWeight semiBold = FontWeight.w600;
+  static const FontWeight medium = FontWeight.w500;
+  static const FontWeight regular = FontWeight.w400;
+}
+
 abstract final class AppTheme {
   static ThemeData get light {
     const scheme = ColorScheme(
@@ -108,51 +134,51 @@ abstract final class AppTheme {
         .copyWith(
           headlineMedium: const TextStyle(
             color: AppColors.ink,
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.6,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
+            letterSpacing: -0.5,
             height: 1.2,
           ),
           titleLarge: const TextStyle(
             color: AppColors.ink,
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.cardTitle,
+            fontWeight: AppFontWeights.bold,
             letterSpacing: -0.2,
             height: 1.25,
           ),
           titleMedium: const TextStyle(
             color: AppColors.ink,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontSize: AppTextSizes.sectionHeader,
+            fontWeight: AppFontWeights.semiBold,
             height: 1.3,
           ),
           bodyLarge: const TextStyle(
             color: AppColors.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.medium,
             height: 1.45,
           ),
           bodyMedium: const TextStyle(
             color: AppColors.ink,
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.medium,
             height: 1.45,
           ),
           bodySmall: const TextStyle(
             color: AppColors.inkSoft,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w400,
+            fontSize: AppTextSizes.caption,
+            fontWeight: AppFontWeights.regular,
             height: 1.4,
           ),
           labelLarge: const TextStyle(
             color: AppColors.ink,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.semiBold,
           ),
           labelMedium: const TextStyle(
             color: AppColors.inkSoft,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+            fontSize: AppTextSizes.caption,
+            fontWeight: AppFontWeights.medium,
             letterSpacing: 0.1,
           ),
         );
@@ -180,9 +206,9 @@ abstract final class AppTheme {
         iconTheme: IconThemeData(color: AppColors.ink),
         titleTextStyle: TextStyle(
           color: AppColors.ink,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+          fontSize: AppTextSizes.screenTitle,
+          fontWeight: AppFontWeights.bold,
+          letterSpacing: -0.5,
         ),
         systemOverlayStyle: SystemUiOverlayStyle.dark,
       ),
@@ -195,7 +221,10 @@ abstract final class AppTheme {
           elevation: 0,
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.semiBold,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -206,7 +235,10 @@ abstract final class AppTheme {
           foregroundColor: AppColors.ink,
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.semiBold,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
@@ -218,7 +250,10 @@ abstract final class AppTheme {
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           side: const BorderSide(color: AppColors.border),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.semiBold,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -242,18 +277,18 @@ abstract final class AppTheme {
         ),
         hintStyle: const TextStyle(
           color: AppColors.inkSoft,
-          fontSize: 13,
-          fontWeight: FontWeight.w400,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
         ),
         labelStyle: const TextStyle(
           color: AppColors.inkSoft,
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
         ),
         floatingLabelStyle: const TextStyle(
-          color: AppColors.ink,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          color: AppColors.inkSoft,
+          fontSize: AppTextSizes.caption,
+          fontWeight: AppFontWeights.medium,
         ),
         prefixIconColor: AppColors.inkSoft,
         suffixIconColor: AppColors.inkSoft,
@@ -265,16 +300,16 @@ abstract final class AppTheme {
         disabledBorder: _fieldBorder(AppColors.border),
         errorStyle: const TextStyle(
           color: AppColors.danger,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w500,
+          fontSize: AppTextSizes.caption,
+          fontWeight: AppFontWeights.medium,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.ink,
         contentTextStyle: const TextStyle(
           color: AppColors.surface,
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
         ),
         actionTextColor: AppColors.accent,
         behavior: SnackBarBehavior.floating,
@@ -288,12 +323,13 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         titleTextStyle: const TextStyle(
           color: AppColors.ink,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
+          fontSize: AppTextSizes.screenTitle,
+          fontWeight: AppFontWeights.bold,
         ),
         contentTextStyle: const TextStyle(
           color: AppColors.inkSoft,
-          fontSize: 13,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
           height: 1.5,
         ),
       ),
@@ -312,8 +348,8 @@ abstract final class AppTheme {
         elevation: 0,
         textStyle: const TextStyle(
           color: AppColors.ink,
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -373,8 +409,8 @@ abstract final class AppTheme {
         ),
         textStyle: const TextStyle(
           color: AppColors.surface,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w500,
+          fontSize: AppTextSizes.caption,
+          fontWeight: AppFontWeights.medium,
         ),
       ),
       scrollbarTheme: ScrollbarThemeData(

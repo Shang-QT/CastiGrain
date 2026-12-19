@@ -23,9 +23,9 @@ class AppPageTitle extends StatelessWidget {
               title,
               style: const TextStyle(
                 color: AppColors.ink,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
+                fontSize: AppTextSizes.screenTitle,
+                fontWeight: AppFontWeights.bold,
+                letterSpacing: -0.5,
                 height: 1.15,
               ),
             ),
@@ -54,14 +54,17 @@ class AppPageAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton.icon(
       onPressed: onPressed,
-      icon: Icon(icon, size: 18),
+      icon: Icon(icon, size: 18, color: AppColors.ink),
       label: Text(label),
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.accent,
         foregroundColor: AppColors.ink,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         minimumSize: const Size(0, 44),
-        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.semiBold,
+        ),
       ),
     );
   }
@@ -92,8 +95,8 @@ class AppSearchField extends StatelessWidget {
       cursorColor: AppColors.ink,
       style: const TextStyle(
         color: AppColors.ink,
-        fontSize: 13.5,
-        fontWeight: FontWeight.w500,
+        fontSize: AppTextSizes.body,
+        fontWeight: AppFontWeights.medium,
       ),
       decoration: InputDecoration(
         hintText: hintText,
@@ -102,13 +105,13 @@ class AppSearchField extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         hintStyle: const TextStyle(
           color: AppColors.inkSoft,
-          fontSize: 13.5,
-          fontWeight: FontWeight.w400,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
         ),
         prefixIcon: const Icon(
           Icons.search_rounded,
           size: 20,
-          color: AppColors.inkSoft,
+          color: AppColors.ink,
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 44),
         border: _border(),
@@ -149,7 +152,7 @@ class AppFilterButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.surfaceMuted,
+        color: AppColors.ink.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onPressed,
@@ -202,12 +205,25 @@ class AppFilterOption {
   final Key? key;
 }
 
+typedef AppFilterSectionBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback rebuildSheet,
+);
+
 /// A labelled group of [AppFilterOption]s inside [showAppFilterSheet].
+///
+/// Supply either [options] or a custom [builder] for controls that need to
+/// stay inside the sheet while they are edited.
 class AppFilterSection {
-  const AppFilterSection({required this.label, required this.options});
+  const AppFilterSection({
+    required this.label,
+    this.options = const [],
+    this.builder,
+  });
 
   final String label;
   final List<AppFilterOption> options;
+  final AppFilterSectionBuilder? builder;
 }
 
 /// Bottom sheet shared by every admin list filter.
@@ -225,86 +241,145 @@ Future<void> showAppFilterSheet(
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (sheetContext) {
-      return Container(
-        decoration: const BoxDecoration(
-          color: AppColors.canvas,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 42,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: AppColors.taupe,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
+      return StatefulBuilder(
+        builder: (context, setSheetState) {
+          return Container(
+            decoration: const BoxDecoration(
+              color: AppColors.canvas,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Text(
-                        title,
+                    Center(
+                      child: Container(
+                        width: 42,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: AppColors.taupe,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              color: AppColors.ink,
+                              fontSize: AppTextSizes.screenTitle,
+                              fontWeight: AppFontWeights.bold,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                        ),
+                        if (onReset != null)
+                          TextButton(
+                            onPressed: () {
+                              onReset();
+                              Navigator.of(sheetContext).pop();
+                            },
+                            child: const Text('Reset'),
+                          ),
+                      ],
+                    ),
+                    for (final section in sections) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        section.label,
                         style: const TextStyle(
                           color: AppColors.ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
+                          fontSize: AppTextSizes.sectionHeader,
+                          fontWeight: AppFontWeights.semiBold,
                         ),
                       ),
-                    ),
-                    if (onReset != null)
-                      TextButton(
-                        onPressed: () {
-                          onReset();
-                          Navigator.of(sheetContext).pop();
-                        },
-                        child: const Text('Reset'),
-                      ),
-                  ],
-                ),
-                for (final section in sections) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    section.label,
-                    style: const TextStyle(
-                      color: AppColors.ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final option in section.options)
-                        _AppFilterPill(
-                          option: option,
-                          onTap: () {
-                            option.onTap();
-                            Navigator.of(sheetContext).pop();
-                          },
+                      const SizedBox(height: 8),
+                      if (section.builder != null)
+                        section.builder!(context, () => setSheetState(() {}))
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final option in section.options)
+                              _AppFilterPill(
+                                option: option,
+                                onTap: () {
+                                  option.onTap();
+                                  Navigator.of(sheetContext).pop();
+                                },
+                              ),
+                          ],
                         ),
                     ],
-                  ),
-                ],
-              ],
+                  ],
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       );
     },
   );
+}
+
+/// Selectable pill used for range controls kept open inside the filter sheet.
+class AppFilterPill extends StatelessWidget {
+  const AppFilterPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.accent : AppColors.taupeSoft,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                const Icon(Icons.check_rounded, size: 14, color: AppColors.ink),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? AppColors.ink : AppColors.inkSoft,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: selected
+                        ? AppFontWeights.semiBold
+                        : AppFontWeights.medium,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _AppFilterPill extends StatelessWidget {
@@ -339,8 +414,10 @@ class _AppFilterPill extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: selected ? AppColors.ink : AppColors.inkSoft,
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: selected
+                        ? AppFontWeights.semiBold
+                        : AppFontWeights.medium,
                   ),
                 ),
               ),

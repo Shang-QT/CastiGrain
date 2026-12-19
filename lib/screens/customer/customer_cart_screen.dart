@@ -259,7 +259,8 @@ class _CustomerCartScreenState extends State<CustomerCartScreen> {
                             'Order total',
                             style: TextStyle(
                               color: AppColors.inkSoft,
-                              fontSize: 14,
+                              fontSize: AppTextSizes.body,
+                              fontWeight: AppFontWeights.medium,
                             ),
                           ),
                         ),
@@ -268,44 +269,76 @@ class _CustomerCartScreenState extends State<CustomerCartScreen> {
                           key: const ValueKey('customer-cart-total'),
                           style: const TextStyle(
                             color: AppColors.ink,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
+                            fontSize: AppTextSizes.cardTitle,
+                            fontWeight: AppFontWeights.bold,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    FilledButton(
-                      key: const ValueKey('customer-submit-order'),
-                      onPressed:
-                          widget.cart.isEmpty || _submitting || _submitted
-                          ? null
-                          : _submitOrder,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.accent,
-                        foregroundColor: AppColors.ink,
-                        disabledBackgroundColor: AppColors.accent.withValues(
-                          alpha: 0.35,
-                        ),
-                        minimumSize: const Size.fromHeight(58),
-                        textStyle: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(17),
-                        ),
-                      ),
-                      child: _submitting
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(
-                              'Submit Order · '
-                              '${formatPeso(widget.cart.totalAmount)}',
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          key: const ValueKey('customer-clear-cart'),
+                          onPressed:
+                              widget.cart.isEmpty || _submitting || _submitted
+                              ? null
+                              : widget.cart.reset,
+                          style: TextButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            foregroundColor: AppColors.inkSoft,
+                            disabledForegroundColor: AppColors.inkSoft
+                                .withValues(alpha: 0.4),
+                            minimumSize: const Size(0, 58),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            textStyle: const TextStyle(
+                              fontSize: AppTextSizes.body,
+                              fontWeight: AppFontWeights.semiBold,
                             ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(17),
+                            ),
+                          ),
+                          child: const Text('Clear'),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: FilledButton(
+                            key: const ValueKey('customer-submit-order'),
+                            onPressed:
+                                widget.cart.isEmpty || _submitting || _submitted
+                                ? null
+                                : _submitOrder,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.accent,
+                              foregroundColor: AppColors.ink,
+                              disabledBackgroundColor: AppColors.accent
+                                  .withValues(alpha: 0.35),
+                              minimumSize: const Size(0, 58),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: AppTextSizes.body,
+                                fontWeight: AppFontWeights.semiBold,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(17),
+                              ),
+                            ),
+                            child: _submitting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Place Order'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -361,20 +394,12 @@ class _CartHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Your Order',
+                  'Shopping Cart',
                   style: TextStyle(
                     color: AppColors.ink,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppTextSizes.screenTitle,
+                    fontWeight: AppFontWeights.bold,
                     letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${cart.totalSacks} sacks · review before submitting',
-                  style: const TextStyle(
-                    color: AppColors.inkSoft,
-                    fontSize: 12,
                   ),
                 ),
               ],
@@ -435,8 +460,8 @@ class _CartItemCard extends StatelessWidget {
                       item.productName,
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -445,7 +470,8 @@ class _CartItemCard extends StatelessWidget {
                       '${formatPeso(item.pricePerSack)} per sack',
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 12,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                   ],
@@ -490,8 +516,8 @@ class _CartItemCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.semiBold,
                   ),
                 ),
               ),
@@ -515,8 +541,8 @@ class _CartItemCard extends StatelessWidget {
                     formatPeso(item.subtotal),
                     style: const TextStyle(
                       color: AppColors.ink,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
+                      fontSize: AppTextSizes.cardTitle,
+                      fontWeight: AppFontWeights.bold,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -526,7 +552,8 @@ class _CartItemCard extends StatelessWidget {
                         : '$available available',
                     style: const TextStyle(
                       color: AppColors.inkSoft,
-                      fontSize: 10,
+                      fontSize: AppTextSizes.caption,
+                      fontWeight: AppFontWeights.regular,
                     ),
                   ),
                 ],

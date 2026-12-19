@@ -148,8 +148,25 @@ void main() {
     await tester.pumpAndSettle();
 
     await tapTab(tester, 'Cart');
-    expect(find.text('Your Order'), findsOneWidget);
+    expect(find.text('Shopping Cart'), findsOneWidget);
     expect(find.byKey(const ValueKey('customer-cart-total')), findsOneWidget);
+  });
+
+  testWidgets('clear button empties the cart', (tester) async {
+    await pumpCustomerShell(tester);
+
+    await tester.tap(find.text('Add').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('customer-add-to-cart')));
+    await tester.pumpAndSettle();
+
+    await tapTab(tester, 'Cart');
+    expect(find.byKey(const ValueKey('customer-cart-total')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('customer-clear-cart')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your cart is empty.'), findsOneWidget);
   });
 
   testWidgets('submitting stores the order for the signed-in customer', (
@@ -234,8 +251,90 @@ void main() {
     expect(find.text('Rejected'), findsOneWidget);
     expect(find.text('Store pickup'), findsWidgets);
     expect(find.text('Reason: Out of stock'), findsOneWidget);
+    expect(
+      find.text('Store pickup only · submitted orders are read-only'),
+      findsNothing,
+    );
     // Submitted orders are read-only.
     expect(find.byType(TextFormField), findsNothing);
+  });
+
+  testWidgets('My Orders hides extra products behind View more', (
+    tester,
+  ) async {
+    final order = CustomerOrder(
+      id: 'multi',
+      reference: 'ORD-MULTI-ITEMS',
+      createdAt: DateTime(2026, 12, 8, 10, 15),
+      createdBy: 'customer-uid',
+      items: [
+        for (var i = 1; i <= 5; i++)
+          SaleItem(
+            productId: 'p$i',
+            productName: 'Product $i',
+            sackSize: SackSize.kg25,
+            quantitySacks: 1,
+            pricePerSack: 800,
+            subtotal: 800,
+          ),
+      ],
+      totalAmount: 4000,
+      status: CustomerOrderStatus.pending,
+    );
+    await pumpCustomerShell(
+      tester,
+      size: const Size(390, 1400),
+      initialIndex: 2,
+      orders: [order],
+    );
+
+    expect(find.text('Product 1'), findsOneWidget);
+    expect(find.text('Product 2'), findsOneWidget);
+    expect(find.text('Product 3'), findsOneWidget);
+    expect(find.text('Product 4'), findsNothing);
+    expect(find.text('Product 5'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('order-view-more-multi')));
+    await tester.pumpAndSettle();
+    expect(find.text('Product 4'), findsOneWidget);
+    expect(find.text('Product 5'), findsOneWidget);
+    expect(find.text('View less'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('order-view-more-multi')));
+    await tester.pumpAndSettle();
+    expect(find.text('Product 4'), findsNothing);
+    expect(find.text('View more'), findsOneWidget);
+  });
+
+  testWidgets('My Orders paginates orders ten per page', (tester) async {
+    await pumpCustomerShell(
+      tester,
+      size: const Size(390, 4000),
+      initialIndex: 2,
+      orders: [
+        for (var i = 1; i <= 12; i++)
+          _order(
+            id: 'page-$i',
+            reference: 'ORD-PAGE-${i.toString().padLeft(2, '0')}',
+            createdBy: 'customer-uid',
+            createdAt: DateTime(2026, 12, 8, 10).add(Duration(minutes: i)),
+          ),
+      ],
+    );
+
+    expect(find.text('Page 1 of 2'), findsOneWidget);
+    expect(find.text('ORD-PAGE-12'), findsOneWidget);
+    expect(find.text('ORD-PAGE-03'), findsOneWidget);
+    expect(find.text('ORD-PAGE-02'), findsNothing);
+    expect(find.text('ORD-PAGE-01'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('orders-next-page')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page 2 of 2'), findsOneWidget);
+    expect(find.text('ORD-PAGE-02'), findsOneWidget);
+    expect(find.text('ORD-PAGE-01'), findsOneWidget);
+    expect(find.text('ORD-PAGE-12'), findsNothing);
   });
 
   testWidgets('customer updates profile and logs out', (tester) async {

@@ -259,7 +259,7 @@ class _CustomerProductsScreenState extends State<CustomerProductsScreen> {
                                   18,
                                   0,
                                   18,
-                                  28,
+                                  112,
                                 ),
                                 children: [
                                   if (visible.isEmpty)
@@ -380,15 +380,18 @@ class _CatalogHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.ink,
-                          fontSize: 23,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.6,
+                          fontSize: AppTextSizes.screenTitle,
+                          fontWeight: AppFontWeights.bold,
+                          letterSpacing: -0.5,
                         ),
                       ),
                     ),
                     if (firstName.isNotEmpty) ...[
                       const SizedBox(width: 5),
-                      const Text('👋', style: TextStyle(fontSize: 19)),
+                      const Text(
+                        '👋',
+                        style: TextStyle(fontSize: AppTextSizes.screenTitle),
+                      ),
                     ],
                   ],
                 ),
@@ -423,8 +426,8 @@ class _HeaderAvatar extends StatelessWidget {
         initials.isEmpty ? 'CG' : initials,
         style: const TextStyle(
           color: AppColors.ink,
-          fontSize: 15,
-          fontWeight: FontWeight.w900,
+          fontSize: AppTextSizes.sectionHeader,
+          fontWeight: AppFontWeights.bold,
           letterSpacing: -0.2,
         ),
       ),
@@ -495,10 +498,18 @@ class _SearchRow extends StatelessWidget {
               key: const ValueKey('customer-search-field'),
               controller: controller,
               textInputAction: TextInputAction.search,
-              style: const TextStyle(color: AppColors.ink, fontSize: 13.5),
+              style: const TextStyle(
+                color: AppColors.ink,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
+              ),
               decoration: const InputDecoration(
                 hintText: 'Search rice varieties, sack sizes...',
-                hintStyle: TextStyle(color: AppColors.inkSoft, fontSize: 13),
+                hintStyle: TextStyle(
+                  color: AppColors.inkSoft,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.medium,
+                ),
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   size: 21,
@@ -593,8 +604,10 @@ class _CategoryChip extends StatelessWidget {
                 category.label,
                 style: TextStyle(
                   color: foreground,
-                  fontSize: 12.5,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: selected
+                      ? AppFontWeights.medium
+                      : AppFontWeights.regular,
                   letterSpacing: -0.1,
                 ),
               ),
@@ -672,8 +685,8 @@ class _ProductCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                   ),
                 ),
               ),
@@ -686,10 +699,10 @@ class _ProductCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-              height: 1.15,
+              fontSize: AppTextSizes.cardTitle,
+              fontWeight: AppFontWeights.bold,
+              letterSpacing: -0.2,
+              height: 1.25,
             ),
           ),
           const SizedBox(height: 8),
@@ -710,7 +723,11 @@ class _ProductCard extends StatelessWidget {
           else
             const Text(
               'Unavailable',
-              style: TextStyle(color: AppColors.inkSoft, fontSize: 11),
+              style: TextStyle(
+                color: AppColors.inkSoft,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.regular,
+              ),
             ),
           const SizedBox(height: 8),
           _PriceLine(price: price),
@@ -760,8 +777,10 @@ class _SizePill extends StatelessWidget {
                 size.label,
                 style: TextStyle(
                   color: foreground,
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: selected
+                      ? AppFontWeights.medium
+                      : AppFontWeights.regular,
                 ),
               ),
             ],
@@ -790,10 +809,10 @@ class _PriceLine extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 21,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.5,
-              height: 1,
+              fontSize: AppTextSizes.cardTitle,
+              fontWeight: AppFontWeights.bold,
+              letterSpacing: -0.2,
+              height: 1.2,
             ),
           ),
         ),
@@ -804,8 +823,8 @@ class _PriceLine extends StatelessWidget {
               '/ sack',
               style: TextStyle(
                 color: AppColors.inkSoft,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.medium,
               ),
             ),
           ),
@@ -831,7 +850,10 @@ class _AddButton extends StatelessWidget {
         disabledForegroundColor: AppColors.inkSoft,
         minimumSize: const Size.fromHeight(44),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        textStyle: const TextStyle(
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.semiBold,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Row(
@@ -900,9 +922,9 @@ class _FilterSheet extends StatelessWidget {
                       'Filter & sort',
                       style: TextStyle(
                         color: AppColors.ink,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
+                        fontSize: AppTextSizes.screenTitle,
+                        fontWeight: AppFontWeights.bold,
+                        letterSpacing: -0.5,
                       ),
                     ),
                   ),
@@ -914,8 +936,8 @@ class _FilterSheet extends StatelessWidget {
                 'Rice type',
                 style: TextStyle(
                   color: AppColors.ink,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSizes.sectionHeader,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
               ),
               const SizedBox(height: 8),
@@ -936,8 +958,8 @@ class _FilterSheet extends StatelessWidget {
                 'Sort by',
                 style: TextStyle(
                   color: AppColors.ink,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSizes.sectionHeader,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
               ),
               const SizedBox(height: 8),
@@ -994,8 +1016,10 @@ class _SortPill extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: selected ? AppColors.ink : AppColors.inkSoft,
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: selected
+                      ? AppFontWeights.medium
+                      : AppFontWeights.regular,
                 ),
               ),
             ],

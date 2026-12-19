@@ -68,9 +68,9 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: AppColors.ink,
-                                fontSize: 30,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.8,
+                                fontSize: AppTextSizes.screenTitle,
+                                fontWeight: AppFontWeights.bold,
+                                letterSpacing: -0.5,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -80,8 +80,8 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: AppColors.inkSoft,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                                fontSize: AppTextSizes.body,
+                                fontWeight: AppFontWeights.medium,
                               ),
                             ),
                             const SizedBox(height: 26),
@@ -99,9 +99,9 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                   const Text(
                                     'YOUR ORDER REFERENCE',
                                     style: TextStyle(
-                                      color: AppColors.taupeDeep,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.inkSoft,
+                                      fontSize: AppTextSizes.caption,
+                                      fontWeight: AppFontWeights.medium,
                                       letterSpacing: 1.6,
                                     ),
                                   ),
@@ -115,8 +115,8 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                       ),
                                       style: const TextStyle(
                                         color: AppColors.ink,
-                                        fontSize: 27,
-                                        fontWeight: FontWeight.w900,
+                                        fontSize: AppTextSizes.cardTitle,
+                                        fontWeight: AppFontWeights.bold,
                                         letterSpacing: 1.2,
                                       ),
                                     ),
@@ -131,7 +131,8 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                           'Order total',
                                           style: TextStyle(
                                             color: AppColors.inkSoft,
-                                            fontSize: 13,
+                                            fontSize: AppTextSizes.body,
+                                            fontWeight: AppFontWeights.medium,
                                           ),
                                         ),
                                       ),
@@ -139,8 +140,8 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                         formatPeso(order.totalAmount),
                                         style: const TextStyle(
                                           color: AppColors.ink,
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w800,
+                                          fontSize: AppTextSizes.cardTitle,
+                                          fontWeight: AppFontWeights.bold,
                                         ),
                                       ),
                                     ],
@@ -174,7 +175,8 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                       'staff process your order.',
                                       style: TextStyle(
                                         color: AppColors.inkSoft,
-                                        fontSize: 13,
+                                        fontSize: AppTextSizes.body,
+                                        fontWeight: AppFontWeights.medium,
                                         height: 1.5,
                                       ),
                                     ),
@@ -195,8 +197,8 @@ class CustomerOrderConfirmationScreen extends StatelessWidget {
                                 foregroundColor: AppColors.ink,
                                 minimumSize: const Size.fromHeight(62),
                                 textStyle: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: AppTextSizes.body,
+                                  fontWeight: AppFontWeights.semiBold,
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(19),

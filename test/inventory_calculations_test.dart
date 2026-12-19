@@ -303,20 +303,37 @@ void main() {
     });
   });
 
-  group('fixed low-stock threshold', () {
-    test('uses 250 kg for product status', () {
-      Product product(double stockKg) => Product(
+  group('low-stock status', () {
+    test('marks a product low when any sack size has 10 sacks or fewer', () {
+      Product product(
+        double stockKg, {
+        double? stock25KgSacks,
+        double? stock50KgSacks,
+      }) => Product(
         id: 'p',
         name: 'Rice',
         sackSizes: const [SackSize.kg25, SackSize.kg50],
         stockKg: stockKg,
+        stock25KgSacks: stock25KgSacks,
+        stock50KgSacks: stock50KgSacks,
         isArchived: false,
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );
 
       expect(product(250).stockStatus, ProductStockStatus.lowStock);
-      expect(product(250.01).stockStatus, ProductStockStatus.inStock);
+      expect(
+        product(500, stock25KgSacks: 12, stock50KgSacks: 10).stockStatus,
+        ProductStockStatus.lowStock,
+      );
+      expect(
+        product(550, stock25KgSacks: 12, stock50KgSacks: 5).stockStatus,
+        ProductStockStatus.lowStock,
+      );
+      expect(
+        product(850, stock25KgSacks: 12, stock50KgSacks: 11).stockStatus,
+        ProductStockStatus.inStock,
+      );
       expect(product(0).stockStatus, ProductStockStatus.outOfStock);
     });
 

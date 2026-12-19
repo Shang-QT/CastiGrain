@@ -54,8 +54,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
           'Mark as Received?',
           style: TextStyle(
             color: AppColors.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
           ),
         ),
         content: Column(
@@ -67,7 +67,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
               'happen once.',
               style: TextStyle(
                 color: AppColors.inkSoft,
-                fontSize: 12,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
                 height: 1.4,
               ),
             ),
@@ -80,8 +81,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                   '${item.sackSize.label} · ${item.productName}',
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.semiBold,
                   ),
                 ),
               ),
@@ -133,8 +134,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
           'Cancel this purchase?',
           style: TextStyle(
             color: AppColors.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
           ),
         ),
         content: Column(
@@ -146,7 +147,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
               'will not change.',
               style: TextStyle(
                 color: AppColors.inkSoft,
-                fontSize: 12,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
                 height: 1.4,
               ),
             ),
@@ -154,7 +156,11 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
             TextField(
               controller: _reasonController,
               maxLines: 2,
-              style: const TextStyle(color: AppColors.ink, fontSize: 13),
+              style: const TextStyle(
+                color: AppColors.ink,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
+              ),
               decoration: purchaseFieldDecoration(hint: 'Reason (optional)'),
             ),
           ],
@@ -269,8 +275,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                               purchase.purchaseNumber,
                               style: const TextStyle(
                                 color: AppColors.ink,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
+                                fontSize: AppTextSizes.cardTitle,
+                                fontWeight: AppFontWeights.bold,
                                 letterSpacing: -0.2,
                               ),
                             ),
@@ -288,7 +294,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                         formatMovementDateTime(purchase.purchaseDate),
                         style: const TextStyle(
                           color: AppColors.inkSoft,
-                          fontSize: 11,
+                          fontSize: AppTextSizes.caption,
+                          fontWeight: AppFontWeights.regular,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -303,8 +310,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                             formatPeso(purchase.totalPurchaseCost),
                             style: const TextStyle(
                               color: AppColors.ink,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
+                              fontSize: AppTextSizes.cardTitle,
+                              fontWeight: AppFontWeights.bold,
                             ),
                           ),
                         ],
@@ -322,8 +329,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                         purchase.supplierName,
                         style: const TextStyle(
                           color: AppColors.ink,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontSize: AppTextSizes.body,
+                          fontWeight: AppFontWeights.semiBold,
                         ),
                       ),
                       if (purchase.supplierContactPerson != null) ...[
@@ -332,7 +339,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                           'Contact: ${purchase.supplierContactPerson}',
                           style: const TextStyle(
                             color: AppColors.inkSoft,
-                            fontSize: 11,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.regular,
                           ),
                         ),
                       ],
@@ -342,7 +350,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                           'Phone: ${purchase.supplierPhone}',
                           style: const TextStyle(
                             color: AppColors.inkSoft,
-                            fontSize: 11,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.regular,
                           ),
                         ),
                       ],
@@ -352,7 +361,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                           purchase.supplierAddress!,
                           style: const TextStyle(
                             color: AppColors.inkSoft,
-                            fontSize: 11,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.regular,
                           ),
                         ),
                       ],
@@ -381,8 +391,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                               'Total purchase cost',
                               style: TextStyle(
                                 color: AppColors.ink,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                                fontSize: AppTextSizes.body,
+                                fontWeight: AppFontWeights.semiBold,
                               ),
                             ),
                           ),
@@ -390,8 +400,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                             formatPeso(purchase.totalPurchaseCost),
                             style: const TextStyle(
                               color: AppColors.ink,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
+                              fontSize: AppTextSizes.cardTitle,
+                              fontWeight: AppFontWeights.bold,
                             ),
                           ),
                         ],
@@ -476,7 +486,10 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                         : const Icon(Icons.inventory_rounded, size: 19),
                     label: const Text(
                       'Mark as Received',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: AppTextSizes.body,
+                        fontWeight: AppFontWeights.semiBold,
+                      ),
                     ),
                   ),
                 ],
@@ -494,7 +507,11 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    icon: const Icon(Icons.cancel_outlined, size: 18),
+                    icon: const Icon(
+                      Icons.cancel_outlined,
+                      size: 18,
+                      color: AppColors.ink,
+                    ),
                     label: const Text('Cancel Purchase'),
                   ),
                 ],
@@ -503,7 +520,11 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                   const Text(
                     'This purchase is cancelled and never affected inventory.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.inkSoft, fontSize: 11),
+                    style: TextStyle(
+                      color: AppColors.inkSoft,
+                      fontSize: AppTextSizes.caption,
+                      fontWeight: AppFontWeights.regular,
+                    ),
                   ),
                 ],
               ],
@@ -532,7 +553,7 @@ class _PurchaseItemRow extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: AppColors.taupeSoft,
+              color: AppColors.ink.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
@@ -550,8 +571,8 @@ class _PurchaseItemRow extends StatelessWidget {
                   item.productName,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppTextSizes.cardTitle,
+                    fontWeight: AppFontWeights.bold,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -560,7 +581,8 @@ class _PurchaseItemRow extends StatelessWidget {
                   '× ${formatPeso(item.purchaseCostPerSack)}',
                   style: const TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 10.5,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.regular,
                   ),
                 ),
               ],
@@ -571,8 +593,8 @@ class _PurchaseItemRow extends StatelessWidget {
             formatPeso(item.subtotal),
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.cardTitle,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
         ],

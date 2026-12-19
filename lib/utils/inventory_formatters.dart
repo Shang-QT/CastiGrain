@@ -68,11 +68,15 @@ const List<String> _months = [
   'Dec',
 ];
 
+String formatMovementDate(DateTime value) {
+  final local = value.toLocal();
+  return '${_months[local.month - 1]} ${local.day}, ${local.year}';
+}
+
 String formatMovementDateTime(DateTime value) {
   final local = value.toLocal();
   final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
   final minute = local.minute.toString().padLeft(2, '0');
   final period = local.hour < 12 ? 'AM' : 'PM';
-  return '${_months[local.month - 1]} ${local.day}, ${local.year} · '
-      '$hour:$minute $period';
+  return '${formatMovementDate(value)} · $hour:$minute $period';
 }

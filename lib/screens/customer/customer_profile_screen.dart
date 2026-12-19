@@ -222,8 +222,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                 'Choose from gallery',
                 style: TextStyle(
                   color: AppColors.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
               ),
               onTap: () =>
@@ -239,8 +239,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                 'Remove photo',
                 style: TextStyle(
                   color: AppColors.danger,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
               ),
               onTap: () =>
@@ -314,41 +314,114 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
   Future<void> _confirmLogout() async {
     final shouldLogout = await showDialog<bool>(
       context: context,
-      barrierColor: AppColors.ink.withValues(alpha: 0.75),
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
+      barrierColor: AppColors.ink.withValues(alpha: 0.72),
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Log out?',
-          style: TextStyle(
-            color: AppColors.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: const Text(
-          'Your cart is kept only for this session and will be cleared.',
-          style: TextStyle(
-            color: AppColors.inkSoft,
-            fontSize: 12,
-            height: 1.45,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              foregroundColor: AppColors.ink,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.14),
+                  blurRadius: 28,
+                  offset: const Offset(0, 12),
+                ),
+              ],
             ),
-            child: const Text('Log out'),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: AppColors.danger.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.logout_rounded,
+                    color: AppColors.danger,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Log out?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.ink,
+                    fontSize: AppTextSizes.screenTitle,
+                    fontWeight: AppFontWeights.bold,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'You will be signed out of your account. Any items '
+                  'currently in your cart will be cleared.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.inkSoft,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.surfaceMuted,
+                          foregroundColor: AppColors.ink,
+                          side: BorderSide.none,
+                          minimumSize: const Size(0, 48),
+                          textStyle: const TextStyle(
+                            fontSize: AppTextSizes.body,
+                            fontWeight: AppFontWeights.semiBold,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.danger,
+                          foregroundColor: AppColors.surface,
+                          minimumSize: const Size(0, 48),
+                          textStyle: const TextStyle(
+                            fontSize: AppTextSizes.body,
+                            fontWeight: AppFontWeights.semiBold,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text('Log out'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
     if (shouldLogout != true) return;
@@ -442,9 +515,9 @@ class _ProfileHeroCard extends StatelessWidget {
                   'My profile',
                   style: TextStyle(
                     color: AppColors.ink,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
+                    fontSize: AppTextSizes.screenTitle,
+                    fontWeight: AppFontWeights.bold,
+                    letterSpacing: -0.5,
                   ),
                 ),
               ),
@@ -482,10 +555,10 @@ class _ProfileHeroCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-              height: 1.15,
+              fontSize: AppTextSizes.cardTitle,
+              fontWeight: AppFontWeights.bold,
+              letterSpacing: -0.2,
+              height: 1.25,
             ),
           ),
           const SizedBox(height: 6),
@@ -509,10 +582,10 @@ class _ProfileHeroCard extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       shortAccountId,
-                      style: TextStyle(
-                        color: AppColors.ink.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                      style: const TextStyle(
+                        color: AppColors.inkSoft,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.medium,
                         letterSpacing: 1.5,
                       ),
                     ),
@@ -553,9 +626,9 @@ class _AvatarTile extends StatelessWidget {
       initials,
       style: const TextStyle(
         color: AppColors.ink,
-        fontSize: 46,
-        fontWeight: FontWeight.w900,
-        letterSpacing: -1,
+        fontSize: AppTextSizes.screenTitle,
+        fontWeight: AppFontWeights.bold,
+        letterSpacing: -0.5,
       ),
     );
   }
@@ -752,9 +825,9 @@ class _ProfileDetailsSheet extends StatelessWidget {
           const Text(
             'Account information',
             style: TextStyle(
-              color: AppColors.taupeDeep,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+              fontSize: AppTextSizes.sectionHeader,
+              fontWeight: AppFontWeights.semiBold,
             ),
           ),
           const SizedBox(height: 10),
@@ -763,39 +836,9 @@ class _ProfileDetailsSheet extends StatelessWidget {
             label: 'Member since',
             value: user.createdAt == null
                 ? 'Not available'
-                : formatMovementDateTime(user.createdAt!),
+                : formatMovementDate(user.createdAt!),
           ),
           _AccountInfoRow(label: 'Account ID', value: user.uid, mono: true),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.storefront_rounded,
-                  size: 17,
-                  color: AppColors.inkSoft,
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'All orders are for store pickup only. No delivery '
-                    'address is required.',
-                    style: TextStyle(
-                      color: AppColors.inkSoft,
-                      fontSize: 11.5,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: 16),
           if (!editing) ...[
             FilledButton.icon(
@@ -806,8 +849,8 @@ class _ProfileDetailsSheet extends StatelessWidget {
                 foregroundColor: AppColors.ink,
                 minimumSize: const Size.fromHeight(52),
                 textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -828,8 +871,8 @@ class _ProfileDetailsSheet extends StatelessWidget {
                 ),
                 minimumSize: const Size.fromHeight(52),
                 textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -851,8 +894,8 @@ class _ProfileDetailsSheet extends StatelessWidget {
                 foregroundColor: AppColors.inkSoft,
                 minimumSize: const Size.fromHeight(44),
                 textStyle: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
               ),
               child: const Text('Cancel'),
@@ -914,8 +957,8 @@ class _EditableProfileTile extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   color: AppColors.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.medium,
                 ),
               ),
               const SizedBox(height: 2),
@@ -925,8 +968,8 @@ class _EditableProfileTile extends StatelessWidget {
                 enabled: enabled,
                 style: TextStyle(
                   color: enabled ? AppColors.ink : AppColors.inkSoft,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.medium,
                 ),
                 cursorColor: AppColors.accentDeep,
                 keyboardType: keyboardType,
@@ -940,8 +983,8 @@ class _EditableProfileTile extends StatelessWidget {
                   hintText: hint,
                   hintStyle: const TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
                   ),
                   border: UnderlineInputBorder(
                     borderSide: BorderSide(color: AppColors.border),
@@ -963,8 +1006,8 @@ class _EditableProfileTile extends StatelessWidget {
                   ),
                   errorStyle: const TextStyle(
                     color: AppColors.danger,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                   ),
                   errorMaxLines: 2,
                 ),
@@ -1014,8 +1057,8 @@ class _ReadOnlyProfileTile extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   color: AppColors.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.medium,
                 ),
               ),
               const SizedBox(height: 5),
@@ -1034,8 +1077,8 @@ class _ReadOnlyProfileTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
+                        fontSize: AppTextSizes.body,
+                        fontWeight: AppFontWeights.medium,
                       ),
                     ),
                   ),
@@ -1070,10 +1113,7 @@ class _IconBubble extends StatelessWidget {
     return Container(
       width: 48,
       height: 48,
-      decoration: BoxDecoration(
-        color: background,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
       child: Icon(icon, color: foreground, size: 21),
     );
   }
@@ -1101,7 +1141,11 @@ class _AccountInfoRow extends StatelessWidget {
             width: 104,
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.inkSoft, fontSize: 11.5),
+              style: const TextStyle(
+                color: AppColors.inkSoft,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.medium,
+              ),
             ),
           ),
           Expanded(
@@ -1112,9 +1156,9 @@ class _AccountInfoRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.ink,
-                fontSize: mono ? 10 : 12,
+                fontSize: AppTextSizes.caption,
                 fontFamily: mono ? 'monospace' : null,
-                fontWeight: FontWeight.w600,
+                fontWeight: AppFontWeights.medium,
               ),
             ),
           ),
@@ -1164,8 +1208,8 @@ class _LogoutTile extends StatelessWidget {
                   'Log Out',
                   style: TextStyle(
                     color: AppColors.danger,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.semiBold,
                   ),
                 ),
               ),

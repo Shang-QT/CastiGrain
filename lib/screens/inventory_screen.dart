@@ -301,8 +301,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: AppColors.inkSoft,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                              fontSize: AppTextSizes.caption,
+                              fontWeight: AppFontWeights.medium,
                             ),
                           ),
                         ),
@@ -345,9 +345,9 @@ class _PageTitle extends StatelessWidget {
               'Inventory',
               style: TextStyle(
                 color: AppColors.ink,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
+                fontSize: AppTextSizes.screenTitle,
+                fontWeight: AppFontWeights.bold,
+                letterSpacing: -0.5,
                 height: 1.15,
               ),
             ),
@@ -363,8 +363,8 @@ class _PageTitle extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               minimumSize: const Size(0, 44),
               textStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.semiBold,
               ),
             ),
           ),
@@ -403,7 +403,6 @@ class _SummaryGrid extends StatelessWidget {
                 label: 'ACTIVE PRODUCTS',
                 value: '${products.length}',
                 unit: products.length == 1 ? 'item' : 'items',
-                caption: 'rice products',
                 icon: Icons.inventory_2_rounded,
               ),
             ),
@@ -413,7 +412,6 @@ class _SummaryGrid extends StatelessWidget {
                 label: 'TOTAL STOCK',
                 value: formatNumber(totalSacks),
                 unit: 'sacks',
-                caption: 'on hand',
                 icon: Icons.warehouse_rounded,
               ),
             ),
@@ -427,7 +425,6 @@ class _SummaryGrid extends StatelessWidget {
                 label: 'LOW STOCK',
                 value: '$lowStock',
                 unit: lowStock == 1 ? 'item' : 'items',
-                caption: 'at or below 250 kg',
                 icon: Icons.warning_amber_rounded,
                 tone: _SummaryTone.warning,
               ),
@@ -438,7 +435,6 @@ class _SummaryGrid extends StatelessWidget {
                 label: 'OUT OF STOCK',
                 value: '$outOfStock',
                 unit: outOfStock == 1 ? 'item' : 'items',
-                caption: 'needs restocking',
                 icon: Icons.remove_shopping_cart_rounded,
                 tone: _SummaryTone.danger,
               ),
@@ -457,7 +453,6 @@ class _SummaryTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.unit,
-    required this.caption,
     required this.icon,
     this.tone = _SummaryTone.sage,
   });
@@ -465,13 +460,12 @@ class _SummaryTile extends StatelessWidget {
   final String label;
   final String value;
   final String unit;
-  final String caption;
   final IconData icon;
   final _SummaryTone tone;
 
   @override
   Widget build(BuildContext context) {
-    final background = AppColors.taupeWash;
+    final background = AppColors.surface;
     final foreground = switch (tone) {
       _SummaryTone.sage => AppColors.ink,
       _SummaryTone.warning => AppColors.accentInk,
@@ -479,11 +473,6 @@ class _SummaryTile extends StatelessWidget {
     };
     final labelColor = AppColors.taupeDeep;
     final captionColor = AppColors.inkSoft;
-    final iconColor = switch (tone) {
-      _SummaryTone.sage => AppColors.taupeDeep,
-      _SummaryTone.warning => AppColors.accentInk,
-      _SummaryTone.danger => AppColors.danger,
-    };
 
     return Container(
       height: 82,
@@ -504,13 +493,13 @@ class _SummaryTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: labelColor,
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                     letterSpacing: 0.5,
                   ),
                 ),
               ),
-              Icon(icon, size: 16, color: iconColor),
+              Icon(icon, size: 16, color: AppColors.ink),
             ],
           ),
           const Spacer(),
@@ -527,9 +516,9 @@ class _SummaryTile extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       color: foreground,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
+                      fontSize: AppTextSizes.cardTitle,
+                      fontWeight: AppFontWeights.bold,
+                      letterSpacing: -0.4,
                       height: 1,
                     ),
                   ),
@@ -539,22 +528,11 @@ class _SummaryTile extends StatelessWidget {
                 ' $unit',
                 style: TextStyle(
                   color: captionColor,
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w600,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: AppFontWeights.medium,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: captionColor,
-              fontSize: 9,
-              fontWeight: FontWeight.w500,
-            ),
           ),
         ],
       ),
@@ -578,20 +556,20 @@ class _SearchField extends StatelessWidget {
       cursorColor: AppColors.ink,
       style: const TextStyle(
         color: AppColors.ink,
-        fontSize: 13.5,
-        fontWeight: FontWeight.w500,
+        fontSize: AppTextSizes.body,
+        fontWeight: AppFontWeights.medium,
       ),
       decoration: InputDecoration(
         hintText: 'Search rice products...',
         hintStyle: const TextStyle(
           color: AppColors.inkSoft,
-          fontSize: 13.5,
-          fontWeight: FontWeight.w400,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
         ),
         prefixIcon: const Icon(
           Icons.search_rounded,
           size: 20,
-          color: AppColors.inkSoft,
+          color: AppColors.ink,
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 44),
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -627,9 +605,9 @@ class _SectionHeader extends StatelessWidget {
             title,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              fontSize: AppTextSizes.sectionHeader,
+              fontWeight: AppFontWeights.semiBold,
+              letterSpacing: -0.1,
             ),
           ),
         ),
@@ -644,9 +622,9 @@ class _SectionHeader extends StatelessWidget {
             child: Text(
               '$count ${count == 1 ? 'item' : 'items'}',
               style: const TextStyle(
-                color: AppColors.taupeDeep,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
+                color: AppColors.inkSoft,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.medium,
               ),
             ),
           ),
@@ -664,9 +642,6 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLow = product.stockStatus == ProductStockStatus.lowStock;
-    final isOut = product.stockStatus == ProductStockStatus.outOfStock;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -687,17 +662,13 @@ class _ProductCard extends StatelessWidget {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: isLow || isOut
-                          ? AppColors.accent.withValues(alpha: 0.28)
-                          : AppColors.taupe,
+                      color: AppColors.ink.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       Icons.rice_bowl_rounded,
                       size: 18,
-                      color: isLow || isOut
-                          ? AppColors.accentInk
-                          : AppColors.ink,
+                      color: AppColors.ink,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -711,8 +682,8 @@ class _ProductCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.ink,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                            fontSize: AppTextSizes.cardTitle,
+                            fontWeight: AppFontWeights.bold,
                             height: 1.2,
                           ),
                         ),
@@ -725,8 +696,8 @@ class _ProductCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppColors.inkSoft,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.regular,
                             height: 1.2,
                           ),
                         ),
@@ -746,10 +717,9 @@ class _ProductCard extends StatelessWidget {
                   Text(
                     formatSacks(product.stockSacks),
                     style: const TextStyle(
-                      color: AppColors.ink,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
+                      color: AppColors.inkSoft,
+                      fontSize: AppTextSizes.caption,
+                      fontWeight: AppFontWeights.medium,
                       height: 1,
                     ),
                   ),
@@ -761,9 +731,9 @@ class _ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: AppColors.inkSoft,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                       ),
                     ),
                   ),

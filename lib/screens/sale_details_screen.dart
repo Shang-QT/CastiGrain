@@ -47,8 +47,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
           'Void this sale?',
           style: TextStyle(
             color: AppColors.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
           ),
         ),
         content: Column(
@@ -59,7 +59,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
               'Inventory will be restored and the receivable reversed. This cannot be undone.',
               style: TextStyle(
                 color: AppColors.inkSoft,
-                fontSize: 12,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
                 height: 1.4,
               ),
             ),
@@ -157,8 +158,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                             sale.transactionNumber,
                             style: const TextStyle(
                               color: AppColors.ink,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
+                              fontSize: AppTextSizes.cardTitle,
+                              fontWeight: AppFontWeights.bold,
                               letterSpacing: -0.2,
                             ),
                           ),
@@ -176,7 +177,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                       formatMovementDateTime(sale.transactionDate),
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 11,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -195,8 +197,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                           formatPeso(sale.grandTotal),
                           style: const TextStyle(
                             color: AppColors.ink,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontSize: AppTextSizes.cardTitle,
+                            fontWeight: AppFontWeights.bold,
                           ),
                         ),
                       ],
@@ -219,7 +221,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: AppColors.taupeSoft,
+                                color: AppColors.ink.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -237,8 +239,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                                     item.productName,
                                     style: const TextStyle(
                                       color: AppColors.ink,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: AppTextSizes.cardTitle,
+                                      fontWeight: AppFontWeights.bold,
                                     ),
                                   ),
                                   const SizedBox(height: 3),
@@ -248,7 +250,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                                     '${formatPeso(item.pricePerSack)}',
                                     style: const TextStyle(
                                       color: AppColors.inkSoft,
-                                      fontSize: 10.5,
+                                      fontSize: AppTextSizes.caption,
+                                      fontWeight: AppFontWeights.regular,
                                     ),
                                   ),
                                 ],
@@ -259,8 +262,8 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                               formatPeso(item.subtotal),
                               style: const TextStyle(
                                 color: AppColors.ink,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                                fontSize: AppTextSizes.cardTitle,
+                                fontWeight: AppFontWeights.bold,
                               ),
                             ),
                           ],
@@ -309,7 +312,7 @@ class _SaleDetailsScreenState extends State<SaleDetailsScreen> {
                           height: 17,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.block_rounded),
+                      : const Icon(Icons.block_rounded, color: AppColors.ink),
                   label: const Text('Void sale'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.danger,

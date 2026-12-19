@@ -105,6 +105,7 @@ class _CustomerShellState extends State<CustomerShell> {
       ),
       child: AppBackground(
         child: Scaffold(
+          extendBody: true,
           backgroundColor: Colors.transparent,
           body: IndexedStack(
             index: _selectedIndex,

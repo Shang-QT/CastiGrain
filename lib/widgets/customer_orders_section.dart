@@ -51,6 +51,10 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
         builder: (_) => CustomerOrderDetailsScreen(
           order: order,
           repository: widget.repository,
+          onConfirmed: () {
+            if (!mounted) return;
+            setState(() => _filter = _OrderFilter.confirmed);
+          },
         ),
       ),
     );
@@ -110,7 +114,7 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.taupe,
+                    color: AppColors.ink.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
@@ -121,27 +125,14 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'New Customer Orders',
-                        style: TextStyle(
-                          color: AppColors.ink,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Confirm to deduct stock automatically',
-                        style: TextStyle(
-                          color: AppColors.inkSoft,
-                          fontSize: 10.5,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'New Customer Orders',
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontSize: AppTextSizes.sectionHeader,
+                      fontWeight: AppFontWeights.semiBold,
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
                 if (pendingCount > 0) ...[
@@ -158,8 +149,8 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
                       '$pendingCount pending',
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.medium,
                       ),
                     ),
                   ),
@@ -196,6 +187,7 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
             if (snapshot.hasError)
               SaleInlineState(
                 icon: Icons.error_outline_rounded,
+                iconColor: AppColors.ink,
                 message: 'Customer orders could not be loaded.',
                 action: TextButton(
                   onPressed: _retry,
@@ -214,6 +206,7 @@ class _CustomerOrdersSectionState extends State<CustomerOrdersSection> {
                 icon: _filter == _OrderFilter.pending
                     ? Icons.inbox_outlined
                     : Icons.receipt_long_outlined,
+                iconColor: AppColors.ink,
                 message: switch (_filter) {
                   _OrderFilter.all => 'No customer orders yet.',
                   _OrderFilter.pending => 'No pending customer orders.',

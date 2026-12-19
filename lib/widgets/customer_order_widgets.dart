@@ -36,20 +36,15 @@ class CustomerOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = customerOrderStatusColor(order.status);
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -59,14 +54,14 @@ class CustomerOrderCard extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
+                      color: AppColors.ink.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       order.isPending
                           ? Icons.pending_actions_rounded
                           : Icons.receipt_long_rounded,
-                      color: color,
+                      color: AppColors.ink,
                       size: 20,
                     ),
                   ),
@@ -81,8 +76,8 @@ class CustomerOrderCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.ink,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
+                            fontSize: AppTextSizes.cardTitle,
+                            fontWeight: AppFontWeights.bold,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -90,7 +85,8 @@ class CustomerOrderCard extends StatelessWidget {
                           formatMovementDateTime(order.createdAt),
                           style: const TextStyle(
                             color: AppColors.inkSoft,
-                            fontSize: 10.5,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.regular,
                           ),
                         ),
                       ],
@@ -113,8 +109,8 @@ class CustomerOrderCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.ink,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                            fontSize: AppTextSizes.body,
+                            fontWeight: AppFontWeights.semiBold,
                           ),
                         ),
                       ),
@@ -124,7 +120,8 @@ class CustomerOrderCard extends StatelessWidget {
                         '@ ${formatPeso(item.pricePerSack)}',
                         style: const TextStyle(
                           color: AppColors.inkSoft,
-                          fontSize: 10.5,
+                          fontSize: AppTextSizes.caption,
+                          fontWeight: AppFontWeights.regular,
                         ),
                       ),
                     ],
@@ -140,7 +137,8 @@ class CustomerOrderCard extends StatelessWidget {
                       '${formatSacks(order.totalSacks)}',
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 10.5,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                   ),
@@ -148,8 +146,8 @@ class CustomerOrderCard extends StatelessWidget {
                     formatPeso(order.totalAmount),
                     style: const TextStyle(
                       color: AppColors.ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppTextSizes.cardTitle,
+                      fontWeight: AppFontWeights.bold,
                     ),
                   ),
                 ],

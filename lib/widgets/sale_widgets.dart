@@ -22,8 +22,8 @@ class SaleSectionCard extends StatelessWidget {
           title,
           style: const TextStyle(
             color: AppColors.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.sectionHeader,
+            fontWeight: AppFontWeights.semiBold,
           ),
         ),
         const SizedBox(height: 12),
@@ -50,8 +50,8 @@ class SaleStatusChip extends StatelessWidget {
       label,
       style: TextStyle(
         color: color,
-        fontSize: 9.5,
-        fontWeight: FontWeight.w700,
+        fontSize: AppTextSizes.caption,
+        fontWeight: AppFontWeights.medium,
       ),
     ),
   );
@@ -63,11 +63,13 @@ class SaleInlineState extends StatelessWidget {
     required this.icon,
     required this.message,
     this.action,
+    this.iconColor = AppColors.inkSoft,
   });
 
   final IconData icon;
   final String message;
   final Widget? action;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -79,12 +81,16 @@ class SaleInlineState extends StatelessWidget {
     ),
     child: Column(
       children: [
-        Icon(icon, size: 26, color: AppColors.inkSoft),
+        Icon(icon, size: 26, color: iconColor),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.inkSoft, fontSize: 12),
+          style: const TextStyle(
+            color: AppColors.inkSoft,
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.medium,
+          ),
         ),
         ?action,
       ],
@@ -111,9 +117,9 @@ class SaleStageIntro extends StatelessWidget {
       Text(
         eyebrow,
         style: const TextStyle(
-          color: AppColors.taupeDeep,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
+          color: AppColors.inkSoft,
+          fontSize: AppTextSizes.caption,
+          fontWeight: AppFontWeights.medium,
           letterSpacing: 1.5,
         ),
       ),
@@ -122,8 +128,8 @@ class SaleStageIntro extends StatelessWidget {
         title,
         style: const TextStyle(
           color: AppColors.ink,
-          fontSize: 24,
-          fontWeight: FontWeight.w700,
+          fontSize: AppTextSizes.screenTitle,
+          fontWeight: AppFontWeights.bold,
           letterSpacing: -0.5,
         ),
       ),
@@ -132,7 +138,8 @@ class SaleStageIntro extends StatelessWidget {
         description,
         style: const TextStyle(
           color: AppColors.inkSoft,
-          fontSize: 12,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.medium,
           height: 1.4,
         ),
       ),
@@ -155,7 +162,11 @@ class SaleDetailRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(color: AppColors.inkSoft, fontSize: 11),
+            style: const TextStyle(
+              color: AppColors.inkSoft,
+              fontSize: AppTextSizes.caption,
+              fontWeight: AppFontWeights.regular,
+            ),
           ),
         ),
         const SizedBox(width: 10),
@@ -165,8 +176,8 @@ class SaleDetailRow extends StatelessWidget {
             textAlign: TextAlign.right,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
+              fontSize: AppTextSizes.caption,
+              fontWeight: AppFontWeights.medium,
             ),
           ),
         ),
@@ -177,7 +188,11 @@ class SaleDetailRow extends StatelessWidget {
 
 InputDecoration saleInputDecoration({String? hint}) => InputDecoration(
   hintText: hint,
-  hintStyle: const TextStyle(color: AppColors.inkSoft, fontSize: 13),
+  hintStyle: const TextStyle(
+    color: AppColors.inkSoft,
+    fontSize: AppTextSizes.body,
+    fontWeight: AppFontWeights.medium,
+  ),
   filled: true,
   fillColor: AppColors.surface,
   contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),

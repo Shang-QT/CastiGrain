@@ -57,8 +57,8 @@ class ProductSackThumb extends StatelessWidget {
                   sackSize!.label,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 8,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                     letterSpacing: 0.1,
                   ),
                 ),

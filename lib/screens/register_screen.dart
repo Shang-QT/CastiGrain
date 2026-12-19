@@ -183,8 +183,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             'Account created',
             style: TextStyle(
               color: AuthColors.ink,
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.screenTitle,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
           content: Text(
@@ -195,7 +195,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       'be saved. Please log in and update it later.',
             style: const TextStyle(
               color: AuthColors.muted,
-              fontSize: 13.5,
+              fontSize: AppTextSizes.body,
+              fontWeight: AppFontWeights.medium,
               height: 1.5,
             ),
           ),
@@ -293,9 +294,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               'Register',
               style: TextStyle(
                 color: AuthColors.ink,
-                fontSize: 30,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
+                fontSize: AppTextSizes.screenTitle,
+                fontWeight: AppFontWeights.bold,
+                letterSpacing: -0.5,
                 height: 1.1,
               ),
             ),
@@ -304,7 +305,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               'Create your account to get started.',
               style: TextStyle(
                 color: AuthColors.muted,
-                fontSize: 14,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
                 height: 1.5,
               ),
             ),
@@ -460,7 +462,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   'Already have an account?',
                   style: TextStyle(
                     color: AuthColors.muted,
-                    fontSize: 13,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
                     height: 1.4,
                   ),
                 ),

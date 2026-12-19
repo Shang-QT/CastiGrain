@@ -25,8 +25,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   final _searchController = TextEditingController();
   late Stream<List<SaleTransaction>> _salesStream;
 
-  String _paymentFilter = 'All';
   String _dateFilter = 'All time';
+  String _sortFilter = 'Newest';
+  DateTime? _rangeStart;
+  DateTime? _rangeEndExclusive;
   String _search = '';
 
   @override
@@ -56,18 +58,138 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     );
   }
 
+  Future<DateTime?> _pickDate({
+    required String title,
+    required DateTime initialDate,
+    required DateTime firstDate,
+    required DateTime lastDate,
+  }) {
+    var selected = initialDate;
+    if (selected.isBefore(firstDate)) selected = firstDate;
+    if (selected.isAfter(lastDate)) selected = lastDate;
+    return showDialog<DateTime>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => Dialog(
+          backgroundColor: AppColors.surface,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 340),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppColors.ink,
+                      fontSize: AppTextSizes.screenTitle,
+                      fontWeight: AppFontWeights.bold,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  height: 330,
+                  child: CalendarDatePicker(
+                    initialDate: selected,
+                    firstDate: firstDate,
+                    lastDate: lastDate,
+                    onDateChanged: (value) =>
+                        setDialogState(() => selected = value),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        child: const Text('Cancel'),
+                      ),
+                      const SizedBox(width: 6),
+                      FilledButton(
+                        key: const ValueKey('sales-history-range-confirm'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.accent,
+                          foregroundColor: AppColors.ink,
+                        ),
+                        onPressed: () =>
+                            Navigator.of(dialogContext).pop(selected),
+                        child: const Text('Select'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickRangeStart(VoidCallback rebuildSheet) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await _pickDate(
+      title: 'Range start date',
+      initialDate: _rangeStart ?? today,
+      firstDate: DateTime(2000),
+      lastDate: today,
+    );
+    if (!mounted || picked == null) return;
+    final start = DateTime(picked.year, picked.month, picked.day);
+    setState(() {
+      _dateFilter = 'Range';
+      _rangeStart = start;
+      final end = _rangeEndExclusive;
+      if (end == null || !end.isAfter(start)) {
+        _rangeEndExclusive = start.add(const Duration(days: 1));
+      }
+    });
+    rebuildSheet();
+  }
+
+  Future<void> _pickRangeEnd(VoidCallback rebuildSheet) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final start = _rangeStart ?? DateTime(2000);
+    final firstDate = start.isAfter(today) ? today : start;
+    var initialDate = today;
+    if (_rangeEndExclusive != null) {
+      initialDate = _rangeEndExclusive!.subtract(const Duration(days: 1));
+      if (initialDate.isBefore(firstDate)) initialDate = firstDate;
+      if (initialDate.isAfter(today)) initialDate = today;
+    }
+    final picked = await _pickDate(
+      title: 'Range end date',
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: today,
+    );
+    if (!mounted || picked == null) return;
+    final end = DateTime(picked.year, picked.month, picked.day);
+    setState(() {
+      _dateFilter = 'Range';
+      final existingStart = _rangeStart;
+      if (existingStart == null || end.isBefore(existingStart)) {
+        _rangeStart = end;
+      }
+      _rangeEndExclusive = end.add(const Duration(days: 1));
+    });
+    rebuildSheet();
+  }
+
   List<SaleTransaction> _filterSales(List<SaleTransaction> sales) {
     final now = DateTime.now();
     final search = _search.trim().toLowerCase();
-    return sales.where((sale) {
-      if (_paymentFilter == 'Paid' &&
-          sale.paymentStatus != SalePaymentStatus.paid) {
-        return false;
-      }
-      if (_paymentFilter == 'Unpaid' &&
-          sale.paymentStatus != SalePaymentStatus.unpaid) {
-        return false;
-      }
+    final filtered = sales.where((sale) {
       if (_dateFilter == 'Today' && !_sameDay(sale.transactionDate, now)) {
         return false;
       }
@@ -83,12 +205,30 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
           )) {
         return false;
       }
+      if (_dateFilter == 'Range') {
+        if (_rangeStart == null || _rangeEndExclusive == null) return false;
+        if (sale.transactionDate.isBefore(_rangeStart!) ||
+            !sale.transactionDate.isBefore(_rangeEndExclusive!)) {
+          return false;
+        }
+      }
       if (search.isNotEmpty &&
           !sale.transactionNumber.toLowerCase().contains(search)) {
         return false;
       }
       return true;
     }).toList();
+    switch (_sortFilter) {
+      case 'Oldest':
+        filtered.sort((a, b) => a.transactionDate.compareTo(b.transactionDate));
+      case 'Smallest':
+        filtered.sort((a, b) => a.grandTotal.compareTo(b.grandTotal));
+      case 'Biggest':
+        filtered.sort((a, b) => b.grandTotal.compareTo(a.grandTotal));
+      default:
+        filtered.sort((a, b) => b.transactionDate.compareTo(a.transactionDate));
+    }
+    return filtered;
   }
 
   bool _sameDay(DateTime first, DateTime second) =>
@@ -101,6 +241,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     if (sales.isEmpty) {
       return SaleInlineState(
         icon: Icons.receipt_long_rounded,
+        iconColor: AppColors.ink,
         message: records.isEmpty
             ? 'No sales recorded yet.'
             : 'No sales match these filters.',
@@ -156,7 +297,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                         tooltip: 'Filter sales',
                         isActive:
                             _dateFilter != 'All time' ||
-                            _paymentFilter != 'All',
+                            _sortFilter != 'Newest',
                         onPressed: () => showAppFilterSheet(
                           context,
                           title: 'Filter sales',
@@ -171,36 +312,77 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                                   '30 days',
                                 ])
                                   AppFilterOption(
+                                    key: ValueKey('sales-history-date-$option'),
                                     label: option,
                                     selected: option == _dateFilter,
-                                    onTap: () =>
-                                        setState(() => _dateFilter = option),
+                                    onTap: () => setState(() {
+                                      _dateFilter = option;
+                                      _rangeStart = null;
+                                      _rangeEndExclusive = null;
+                                    }),
                                   ),
                               ],
                             ),
                             AppFilterSection(
-                              label: 'Payment',
+                              label: 'Range',
+                              builder: (context, rebuildSheet) {
+                                final rangeActive = _dateFilter == 'Range';
+                                return Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    AppFilterPill(
+                                      key: const ValueKey(
+                                        'sales-history-range-start',
+                                      ),
+                                      label: _rangeStart == null
+                                          ? 'From date'
+                                          : 'From ${formatMovementDate(_rangeStart!)}',
+                                      selected:
+                                          rangeActive && _rangeStart != null,
+                                      onTap: () =>
+                                          _pickRangeStart(rebuildSheet),
+                                    ),
+                                    AppFilterPill(
+                                      key: const ValueKey(
+                                        'sales-history-range-end',
+                                      ),
+                                      label: _rangeEndExclusive == null
+                                          ? 'To date'
+                                          : 'To ${formatMovementDate(_rangeEndExclusive!.subtract(const Duration(days: 1)))}',
+                                      selected:
+                                          rangeActive &&
+                                          _rangeEndExclusive != null,
+                                      onTap: () => _pickRangeEnd(rebuildSheet),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                            AppFilterSection(
+                              label: 'Sort by',
                               options: [
                                 for (final option in const [
-                                  'All',
-                                  'Paid',
-                                  'Unpaid',
+                                  'Newest',
+                                  'Oldest',
+                                  'Smallest',
+                                  'Biggest',
                                 ])
                                   AppFilterOption(
-                                    key: ValueKey(
-                                      'sales-history-payment-$option',
-                                    ),
+                                    key: ValueKey('sales-history-sort-$option'),
                                     label: option,
-                                    selected: option == _paymentFilter,
+                                    selected: option == _sortFilter,
                                     onTap: () =>
-                                        setState(() => _paymentFilter = option),
+                                        setState(() => _sortFilter = option),
                                   ),
                               ],
                             ),
                           ],
                           onReset: () => setState(() {
                             _dateFilter = 'All time';
-                            _paymentFilter = 'All';
+                            _sortFilter = 'Newest';
+                            _rangeStart = null;
+                            _rangeEndExclusive = null;
                           }),
                         ),
                       ),
@@ -213,6 +395,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                       if (snapshot.hasError) {
                         return SaleInlineState(
                           icon: Icons.error_outline_rounded,
+                          iconColor: AppColors.ink,
                           message: 'Sales could not be loaded.',
                           action: TextButton(
                             onPressed: () => setState(_startStream),
@@ -269,14 +452,13 @@ class _SaleHistoryCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: (voided ? AppColors.danger : AppColors.success)
-                      .withValues(alpha: 0.12),
+                  color: AppColors.ink.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.receipt_long_rounded,
                   size: 19,
-                  color: voided ? AppColors.danger : AppColors.success,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(width: 11),
@@ -290,8 +472,8 @@ class _SaleHistoryCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -301,7 +483,8 @@ class _SaleHistoryCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 10.5,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -309,7 +492,8 @@ class _SaleHistoryCard extends StatelessWidget {
                       formatMovementDateTime(sale.transactionDate),
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 10,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                   ],
@@ -323,8 +507,8 @@ class _SaleHistoryCard extends StatelessWidget {
                     formatPeso(sale.grandTotal),
                     style: const TextStyle(
                       color: AppColors.ink,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppTextSizes.cardTitle,
+                      fontWeight: AppFontWeights.bold,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -347,7 +531,8 @@ class _SaleHistoryCard extends StatelessWidget {
                         : 'Credit',
                     style: const TextStyle(
                       color: AppColors.inkSoft,
-                      fontSize: 9.5,
+                      fontSize: AppTextSizes.caption,
+                      fontWeight: AppFontWeights.regular,
                     ),
                   ),
                 ],

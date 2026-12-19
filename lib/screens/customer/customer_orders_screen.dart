@@ -29,7 +29,10 @@ class CustomerOrdersScreen extends StatefulWidget {
 }
 
 class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
+  static const int _pageSize = 10;
+
   late Stream<List<CustomerOrder>> _ordersStream;
+  int _currentPage = 0;
 
   @override
   void initState() {
@@ -101,12 +104,65 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
                               'Orders you place will appear here.',
                         );
                       }
-                      return ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
-                        itemCount: orders.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) =>
-                            _CustomerOrderHistoryCard(order: orders[index]),
+                      final pageCount = (orders.length / _pageSize).ceil();
+                      final currentPage = _currentPage >= pageCount
+                          ? pageCount - 1
+                          : _currentPage;
+                      final pageOrders = orders
+                          .skip(currentPage * _pageSize)
+                          .take(_pageSize)
+                          .toList();
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 112),
+                        children: [
+                          for (var i = 0; i < pageOrders.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 10),
+                            _CustomerOrderHistoryCard(
+                              key: ValueKey(
+                                'customer-order-${pageOrders[i].id}',
+                              ),
+                              order: pageOrders[i],
+                            ),
+                          ],
+                          if (pageCount > 1) ...[
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                IconButton(
+                                  key: const ValueKey('orders-previous-page'),
+                                  tooltip: 'Previous page',
+                                  onPressed: currentPage == 0
+                                      ? null
+                                      : () => setState(
+                                          () => _currentPage = currentPage - 1,
+                                        ),
+                                  icon: const Icon(Icons.chevron_left_rounded),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    'Page ${currentPage + 1} of $pageCount',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: AppColors.inkSoft,
+                                      fontSize: AppTextSizes.caption,
+                                      fontWeight: AppFontWeights.medium,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  key: const ValueKey('orders-next-page'),
+                                  tooltip: 'Next page',
+                                  onPressed: currentPage >= pageCount - 1
+                                      ? null
+                                      : () => setState(
+                                          () => _currentPage = currentPage + 1,
+                                        ),
+                                  icon: const Icon(Icons.chevron_right_rounded),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       );
                     },
                   ),
@@ -142,24 +198,14 @@ class _OrdersHeader extends StatelessWidget {
         ),
         const SizedBox(width: 11),
         const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'My Orders',
-                style: TextStyle(
-                  color: AppColors.ink,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              SizedBox(height: 2),
-              Text(
-                'Store pickup only · submitted orders are read-only',
-                style: TextStyle(color: AppColors.inkSoft, fontSize: 11.5),
-              ),
-            ],
+          child: Text(
+            'My Orders',
+            style: TextStyle(
+              color: AppColors.ink,
+              fontSize: AppTextSizes.screenTitle,
+              fontWeight: AppFontWeights.bold,
+              letterSpacing: -0.5,
+            ),
           ),
         ),
       ],
@@ -167,13 +213,28 @@ class _OrdersHeader extends StatelessWidget {
   }
 }
 
-class _CustomerOrderHistoryCard extends StatelessWidget {
-  const _CustomerOrderHistoryCard({required this.order});
+class _CustomerOrderHistoryCard extends StatefulWidget {
+  const _CustomerOrderHistoryCard({super.key, required this.order});
 
   final CustomerOrder order;
 
   @override
+  State<_CustomerOrderHistoryCard> createState() =>
+      _CustomerOrderHistoryCardState();
+}
+
+class _CustomerOrderHistoryCardState extends State<_CustomerOrderHistoryCard> {
+  static const int _collapsedItemCount = 3;
+
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final order = widget.order;
+    final hasMoreItems = order.items.length > _collapsedItemCount;
+    final visibleItems = _expanded
+        ? order.items
+        : order.items.take(_collapsedItemCount);
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
@@ -190,8 +251,8 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
                   order.reference,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
+                    fontSize: AppTextSizes.cardTitle,
+                    fontWeight: AppFontWeights.bold,
                     letterSpacing: 0.1,
                   ),
                 ),
@@ -202,10 +263,14 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Submitted ${formatMovementDateTime(order.createdAt)}',
-            style: const TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
+            style: const TextStyle(
+              color: AppColors.inkSoft,
+              fontSize: AppTextSizes.caption,
+              fontWeight: AppFontWeights.regular,
+            ),
           ),
           const SizedBox(height: 12),
-          for (final item in order.items)
+          for (final item in visibleItems)
             Padding(
               padding: const EdgeInsets.only(bottom: 7),
               child: Row(
@@ -216,8 +281,8 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
                       item.productName,
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
+                        fontSize: AppTextSizes.body,
+                        fontWeight: AppFontWeights.semiBold,
                       ),
                     ),
                   ),
@@ -226,8 +291,8 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
                     '${item.quantitySacks} × ${item.sackSize.label}',
                     style: const TextStyle(
                       color: AppColors.inkSoft,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: AppTextSizes.caption,
+                      fontWeight: AppFontWeights.regular,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -238,11 +303,31 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
                       textAlign: TextAlign.right,
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 11.5,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                   ),
                 ],
+              ),
+            ),
+          if (hasMoreItems)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: ValueKey('order-view-more-${order.id}'),
+                onPressed: () => setState(() => _expanded = !_expanded),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.taupeDeep,
+                  minimumSize: const Size(0, 30),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: const TextStyle(
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.semiBold,
+                  ),
+                ),
+                child: Text(_expanded ? 'View less' : 'View more'),
               ),
             ),
           const Divider(color: AppColors.border, height: 18),
@@ -257,15 +342,19 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
               const Expanded(
                 child: Text(
                   'Store pickup',
-                  style: TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
+                  style: TextStyle(
+                    color: AppColors.inkSoft,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.regular,
+                  ),
                 ),
               ),
               Text(
                 formatPeso(order.totalAmount),
                 style: const TextStyle(
                   color: AppColors.ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontSize: AppTextSizes.cardTitle,
+                  fontWeight: AppFontWeights.bold,
                 ),
               ),
             ],
@@ -282,7 +371,8 @@ class _CustomerOrderHistoryCard extends StatelessWidget {
                 'Reason: ${order.rejectionReason}',
                 style: const TextStyle(
                   color: AppColors.danger,
-                  fontSize: 10.5,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: AppFontWeights.medium,
                   height: 1.4,
                 ),
               ),

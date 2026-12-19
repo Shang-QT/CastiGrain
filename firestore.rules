@@ -118,6 +118,21 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function validBusinessInfo(data) {
+      return data.keys().hasOnly(['name', 'address', 'contactNumber', 'updatedAt'])
+        && data.keys().hasAll(['name', 'address', 'contactNumber', 'updatedAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 160
+        && data.address is string
+        && data.address.size() > 0
+        && data.address.size() <= 300
+        && data.contactNumber is string
+        && data.contactNumber.size() > 0
+        && data.contactNumber.size() <= 40
+        && data.updatedAt is timestamp;
+    }
+
     function validSale(data) {
       return isNonEmptyString(data.transactionNumber)
         && data.transactionDate is timestamp
@@ -365,6 +380,13 @@ service cloud.firestore {
           && validSelfUserUpdate(request.resource.data))
         || (isAdmin() && validAdminUserUpdate(request.resource.data))
       );
+      allow delete: if false;
+    }
+
+    // Business profile settings are maintained only by administrators.
+    match /settings/business {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && validBusinessInfo(request.resource.data);
       allow delete: if false;
     }
 

@@ -147,8 +147,8 @@ class _CustomerAddProductDialogState extends State<_CustomerAddProductDialog> {
                           'Product details',
                           style: TextStyle(
                             color: AppColors.ink,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
+                            fontSize: AppTextSizes.screenTitle,
+                            fontWeight: AppFontWeights.bold,
                             letterSpacing: -0.5,
                           ),
                         ),
@@ -189,8 +189,8 @@ class _CustomerAddProductDialogState extends State<_CustomerAddProductDialog> {
                                 'Quantity',
                                 style: TextStyle(
                                   color: AppColors.ink,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: AppTextSizes.sectionHeader,
+                                  fontWeight: AppFontWeights.semiBold,
                                 ),
                               ),
                             ),
@@ -216,8 +216,8 @@ class _CustomerAddProductDialogState extends State<_CustomerAddProductDialog> {
                             formatSacks(stock),
                             style: const TextStyle(
                               color: AppColors.inkSoft,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontSize: AppTextSizes.caption,
+                              fontWeight: AppFontWeights.medium,
                             ),
                           ),
                         ),
@@ -227,8 +227,8 @@ class _CustomerAddProductDialogState extends State<_CustomerAddProductDialog> {
                             _error!,
                             style: const TextStyle(
                               color: AppColors.danger,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontSize: AppTextSizes.caption,
+                              fontWeight: AppFontWeights.medium,
                             ),
                           ),
                         ],
@@ -290,10 +290,10 @@ class _ProductCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 26,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.7,
-              height: 1.1,
+              fontSize: AppTextSizes.cardTitle,
+              fontWeight: AppFontWeights.bold,
+              letterSpacing: -0.2,
+              height: 1.25,
             ),
           ),
           const SizedBox(height: 8),
@@ -301,8 +301,8 @@ class _ProductCard extends StatelessWidget {
             '${formatPeso(price)} / sack',
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontSize: AppTextSizes.cardTitle,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
           const SizedBox(height: 2),
@@ -310,8 +310,8 @@ class _ProductCard extends StatelessWidget {
             '${formatPeso(pricePerKg)} / kg',
             style: const TextStyle(
               color: AppColors.inkSoft,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
+              fontSize: AppTextSizes.caption,
+              fontWeight: AppFontWeights.medium,
             ),
           ),
           const SizedBox(height: 14),
@@ -326,9 +326,9 @@ class _ProductCard extends StatelessWidget {
             child: Text(
               '${formatSacks(stock)} left',
               style: const TextStyle(
-                color: AppColors.ink,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                color: AppColors.inkSoft,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.medium,
               ),
             ),
           ),
@@ -411,8 +411,8 @@ class _QuantityStepper extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
+              fontSize: AppTextSizes.body,
+              fontWeight: AppFontWeights.semiBold,
             ),
             decoration: const InputDecoration(
               isDense: true,
@@ -483,16 +483,20 @@ class _Footer extends StatelessWidget {
                 const Expanded(
                   child: Text(
                     'Subtotal',
-                    style: TextStyle(color: AppColors.inkSoft, fontSize: 14),
+                    style: TextStyle(
+                      color: AppColors.inkSoft,
+                      fontSize: AppTextSizes.body,
+                      fontWeight: AppFontWeights.medium,
+                    ),
                   ),
                 ),
                 Text(
                   formatPeso(subtotal),
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.4,
+                    fontSize: AppTextSizes.cardTitle,
+                    fontWeight: AppFontWeights.bold,
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -512,8 +516,8 @@ class _Footer extends StatelessWidget {
                 disabledForegroundColor: AppColors.ink,
                 minimumSize: const Size.fromHeight(54),
                 textStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),

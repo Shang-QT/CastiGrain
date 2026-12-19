@@ -8,6 +8,8 @@ import 'screens/customer/customer_shell.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/register_screen.dart';
+import 'services/account_security_service.dart';
+import 'services/business_info_repository.dart';
 import 'services/customer_order_repository.dart';
 import 'services/dashboard_repository.dart';
 import 'services/firestore_customer_order_repository.dart';
@@ -48,6 +50,8 @@ class CastiGrainApp extends StatelessWidget {
     this.purchaseRepository,
     this.supplierRepository,
     this.userRepository,
+    this.businessInfoRepository,
+    this.accountSecurityService,
   });
 
   /// Optional overrides used by widget tests. When omitted, authentication
@@ -63,6 +67,8 @@ class CastiGrainApp extends StatelessWidget {
   final PurchaseRepository? purchaseRepository;
   final SupplierRepository? supplierRepository;
   final UserRepository? userRepository;
+  final BusinessInfoRepository? businessInfoRepository;
+  final AccountSecurityService? accountSecurityService;
 
   @override
   Widget build(BuildContext context) {
@@ -85,14 +91,21 @@ class CastiGrainApp extends StatelessWidget {
           createCustomerAccount: createCustomerAccount,
           userRepository: userRepository,
         ),
-        '/dashboard': (_) => MainShell(
-          inventoryRepository: inventoryRepository,
-          salesRepository: salesRepository,
-          customerOrderRepository: customerOrderRepository,
-          dashboardRepository: dashboardRepository,
-          purchaseRepository: purchaseRepository,
-          supplierRepository: supplierRepository,
-        ),
+        '/dashboard': (context) {
+          final arguments = ModalRoute.of(context)?.settings.arguments;
+          return MainShell(
+            user: arguments is AppUser ? arguments : null,
+            inventoryRepository: inventoryRepository,
+            salesRepository: salesRepository,
+            customerOrderRepository: customerOrderRepository,
+            dashboardRepository: dashboardRepository,
+            purchaseRepository: purchaseRepository,
+            supplierRepository: supplierRepository,
+            userRepository: userRepository,
+            businessInfoRepository: businessInfoRepository,
+            accountSecurityService: accountSecurityService,
+          );
+        },
         '/customer': (context) {
           final arguments = ModalRoute.of(context)?.settings.arguments;
           if (arguments is! AppUser) {

@@ -213,7 +213,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 return SafeArea(
                   bottom: false,
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -360,8 +360,8 @@ class _Greeting extends StatelessWidget {
           '${date.day} ${_months[date.month - 1].toUpperCase()}',
           style: TextStyle(
             color: AppColors.inkSoft.withValues(alpha: 0.9),
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
+            fontSize: AppTextSizes.caption,
+            fontWeight: AppFontWeights.medium,
             letterSpacing: 1.4,
           ),
         ),
@@ -370,9 +370,9 @@ class _Greeting extends StatelessWidget {
           'Good Day, Admin!',
           style: TextStyle(
             color: AppColors.ink,
-            fontSize: 27,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.7,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
+            letterSpacing: -0.5,
             height: 1.15,
           ),
         ),
@@ -443,7 +443,6 @@ class _SummaryGrid extends StatelessWidget {
                 label: "Today's Sales",
                 value: salesReady ? formatPeso(todaySales) : '—',
                 icon: Icons.point_of_sale_rounded,
-                tone: _CardTone.sage,
                 onTap: onOpenSales,
               ),
             ),
@@ -453,7 +452,6 @@ class _SummaryGrid extends StatelessWidget {
                 label: "Today's Purchases",
                 value: purchasesReady ? formatPeso(todayPurchases) : '—',
                 icon: Icons.shopping_bag_rounded,
-                tone: _CardTone.gold,
                 onTap: onOpenPurchases,
               ),
             ),
@@ -471,7 +469,6 @@ class _SummaryGrid extends StatelessWidget {
                     ? formatSacks(_totalSacks(productsSnapshot.data!))
                     : '—',
                 icon: Icons.warehouse_rounded,
-                tone: _CardTone.sage,
                 onTap: onOpenInventory,
               ),
             ),
@@ -492,7 +489,6 @@ class _SummaryGrid extends StatelessWidget {
                         ? '—'
                         : formatPeso(unpaid),
                     icon: Icons.account_balance_wallet_rounded,
-                    tone: _CardTone.gold,
                     onTap: onOpenUnpaidPurchases,
                   );
                 },
@@ -549,36 +545,24 @@ double _totalSacks(List<Product> products) {
   return total;
 }
 
-enum _CardTone { sage, gold }
-
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.label,
     required this.value,
     required this.icon,
-    required this.tone,
     required this.onTap,
   });
 
   final String label;
   final String value;
   final IconData icon;
-  final _CardTone tone;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final toneColor = tone == _CardTone.sage
-        ? AppColors.taupe
-        : AppColors.accent;
-    final iconColor = tone == _CardTone.sage
-        ? AppColors.ink
-        : AppColors.accentInk;
     return Material(
-      color: AppColors.taupeWash,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -598,8 +582,8 @@ class _SummaryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.inkSoft,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
+                          fontSize: AppTextSizes.caption,
+                          fontWeight: AppFontWeights.medium,
                           height: 1.15,
                         ),
                       ),
@@ -609,10 +593,10 @@ class _SummaryCard extends StatelessWidget {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        color: toneColor,
+                        color: AppColors.ink.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Icon(icon, size: 15, color: iconColor),
+                      child: Icon(icon, size: 15, color: AppColors.ink),
                     ),
                   ],
                 ),
@@ -625,9 +609,9 @@ class _SummaryCard extends StatelessWidget {
                     maxLines: 1,
                     style: const TextStyle(
                       color: AppColors.ink,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
+                      fontSize: AppTextSizes.cardTitle,
+                      fontWeight: AppFontWeights.bold,
+                      letterSpacing: -0.4,
                       height: 1.1,
                     ),
                   ),
@@ -705,8 +689,8 @@ class _SalesPerformance extends StatelessWidget {
                               'Sales revenue',
                               style: TextStyle(
                                 color: AppColors.inkSoft,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                fontSize: AppTextSizes.caption,
+                                fontWeight: AppFontWeights.medium,
                               ),
                             ),
                           ),
@@ -721,8 +705,8 @@ class _SalesPerformance extends StatelessWidget {
                                 maxLines: 1,
                                 style: const TextStyle(
                                   color: AppColors.ink,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: AppTextSizes.cardTitle,
+                                  fontWeight: AppFontWeights.bold,
                                 ),
                               ),
                             ),
@@ -828,8 +812,10 @@ class _PeriodButton extends StatelessWidget {
             label,
             style: TextStyle(
               color: selected ? AppColors.ink : AppColors.inkSoft,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.body,
+              fontWeight: selected
+                  ? AppFontWeights.semiBold
+                  : AppFontWeights.medium,
             ),
           ),
         ),
@@ -894,12 +880,18 @@ class _Chart extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (final index in labels)
-                    Text(
-                      buckets[index].label,
-                      style: const TextStyle(
-                        color: AppColors.inkSoft,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          buckets[index].label,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: AppColors.inkSoft,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.medium,
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -934,7 +926,11 @@ class _AxisLabel extends StatelessWidget {
     child: Text(
       formatPeso(value),
       maxLines: 1,
-      style: const TextStyle(color: AppColors.inkSoft, fontSize: 8),
+      style: const TextStyle(
+        color: AppColors.inkSoft,
+        fontSize: AppTextSizes.caption,
+        fontWeight: AppFontWeights.regular,
+      ),
     ),
   );
 }
@@ -1120,12 +1116,12 @@ class _InventoryAlertRow extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.18),
+                  color: AppColors.ink.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.warning_amber_rounded,
-                  color: AppColors.accentInk,
+                  color: AppColors.ink,
                   size: 18,
                 ),
               ),
@@ -1140,8 +1136,8 @@ class _InventoryAlertRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -1150,7 +1146,8 @@ class _InventoryAlertRow extends StatelessWidget {
                       '${formatSacks(alert.quantity)} remaining',
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 10.5,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                   ],
@@ -1167,8 +1164,8 @@ class _InventoryAlertRow extends StatelessWidget {
                   'LOW',
                   style: TextStyle(
                     color: AppColors.danger,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -1232,8 +1229,8 @@ class _RecentTransactions extends StatelessWidget {
                   'View all',
                   style: TextStyle(
                     color: AppColors.ink,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.semiBold,
                   ),
                 ),
                 Icon(
@@ -1379,13 +1376,12 @@ class _RecentTransactionRow extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: (isSale ? AppColors.success : AppColors.accentInk)
-                      .withValues(alpha: 0.12),
+                  color: AppColors.ink.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   isSale ? Icons.south_west_rounded : Icons.north_east_rounded,
-                  color: isSale ? AppColors.success : AppColors.accentInk,
+                  color: AppColors.ink,
                   size: 17,
                 ),
               ),
@@ -1400,8 +1396,8 @@ class _RecentTransactionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -1411,7 +1407,8 @@ class _RecentTransactionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 10,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -1421,7 +1418,8 @@ class _RecentTransactionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 9,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                   ],
@@ -1438,8 +1436,8 @@ class _RecentTransactionRow extends StatelessWidget {
                     textAlign: TextAlign.end,
                     style: TextStyle(
                       color: isSale ? AppColors.ink : AppColors.ink,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppTextSizes.cardTitle,
+                      fontWeight: AppFontWeights.bold,
                     ),
                   ),
                 ),
@@ -1485,8 +1483,8 @@ class _SectionTitle extends StatelessWidget {
             title,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.sectionHeader,
+              fontWeight: AppFontWeights.semiBold,
             ),
           ),
         ),
@@ -1501,7 +1499,13 @@ class _SectionTitle extends StatelessWidget {
               minimumSize: const Size(0, 34),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text(actionLabel!, style: const TextStyle(fontSize: 10.5)),
+            child: Text(
+              actionLabel!,
+              style: const TextStyle(
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.semiBold,
+              ),
+            ),
           ),
       ],
     );
@@ -1540,8 +1544,8 @@ class _DashboardPageControls extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.inkSoft,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
+              fontSize: AppTextSizes.caption,
+              fontWeight: AppFontWeights.medium,
             ),
           ),
         ),
@@ -1619,14 +1623,15 @@ class _InlineState extends StatelessWidget {
     padding: const EdgeInsets.all(20),
     child: Column(
       children: [
-        Icon(icon, color: AppColors.inkSoft, size: 24),
+        Icon(icon, color: AppColors.ink, size: 24),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: AppColors.inkSoft,
-            fontSize: 11,
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.medium,
             height: 1.4,
           ),
         ),
@@ -1655,14 +1660,18 @@ class _ErrorBanner extends StatelessWidget {
             children: [
               const Icon(
                 Icons.cloud_off_rounded,
-                color: AppColors.danger,
+                color: AppColors.ink,
                 size: 17,
               ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
                   'Some dashboard data is unavailable.',
-                  style: TextStyle(color: AppColors.ink, fontSize: 10.5),
+                  style: TextStyle(
+                    color: AppColors.ink,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
+                  ),
                 ),
               ),
               TextButton(onPressed: onRetry, child: const Text('Retry')),

@@ -89,8 +89,8 @@ class InventoryPageHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.inkSoft.withValues(alpha: 0.9),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                     letterSpacing: 1.4,
                   ),
                 ),
@@ -102,8 +102,8 @@ class InventoryPageHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.ink,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSizes.screenTitle,
+                  fontWeight: AppFontWeights.bold,
                   letterSpacing: -0.5,
                   height: 1.15,
                 ),
@@ -127,10 +127,10 @@ class InventorySectionLabel extends StatelessWidget {
     return Text(
       text.toUpperCase(),
       style: const TextStyle(
-        color: AppColors.taupeDeep,
-        fontSize: 9.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.2,
+        color: AppColors.ink,
+        fontSize: AppTextSizes.sectionHeader,
+        fontWeight: AppFontWeights.semiBold,
+        letterSpacing: 0.4,
       ),
     );
   }
@@ -175,9 +175,9 @@ class InventorySubPageHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 25,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.6,
+              fontSize: AppTextSizes.screenTitle,
+              fontWeight: AppFontWeights.bold,
+              letterSpacing: -0.5,
               height: 1.15,
             ),
           ),
@@ -199,9 +199,9 @@ class InventoryPageTitle extends StatelessWidget {
       title,
       style: const TextStyle(
         color: AppColors.ink,
-        fontSize: 30,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.8,
+        fontSize: AppTextSizes.screenTitle,
+        fontWeight: AppFontWeights.bold,
+        letterSpacing: -0.5,
         height: 1.1,
       ),
     );
@@ -238,8 +238,8 @@ class InventoryFieldLabel extends StatelessWidget {
               text,
               style: const TextStyle(
                 color: AppColors.inkSoft,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.semiBold,
                 letterSpacing: 0.1,
               ),
             ),
@@ -250,8 +250,8 @@ class InventoryFieldLabel extends StatelessWidget {
               'optional',
               style: TextStyle(
                 color: AppColors.inkSoft.withValues(alpha: 0.85),
-                fontSize: 10.5,
-                fontWeight: FontWeight.w500,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.regular,
               ),
             ),
           ],
@@ -279,8 +279,8 @@ InputDecoration inventoryFieldDecoration({
     hintText: hint,
     hintStyle: TextStyle(
       color: AppColors.inkSoft.withValues(alpha: enabled ? 0.9 : 0.45),
-      fontSize: 13.5,
-      fontWeight: FontWeight.w400,
+      fontSize: AppTextSizes.body,
+      fontWeight: AppFontWeights.medium,
     ),
     filled: true,
     fillColor: enabled ? AppColors.surface : AppColors.surfaceMuted,
@@ -288,11 +288,7 @@ InputDecoration inventoryFieldDecoration({
     contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
     prefixIcon: prefixIcon == null
         ? null
-        : Icon(
-            prefixIcon,
-            size: 19,
-            color: AppColors.inkSoft.withValues(alpha: enabled ? 0.9 : 0.4),
-          ),
+        : Icon(prefixIcon, size: 19, color: AppColors.ink),
     prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
     suffixIcon: suffixIcon,
     suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -306,13 +302,14 @@ InputDecoration inventoryFieldDecoration({
     helperText: helperText,
     helperStyle: const TextStyle(
       color: AppColors.inkSoft,
-      fontSize: 11,
+      fontSize: AppTextSizes.caption,
+      fontWeight: AppFontWeights.regular,
       height: 1.4,
     ),
     errorStyle: const TextStyle(
       color: AppColors.danger,
-      fontSize: 11.5,
-      fontWeight: FontWeight.w500,
+      fontSize: AppTextSizes.caption,
+      fontWeight: AppFontWeights.medium,
       height: 1.4,
     ),
   );
@@ -320,8 +317,8 @@ InputDecoration inventoryFieldDecoration({
 
 const TextStyle inventoryFieldTextStyle = TextStyle(
   color: AppColors.ink,
-  fontSize: 14.5,
-  fontWeight: FontWeight.w600,
+  fontSize: AppTextSizes.body,
+  fontWeight: AppFontWeights.semiBold,
   letterSpacing: 0.1,
 );
 
@@ -350,24 +347,24 @@ class InventoryChoiceChip extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(13)),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 15, color: foreground),
+                  Icon(icon, size: 15, color: AppColors.ink),
                   const SizedBox(width: 6),
                 ],
                 Text(
                   label,
                   style: TextStyle(
                     color: foreground,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: selected
+                        ? AppFontWeights.semiBold
+                        : AppFontWeights.medium,
                     letterSpacing: 0.1,
                   ),
                 ),
@@ -409,8 +406,8 @@ class InventoryPrimaryButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(
-          fontSize: 14.5,
-          fontWeight: FontWeight.w700,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.semiBold,
           letterSpacing: 0.1,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
@@ -476,7 +473,10 @@ class InventorySecondaryButton extends StatelessWidget {
         ),
         minimumSize: const Size.fromHeight(48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.semiBold,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
       child: FittedBox(
@@ -485,7 +485,7 @@ class InventorySecondaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 17),
+              Icon(icon, size: 17, color: AppColors.ink),
               const SizedBox(width: 7),
             ],
             Text(label),
@@ -554,8 +554,8 @@ class InventoryStatusPill extends StatelessWidget {
             label,
             style: TextStyle(
               color: foreground,
-              fontSize: 8.5,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.caption,
+              fontWeight: AppFontWeights.medium,
               letterSpacing: 0.2,
             ),
           ),
@@ -608,8 +608,8 @@ class InventoryFormSection extends StatelessWidget {
             title,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.sectionHeader,
+              fontWeight: AppFontWeights.semiBold,
             ),
           ),
           const SizedBox(height: 12),
@@ -653,8 +653,8 @@ class InventoryLoadingState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.inkSoft,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontSize: AppTextSizes.body,
+              fontWeight: AppFontWeights.medium,
             ),
           ),
         ],
@@ -684,19 +684,15 @@ class InventoryErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.cloud_off_rounded,
-            size: 28,
-            color: AppColors.danger,
-          ),
+          const Icon(Icons.cloud_off_rounded, size: 28, color: AppColors.ink),
           const SizedBox(height: 10),
           const Text(
             'Unable to load inventory',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.ink,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+              fontSize: AppTextSizes.sectionHeader,
+              fontWeight: AppFontWeights.semiBold,
             ),
           ),
           const SizedBox(height: 4),
@@ -705,7 +701,8 @@ class InventoryErrorState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.inkSoft,
-              fontSize: 11.5,
+              fontSize: AppTextSizes.body,
+              fontWeight: AppFontWeights.medium,
               height: 1.4,
             ),
           ),
@@ -716,7 +713,10 @@ class InventoryErrorState extends StatelessWidget {
             icon: const Icon(Icons.refresh_rounded, size: 17),
             label: const Text(
               'Try again',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.semiBold,
+              ),
             ),
           ),
         ],
@@ -749,22 +749,26 @@ class InventoryEmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 26, color: AppColors.inkSoft),
+          Icon(icon, size: 26, color: AppColors.ink),
           const SizedBox(height: 8),
           Text(
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.ink,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+              fontSize: AppTextSizes.sectionHeader,
+              fontWeight: AppFontWeights.semiBold,
             ),
           ),
           const SizedBox(height: 3),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.inkSoft, fontSize: 11),
+            style: const TextStyle(
+              color: AppColors.inkSoft,
+              fontSize: AppTextSizes.body,
+              fontWeight: AppFontWeights.medium,
+            ),
           ),
         ],
       ),

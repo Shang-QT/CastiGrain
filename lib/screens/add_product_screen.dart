@@ -353,7 +353,7 @@ class _OpeningStockPreview extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.only(top: 2),
-          child: Icon(Icons.scale_outlined, size: 16, color: AppColors.inkSoft),
+          child: Icon(Icons.scale_outlined, size: 16, color: AppColors.ink),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -364,8 +364,8 @@ class _OpeningStockPreview extends StatelessWidget {
                 'Calculated opening stock',
                 style: TextStyle(
                   color: AppColors.inkSoft,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: AppFontWeights.medium,
                 ),
               ),
               if (hasQuantity) ...[
@@ -374,8 +374,8 @@ class _OpeningStockPreview extends StatelessWidget {
                   '${formatNumber(sacks)} × ${sackSize!.kilograms} kg',
                   style: TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w500,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.regular,
                   ),
                 ),
               ],
@@ -387,8 +387,8 @@ class _OpeningStockPreview extends StatelessWidget {
           formatKilograms(stockKg),
           style: const TextStyle(
             color: AppColors.ink,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
+            fontSize: AppTextSizes.cardTitle,
+            fontWeight: AppFontWeights.bold,
             letterSpacing: -0.3,
           ),
         ),

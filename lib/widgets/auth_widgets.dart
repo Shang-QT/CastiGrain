@@ -28,8 +28,8 @@ final RegExp authEmailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 const TextStyle authFieldTextStyle = TextStyle(
   color: AuthColors.fieldText,
-  fontSize: 15,
-  fontWeight: FontWeight.w500,
+  fontSize: AppTextSizes.body,
+  fontWeight: AppFontWeights.medium,
   letterSpacing: 0.1,
 );
 
@@ -51,8 +51,8 @@ InputDecoration authFieldDecoration({
     hintText: hint,
     hintStyle: TextStyle(
       color: AuthColors.fieldText.withValues(alpha: enabled ? 0.45 : 0.3),
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
+      fontSize: AppTextSizes.body,
+      fontWeight: AppFontWeights.medium,
     ),
     filled: true,
     fillColor: enabled ? AuthColors.field : AppColors.surfaceMuted,
@@ -76,12 +76,16 @@ InputDecoration authFieldDecoration({
     // pushes the surrounding fields down. The compact style keeps the gap
     // between fields tight while preserving that stability.
     helperText: ' ',
-    helperStyle: const TextStyle(fontSize: 11.5, height: 1.2),
+    helperStyle: const TextStyle(
+      fontSize: AppTextSizes.caption,
+      fontWeight: AppFontWeights.regular,
+      height: 1.2,
+    ),
     errorMaxLines: 1,
     errorStyle: const TextStyle(
       color: AuthColors.error,
-      fontSize: 11.5,
-      fontWeight: FontWeight.w500,
+      fontSize: AppTextSizes.caption,
+      fontWeight: AppFontWeights.medium,
       height: 1.2,
     ),
   );
@@ -93,8 +97,8 @@ ButtonStyle authTextButtonStyle() {
     foregroundColor: AuthColors.ink,
     disabledForegroundColor: AppColors.inkSoft,
     textStyle: const TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
+      fontSize: AppTextSizes.body,
+      fontWeight: AppFontWeights.semiBold,
       letterSpacing: 0,
     ),
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -181,8 +185,8 @@ class AuthBrandHeader extends StatelessWidget {
                       'Casti',
                       style: TextStyle(
                         color: AuthColors.ink,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppTextSizes.screenTitle,
+                        fontWeight: AppFontWeights.bold,
                         letterSpacing: -0.5,
                         height: 1.05,
                       ),
@@ -191,8 +195,8 @@ class AuthBrandHeader extends StatelessWidget {
                       'Grain',
                       style: TextStyle(
                         color: AuthColors.inkSoft,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppTextSizes.screenTitle,
+                        fontWeight: AppFontWeights.bold,
                         letterSpacing: -0.5,
                         height: 1.05,
                       ),
@@ -204,9 +208,9 @@ class AuthBrandHeader extends StatelessWidget {
                   'RICE TRADING MANAGEMENT',
                   style: TextStyle(
                     color: AuthColors.muted,
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.6,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
+                    letterSpacing: 1.2,
                   ),
                 ),
               ],
@@ -229,8 +233,8 @@ class AuthFieldLabel extends StatelessWidget {
       text,
       style: const TextStyle(
         color: AuthColors.inkSoft,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
+        fontSize: AppTextSizes.caption,
+        fontWeight: AppFontWeights.medium,
         letterSpacing: 0.1,
       ),
     );
@@ -247,8 +251,8 @@ class AuthFooter extends StatelessWidget {
       textAlign: TextAlign.center,
       style: TextStyle(
         color: AuthColors.muted,
-        fontSize: 10.5,
-        fontWeight: FontWeight.w500,
+        fontSize: AppTextSizes.caption,
+        fontWeight: AppFontWeights.regular,
         letterSpacing: 0.2,
         height: 1.5,
       ),
@@ -285,8 +289,8 @@ class AuthPrimaryButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(50),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         textStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.semiBold,
           letterSpacing: 0.1,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

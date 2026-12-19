@@ -124,7 +124,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final profile = await _loadSignedInProfile();
     if (!mounted) return;
     if (profile.isAdmin) {
-      Navigator.of(context).pushReplacementNamed('/dashboard');
+      Navigator.of(context)
+          .pushReplacementNamed('/dashboard', arguments: profile);
       return;
     }
     Navigator.of(context).pushReplacementNamed('/customer', arguments: profile);
@@ -450,9 +451,9 @@ class _LoginScreenState extends State<LoginScreen> {
               'Login',
               style: TextStyle(
                 color: AuthColors.ink,
-                fontSize: 30,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
+                fontSize: AppTextSizes.screenTitle,
+                fontWeight: AppFontWeights.bold,
+                letterSpacing: -0.5,
                 height: 1.1,
               ),
             ),
@@ -461,7 +462,8 @@ class _LoginScreenState extends State<LoginScreen> {
               'Please sign in to continue.',
               style: TextStyle(
                 color: AuthColors.muted,
-                fontSize: 14,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
                 height: 1.5,
               ),
             ),
@@ -576,8 +578,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AuthColors.inkSoft,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
+                              fontSize: AppTextSizes.body,
+                              fontWeight: AppFontWeights.medium,
                             ),
                           ),
                         ),
@@ -627,8 +629,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AuthColors.error,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
+                          fontSize: AppTextSizes.caption,
+                          fontWeight: AppFontWeights.medium,
                           height: 1.2,
                         ),
                       ),
@@ -652,8 +654,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     'OR',
                     style: TextStyle(
                       color: AuthColors.muted,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: AppTextSizes.caption,
+                      fontWeight: AppFontWeights.medium,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -675,7 +677,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   "Don't have an account?",
                   style: TextStyle(
                     color: AuthColors.muted,
-                    fontSize: 13,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
                     height: 1.4,
                   ),
                 ),
@@ -712,8 +715,8 @@ class _GoogleButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(50),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
+          fontSize: AppTextSizes.body,
+          fontWeight: AppFontWeights.semiBold,
           letterSpacing: 0.1,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

@@ -34,8 +34,8 @@ class AppHeader extends StatelessWidget {
                       'Casti',
                       style: TextStyle(
                         color: AppColors.ink,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                         letterSpacing: -0.5,
                         height: 1.1,
                       ),
@@ -44,8 +44,8 @@ class AppHeader extends StatelessWidget {
                       'Grain',
                       style: TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                         letterSpacing: -0.5,
                         height: 1.1,
                       ),
@@ -59,10 +59,10 @@ class AppHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColors.taupeDeep,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.8,
+                  color: AppColors.inkSoft,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: AppFontWeights.medium,
+                  letterSpacing: 1.2,
                 ),
               ),
             ],
@@ -110,7 +110,7 @@ class _HeaderAction extends StatelessWidget {
             shape: const CircleBorder(),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          icon: Icon(icon, size: 20),
+          icon: Icon(icon, size: 20, color: AppColors.ink),
         ),
         if (showBadge)
           Positioned(
@@ -154,8 +154,8 @@ class _Avatar extends StatelessWidget {
                 'A',
                 style: TextStyle(
                   color: AppColors.ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppTextSizes.cardTitle,
+                  fontWeight: AppFontWeights.bold,
                 ),
               ),
             ),

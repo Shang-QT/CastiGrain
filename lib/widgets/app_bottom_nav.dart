@@ -37,18 +37,29 @@ class AppBottomNav extends StatelessWidget {
     NavDestination('Purchases', Icons.shopping_bag_outlined),
   ];
 
+  /// Bottom clearance reserved by the floating bar so scrollable pages can
+  /// finish above it.
+  static const double floatingClearance = 112;
+
   @override
   Widget build(BuildContext context) {
     final destinations = items ?? AppBottomNav.destinations;
     final badgeValues = badges;
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      minimum: const EdgeInsets.fromLTRB(14, 0, 14, 4),
       child: Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: AppColors.taupe,
+          color: AppColors.taupeSoft,
           borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.ink.withValues(alpha: 0.10),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -126,8 +137,8 @@ class _NavItem extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.ink,
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w900,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.medium,
                             height: 1.1,
                           ),
                         ),
@@ -142,8 +153,10 @@ class _NavItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: color,
-                  fontSize: 10.5,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: selected
+                      ? AppFontWeights.medium
+                      : AppFontWeights.regular,
                   letterSpacing: 0.1,
                 ),
               ),

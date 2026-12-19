@@ -48,7 +48,11 @@ class Product {
     this.stock50KgSacks,
   });
 
-  /// The low-stock alert is fixed at 10 × 25 kg sacks.
+  /// A product is low on stock when any supported sack size has 10 sacks or
+  /// fewer remaining.
+  static const double lowStockThresholdSacks = 10;
+
+  /// Fallback threshold for legacy products without configured sack sizes.
   static const double lowStockThresholdKg = 250;
 
   final String id;
@@ -120,7 +124,8 @@ class Product {
     return (stockKg / sackSizes.length) / size.kilograms;
   }
 
-  bool isLowStockFor(SackSize size) => stockSacksFor(size) <= 10;
+  bool isLowStockFor(SackSize size) =>
+      stockSacksFor(size) <= lowStockThresholdSacks;
 
   bool isOutOfStockFor(SackSize size) => stockSacksFor(size) <= 0.000001;
 
@@ -151,7 +156,12 @@ class Product {
 
   ProductStockStatus get stockStatus {
     if (stockKg <= 0.000001) return ProductStockStatus.outOfStock;
-    if (stockKg <= lowStockThresholdKg) return ProductStockStatus.lowStock;
+    if (sackSizes.isEmpty) {
+      return stockKg <= lowStockThresholdKg
+          ? ProductStockStatus.lowStock
+          : ProductStockStatus.inStock;
+    }
+    if (sackSizes.any(isLowStockFor)) return ProductStockStatus.lowStock;
     return ProductStockStatus.inStock;
   }
 

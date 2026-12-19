@@ -5,12 +5,61 @@ import 'package:castigrain/models/customer_order.dart';
 import 'package:castigrain/models/product.dart';
 import 'package:castigrain/models/sale.dart';
 import 'package:castigrain/screens/main_shell.dart';
+import 'package:castigrain/services/sales_repository.dart';
 import 'package:castigrain/theme/app_theme.dart';
 
 import 'support/fake_customer_order_repository.dart';
 import 'support/fake_dashboard_repository.dart';
 import 'support/fake_inventory_repository.dart';
 import 'support/fake_sales_repository.dart';
+
+class _FixedSalesRepository implements SalesRepository {
+  _FixedSalesRepository(this.sales);
+
+  final List<SaleTransaction> sales;
+
+  @override
+  Stream<List<SaleTransaction>> watchSales() => Stream.value(sales);
+
+  @override
+  Stream<List<SaleCustomer>> watchCustomers() => Stream.value(const []);
+
+  @override
+  Future<String> completeSale({
+    required List<SaleCartItem> items,
+    required SalePaymentMethod paymentMethod,
+    SaleCustomer? customer,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> voidSale({required String saleId, required String reason}) =>
+      throw UnimplementedError();
+}
+
+SaleTransaction _sale({
+  required String id,
+  required DateTime date,
+  required double total,
+}) => SaleTransaction(
+  id: id,
+  transactionNumber: 'SAL-$id',
+  transactionDate: date,
+  createdAt: date,
+  items: [
+    SaleItem(
+      productId: 'p1',
+      productName: 'Dinorado Rice',
+      sackSize: SackSize.kg25,
+      quantitySacks: 1,
+      pricePerSack: total,
+      subtotal: total,
+    ),
+  ],
+  grandTotal: total,
+  paymentMethod: SalePaymentMethod.cash,
+  paymentStatus: SalePaymentStatus.paid,
+  status: SaleStatus.completed,
+);
 
 CustomerOrder _order({
   String id = 'order-1',
@@ -48,7 +97,7 @@ void main() {
   Future<FakeCustomerOrderRepository> pumpTransactions(
     WidgetTester tester, {
     List<CustomerOrder>? orders,
-    FakeSalesRepository? salesRepository,
+    SalesRepository? salesRepository,
     Size size = const Size(390, 1000),
   }) async {
     tester.view.physicalSize = size * 3;
@@ -127,9 +176,33 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    // Completed orders leave the queue and live in Sales History instead.
+    // Confirming switched the queue to Confirmed; completed orders then leave
+    // the queue and live in Sales History instead.
     expect(find.text('ORD-20261208-ABC1234'), findsNothing);
-    expect(find.text('No pending customer orders.'), findsOneWidget);
+    expect(
+      find.text('No confirmed orders waiting to be completed.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('confirming an order switches the queue to confirmed', (
+    tester,
+  ) async {
+    final repository = await pumpTransactions(tester, orders: [_order()]);
+
+    await tester.tap(find.text('ORD-20261208-ABC1234'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('admin-confirm-order')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm order'));
+    await tester.pumpAndSettle();
+    expect(repository.orders.single.status, CustomerOrderStatus.confirmed);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('ORD-20261208-ABC1234'), findsOneWidget);
+    expect(find.text('No pending customer orders.'), findsNothing);
   });
 
   testWidgets('customer order filter button switches status groups', (
@@ -227,5 +300,113 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('New Customer Orders'), findsOneWidget);
     expect(find.text('ORD-20261208-ABC1234'), findsOneWidget);
+    expect(find.text('Confirm to deduct stock automatically'), findsNothing);
+  });
+
+  testWidgets('sales history filters by range and sorts the results', (
+    tester,
+  ) async {
+    final sales = [
+      _sale(id: 'old-mid', date: DateTime(2026, 12, 1), total: 800),
+      _sale(id: 'new-small', date: DateTime(2026, 12, 3), total: 500),
+      _sale(id: 'mid-big', date: DateTime(2026, 12, 2), total: 1500),
+    ];
+    await pumpTransactions(
+      tester,
+      salesRepository: _FixedSalesRepository(sales),
+    );
+
+    await tester.tap(find.text('Sales History'));
+    await tester.pumpAndSettle();
+
+    double yOf(String id) => tester.getTopLeft(find.text('SAL-$id')).dy;
+
+    expect(yOf('new-small'), lessThan(yOf('mid-big')));
+    expect(yOf('mid-big'), lessThan(yOf('old-mid')));
+
+    await tester.tap(find.byKey(const ValueKey('sales-history-date-filter')));
+    await tester.pumpAndSettle();
+    expect(find.text('Range'), findsOneWidget);
+    expect(find.text('Payment'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('sales-history-date-Range')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('sales-history-range-start')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('sales-history-range-end')),
+      findsOneWidget,
+    );
+    expect(find.text('Sort by'), findsOneWidget);
+    expect(find.text('Newest'), findsOneWidget);
+    expect(find.text('Oldest'), findsOneWidget);
+    expect(find.text('Smallest'), findsOneWidget);
+    expect(find.text('Biggest'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('sales-history-sort-Oldest')));
+    await tester.pumpAndSettle();
+    expect(yOf('old-mid'), lessThan(yOf('mid-big')));
+    expect(yOf('mid-big'), lessThan(yOf('new-small')));
+
+    await tester.tap(find.byKey(const ValueKey('sales-history-date-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sales-history-sort-Smallest')));
+    await tester.pumpAndSettle();
+    expect(yOf('new-small'), lessThan(yOf('old-mid')));
+    expect(yOf('old-mid'), lessThan(yOf('mid-big')));
+
+    await tester.tap(find.byKey(const ValueKey('sales-history-date-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sales-history-sort-Biggest')));
+    await tester.pumpAndSettle();
+    expect(yOf('mid-big'), lessThan(yOf('old-mid')));
+    expect(yOf('old-mid'), lessThan(yOf('new-small')));
+
+    await tester.tap(find.byKey(const ValueKey('sales-history-date-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sales-history-range-start')));
+    await tester.pumpAndSettle();
+    expect(find.text('Range start date'), findsOneWidget);
+    expect(find.byType(CalendarDatePicker), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter sales'), findsOneWidget);
+  });
+
+  testWidgets('sales history picks a range inside the filter sheet', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, 12);
+    final old = today.subtract(const Duration(days: 10));
+    await pumpTransactions(
+      tester,
+      salesRepository: _FixedSalesRepository([
+        _sale(id: 'today', date: today, total: 500),
+        _sale(id: 'older', date: old, total: 800),
+      ]),
+    );
+
+    await tester.tap(find.text('Sales History'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAL-today'), findsOneWidget);
+    expect(find.text('SAL-older'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('sales-history-date-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sales-history-range-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sales-history-range-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('From '), findsOneWidget);
+    expect(find.textContaining('To '), findsOneWidget);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('SAL-today'), findsOneWidget);
+    expect(find.text('SAL-older'), findsNothing);
   });
 }

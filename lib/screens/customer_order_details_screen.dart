@@ -18,10 +18,15 @@ class CustomerOrderDetailsScreen extends StatefulWidget {
     super.key,
     required this.order,
     required this.repository,
+    this.onConfirmed,
   });
 
   final CustomerOrder order;
   final CustomerOrderRepository repository;
+
+  /// Called after a pending order is confirmed so the orders queue can show
+  /// the confirmed filter when this screen is closed.
+  final VoidCallback? onConfirmed;
 
   @override
   State<CustomerOrderDetailsScreen> createState() =>
@@ -60,8 +65,8 @@ class _CustomerOrderDetailsScreenState
           'Confirm this order?',
           style: TextStyle(
             color: AppColors.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
           ),
         ),
         content: const Text(
@@ -69,7 +74,8 @@ class _CustomerOrderDetailsScreenState
           'this order is confirmed.',
           style: TextStyle(
             color: AppColors.inkSoft,
-            fontSize: 12,
+            fontSize: AppTextSizes.body,
+            fontWeight: AppFontWeights.medium,
             height: 1.45,
           ),
         ),
@@ -96,6 +102,7 @@ class _CustomerOrderDetailsScreenState
       final updated = await widget.repository.confirmOrder(_order.id);
       if (!mounted) return;
       setState(() => _order = updated);
+      widget.onConfirmed?.call();
       _message('Order confirmed. Stock has been deducted.');
     } on CustomerOrderException catch (error) {
       _message(error.message);
@@ -120,8 +127,8 @@ class _CustomerOrderDetailsScreenState
           'Reject this order?',
           style: TextStyle(
             color: AppColors.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
           ),
         ),
         content: Column(
@@ -133,7 +140,8 @@ class _CustomerOrderDetailsScreenState
               'orders. Stock is not affected.',
               style: TextStyle(
                 color: AppColors.inkSoft,
-                fontSize: 12,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
                 height: 1.45,
               ),
             ),
@@ -141,7 +149,11 @@ class _CustomerOrderDetailsScreenState
             TextField(
               controller: _rejectionController,
               maxLines: 3,
-              style: const TextStyle(color: AppColors.ink),
+              style: const TextStyle(
+                color: AppColors.ink,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.medium,
+              ),
               decoration: saleInputDecoration(hint: 'Reason (optional)'),
             ),
           ],
@@ -200,8 +212,8 @@ class _CustomerOrderDetailsScreenState
               'Complete this sale?',
               style: TextStyle(
                 color: AppColors.ink,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontSize: AppTextSizes.screenTitle,
+                fontWeight: AppFontWeights.bold,
               ),
             ),
             content: Column(
@@ -214,7 +226,8 @@ class _CustomerOrderDetailsScreenState
                   'was confirmed.',
                   style: TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 12,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
                     height: 1.45,
                   ),
                 ),
@@ -309,9 +322,9 @@ class _CustomerOrderDetailsScreenState
                             order.reference,
                             style: const TextStyle(
                               color: AppColors.ink,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.2,
+                              fontSize: AppTextSizes.cardTitle,
+                              fontWeight: AppFontWeights.bold,
+                              letterSpacing: 0.1,
                             ),
                           ),
                         ),
@@ -323,7 +336,8 @@ class _CustomerOrderDetailsScreenState
                       'Submitted ${formatMovementDateTime(order.createdAt)}',
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 11,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -331,8 +345,8 @@ class _CustomerOrderDetailsScreenState
                       formatPeso(order.totalAmount),
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
+                        fontSize: AppTextSizes.cardTitle,
+                        fontWeight: AppFontWeights.bold,
                       ),
                     ),
                   ],
@@ -353,7 +367,7 @@ class _CustomerOrderDetailsScreenState
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: AppColors.taupeSoft,
+                                color: AppColors.ink.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -371,8 +385,8 @@ class _CustomerOrderDetailsScreenState
                                     item.productName,
                                     style: const TextStyle(
                                       color: AppColors.ink,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: AppTextSizes.cardTitle,
+                                      fontWeight: AppFontWeights.bold,
                                     ),
                                   ),
                                   const SizedBox(height: 3),
@@ -382,7 +396,8 @@ class _CustomerOrderDetailsScreenState
                                     '${formatPeso(item.pricePerSack)} per sack',
                                     style: const TextStyle(
                                       color: AppColors.inkSoft,
-                                      fontSize: 10.5,
+                                      fontSize: AppTextSizes.caption,
+                                      fontWeight: AppFontWeights.regular,
                                     ),
                                   ),
                                 ],
@@ -393,8 +408,8 @@ class _CustomerOrderDetailsScreenState
                               formatPeso(item.subtotal),
                               style: const TextStyle(
                                 color: AppColors.ink,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                                fontSize: AppTextSizes.cardTitle,
+                                fontWeight: AppFontWeights.bold,
                               ),
                             ),
                           ],
@@ -460,7 +475,7 @@ class _CustomerOrderDetailsScreenState
                 OutlinedButton.icon(
                   key: const ValueKey('admin-reject-order'),
                   onPressed: _busy ? null : _rejectOrder,
-                  icon: const Icon(Icons.cancel_outlined),
+                  icon: const Icon(Icons.cancel_outlined, color: AppColors.ink),
                   label: const Text('Reject Order'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.danger,
@@ -476,7 +491,8 @@ class _CustomerOrderDetailsScreenState
                   'the sale when the customer receives the rice.',
                   style: TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 12,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
                     height: 1.45,
                   ),
                 ),
@@ -504,7 +520,8 @@ class _CustomerOrderDetailsScreenState
                   'Stock was deducted when the order was confirmed.',
                   style: TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 12,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
                     height: 1.45,
                   ),
                 ),
@@ -514,7 +531,8 @@ class _CustomerOrderDetailsScreenState
                   'affected inventory.',
                   style: TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 12,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
                     height: 1.45,
                   ),
                 ),
@@ -552,7 +570,7 @@ class _PaymentChoice extends StatelessWidget {
               selected
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
-              color: selected ? AppColors.accent : AppColors.inkSoft,
+              color: AppColors.ink,
               size: 21,
             ),
             const SizedBox(width: 11),
@@ -560,8 +578,8 @@ class _PaymentChoice extends StatelessWidget {
               title,
               style: const TextStyle(
                 color: AppColors.ink,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: AppTextSizes.body,
+                fontWeight: AppFontWeights.semiBold,
               ),
             ),
           ],

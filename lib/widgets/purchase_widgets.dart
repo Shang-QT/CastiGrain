@@ -33,8 +33,8 @@ class PurchaseStatusChip extends StatelessWidget {
         label,
         style: TextStyle(
           color: color,
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
+          fontSize: AppTextSizes.caption,
+          fontWeight: AppFontWeights.medium,
         ),
       ),
     );
@@ -83,8 +83,8 @@ class PurchaseSectionCard extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppTextSizes.sectionHeader,
+                    fontWeight: AppFontWeights.semiBold,
                   ),
                 ),
               ),
@@ -121,7 +121,11 @@ class PurchaseDetailRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.inkSoft, fontSize: 11),
+              style: const TextStyle(
+                color: AppColors.inkSoft,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.regular,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -131,8 +135,8 @@ class PurchaseDetailRow extends StatelessWidget {
               textAlign: TextAlign.right,
               style: TextStyle(
                 color: valueColor,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.medium,
               ),
             ),
           ),
@@ -160,12 +164,13 @@ InputDecoration purchaseFieldDecoration({
     labelText: label,
     hintStyle: TextStyle(
       color: AppColors.inkSoft.withValues(alpha: enabled ? 0.9 : 0.45),
-      fontSize: 13,
+      fontSize: AppTextSizes.body,
+      fontWeight: AppFontWeights.medium,
     ),
     labelStyle: TextStyle(
       color: AppColors.inkSoft.withValues(alpha: enabled ? 1 : 0.5),
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
+      fontSize: AppTextSizes.body,
+      fontWeight: AppFontWeights.medium,
     ),
     filled: true,
     fillColor: enabled ? AppColors.surface : AppColors.surfaceMuted,
@@ -177,14 +182,15 @@ InputDecoration purchaseFieldDecoration({
     helperMaxLines: 2,
     helperStyle: const TextStyle(
       color: AppColors.inkSoft,
-      fontSize: 10.5,
+      fontSize: AppTextSizes.caption,
+      fontWeight: AppFontWeights.regular,
       height: 1.35,
     ),
     errorMaxLines: 2,
     errorStyle: const TextStyle(
       color: AppColors.danger,
-      fontSize: 10.5,
-      fontWeight: FontWeight.w600,
+      fontSize: AppTextSizes.caption,
+      fontWeight: AppFontWeights.medium,
     ),
     border: border(AppColors.border, 1),
     enabledBorder: border(AppColors.border, 1),
@@ -197,6 +203,6 @@ InputDecoration purchaseFieldDecoration({
 
 const TextStyle purchaseFieldTextStyle = TextStyle(
   color: AppColors.ink,
-  fontSize: 14,
-  fontWeight: FontWeight.w700,
+  fontSize: AppTextSizes.body,
+  fontWeight: AppFontWeights.semiBold,
 );

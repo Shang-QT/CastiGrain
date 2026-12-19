@@ -68,10 +68,10 @@ void main() {
     expect(find.text('TOTAL STOCK'), findsOneWidget);
     expect(find.text('36.6'), findsOneWidget);
     expect(find.text('LOW STOCK'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('4'), findsWidgets);
     expect(find.text('OUT OF STOCK'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
-    expect(find.text('at or below 250 kg'), findsOneWidget);
+    expect(find.text('10 sacks or fewer'), findsNothing);
     expect(find.text('Search rice products...'), findsOneWidget);
     expect(find.text('Rice Products'), findsOneWidget);
     expect(
@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Active (5)'), findsWidgets);
     expect(find.text('Archived (1)'), findsOneWidget);
-    expect(find.text('Low Stock (2)'), findsOneWidget);
+    expect(find.text('Low Stock (4)'), findsOneWidget);
     expect(find.text('Out of Stock (1)'), findsOneWidget);
     await tester.tap(find.text('Active (5)').last);
     await tester.pumpAndSettle();
@@ -98,8 +98,8 @@ void main() {
     expect(find.text('₱800.00 / 1 sack (25 kg)'), findsOneWidget);
     expect(find.text('₱1,800.00 / 1 sack (50 kg)'), findsOneWidget);
 
-    expect(find.text('In Stock'), findsNWidgets(2));
-    expect(find.text('Low Stock'), findsNWidgets(2));
+    expect(find.text('In Stock'), findsNothing);
+    expect(find.text('Low Stock'), findsNWidgets(4));
     expect(find.text('Out of Stock'), findsOneWidget);
     expect(find.text('Add Product'), findsOneWidget);
   });
@@ -198,12 +198,13 @@ void main() {
   testWidgets('filters low stock and out of stock products', (tester) async {
     await pumpInventory(tester);
 
-    await selectInventoryFilter(tester, 'Low Stock (2)');
+    await selectInventoryFilter(tester, 'Low Stock (4)');
 
     expect(find.text('Low Stock Products'), findsOneWidget);
     expect(find.text('Jasmine Rice'), findsOneWidget);
     expect(find.text('Well-Milled Rice'), findsOneWidget);
-    expect(find.text('Dinorado Rice'), findsNothing);
+    expect(find.text('Dinorado Rice'), findsOneWidget);
+    expect(find.text('Sinandomeng Rice'), findsOneWidget);
     expect(find.text('Premium Rice'), findsNothing);
 
     await selectInventoryFilter(tester, 'Out of Stock (1)');

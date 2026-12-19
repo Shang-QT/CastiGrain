@@ -211,7 +211,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                           dropdownColor: AppColors.surfaceMuted,
                           icon: Icon(
                             Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.ink.withValues(alpha: 0.6),
+                            color: AppColors.ink,
                           ),
                           style: inventoryFieldTextStyle,
                           selectedItemBuilder: (context) => [
@@ -232,8 +232,8 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                                   type.label,
                                   style: const TextStyle(
                                     color: AppColors.ink,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: AppTextSizes.body,
+                                    fontWeight: AppFontWeights.semiBold,
                                   ),
                                 ),
                               ),
@@ -285,8 +285,8 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                           _sackSizeError!,
                           style: const TextStyle(
                             color: AppColors.danger,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
+                            fontSize: AppTextSizes.caption,
+                            fontWeight: AppFontWeights.medium,
                           ),
                         ),
                       ],
@@ -370,7 +370,8 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.inkSoft.withValues(alpha: 0.86),
-                  fontSize: 10.5,
+                  fontSize: AppTextSizes.caption,
+                  fontWeight: AppFontWeights.regular,
                   height: 1.4,
                 ),
               ),
@@ -402,7 +403,7 @@ class _CurrentStockSummary extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.taupe,
+              color: AppColors.ink.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(9),
             ),
             child: const Icon(
@@ -422,8 +423,8 @@ class _CurrentStockSummary extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppTextSizes.cardTitle,
+                    fontWeight: AppFontWeights.bold,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -433,8 +434,8 @@ class _CurrentStockSummary extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.inkSoft,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                   ),
                 ),
               ],
@@ -488,7 +489,7 @@ class _QuantityPreview extends StatelessWidget {
           Icon(
             isIncrease ? Icons.north_east_rounded : Icons.south_west_rounded,
             size: 17,
-            color: accent,
+            color: AppColors.ink,
           ),
           const SizedBox(width: 9),
           Expanded(
@@ -499,8 +500,8 @@ class _QuantityPreview extends StatelessWidget {
                   isIncrease ? 'STOCK WILL INCREASE' : 'STOCK WILL DECREASE',
                   style: TextStyle(
                     color: accent,
-                    fontSize: 8,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.medium,
                     letterSpacing: 0.7,
                   ),
                 ),
@@ -511,8 +512,8 @@ class _QuantityPreview extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppTextSizes.cardTitle,
+                    fontWeight: AppFontWeights.bold,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -527,8 +528,8 @@ class _QuantityPreview extends StatelessWidget {
                     color: wouldGoNegative
                         ? AppColors.danger
                         : AppColors.inkSoft,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w500,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.regular,
                   ),
                 ),
               ],

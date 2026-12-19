@@ -24,7 +24,11 @@ class SubpageHeader extends StatelessWidget {
               shape: const CircleBorder(),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            icon: const Icon(Icons.arrow_back_rounded, size: 20),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              size: 20,
+              color: AppColors.ink,
+            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -34,8 +38,8 @@ class SubpageHeader extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: AppColors.ink,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
+            fontSize: AppTextSizes.screenTitle,
+            fontWeight: AppFontWeights.bold,
             letterSpacing: -0.5,
             height: 1.15,
           ),

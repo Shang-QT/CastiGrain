@@ -198,76 +198,76 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       child: AppBackground(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              tooltip: 'Back',
-              icon: const Icon(Icons.arrow_back_rounded),
+          body: SafeArea(
+            bottom: false,
+            child: StreamBuilder<List<Supplier>>(
+              stream: _suppliersStream,
+              builder: (context, supplierSnapshot) {
+                return StreamBuilder<List<Product>>(
+                  stream: _productsStream,
+                  builder: (context, productSnapshot) {
+                    final Widget content;
+                    if (productSnapshot.hasError) {
+                      content = const _InlinePurchaseState(
+                        icon: Icons.error_outline_rounded,
+                        message: 'Active products could not be loaded.',
+                      );
+                    } else if (!productSnapshot.hasData) {
+                      content = const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.accent,
+                          ),
+                        ),
+                      );
+                    } else {
+                      content = _buildBody(
+                        supplierSnapshot,
+                        productSnapshot.data!,
+                      );
+                    }
+                    return SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SubpageHeader(
+                            title: 'New Purchase',
+                            onBack: () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(height: 18),
+                          content,
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
             ),
-            iconTheme: const IconThemeData(color: AppColors.ink),
-          ),
-          body: StreamBuilder<List<Supplier>>(
-            stream: _suppliersStream,
-            builder: (context, supplierSnapshot) {
-              return StreamBuilder<List<Product>>(
-                stream: _productsStream,
-                builder: (context, productSnapshot) {
-                  if (productSnapshot.hasError) {
-                    return _InlinePurchaseState(
-                      icon: Icons.error_outline_rounded,
-                      message: 'Active products could not be loaded.',
-                    );
-                  }
-                  if (!productSnapshot.hasData) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: AppColors.accent),
-                    );
-                  }
-                  final products = productSnapshot.data!;
-                  return _buildBody(supplierSnapshot, products);
-                },
-              );
-            },
           ),
           bottomNavigationBar: SafeArea(
             top: false,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
-              child: FilledButton(
+              child: InventoryPrimaryButton(
+                label:
+                    'Save Purchase · '
+                    '${formatPeso(PurchaseCalculator.total(_cart))}',
+                loadingLabel: 'Saving purchase...',
+                isLoading: _submitting,
                 onPressed:
-                    _submitting ||
-                        _selectedSupplierId == null ||
+                    _selectedSupplierId == null ||
                         _cart.isEmpty ||
                         _hasInvalidCart
                     ? null
                     : _savePurchase,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: AppColors.ink,
-                  disabledBackgroundColor: AppColors.accent.withValues(
-                    alpha: 0.45,
-                  ),
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: _submitting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        'Save Purchase · ${formatPeso(PurchaseCalculator.total(_cart))}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
               ),
             ),
           ),
@@ -289,164 +289,172 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       if (supplier.id == _selectedSupplierId) selectedSupplier = supplier;
     }
 
-    return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SubpageHeader(title: 'New Purchase'),
-          const SizedBox(height: 18),
-          PurchaseSectionCard(
-            title: 'Supplier',
-            child: supplierSnapshot.hasError
-                ? const Text(
-                    'Suppliers could not be loaded.',
-                    style: TextStyle(color: AppColors.danger, fontSize: 12),
-                  )
-                : !supplierSnapshot.hasData
-                ? const LinearProgressIndicator(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PurchaseSectionCard(
+          title: 'Supplier',
+          child: supplierSnapshot.hasError
+              ? const Text(
+                  'Suppliers could not be loaded.',
+                  style: TextStyle(
+                    color: AppColors.danger,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
+                  ),
+                )
+              : !supplierSnapshot.hasData
+              ? const LinearProgressIndicator(
+                  color: AppColors.inkSoft,
+                  backgroundColor: AppColors.surfaceMuted,
+                )
+              : suppliers.isEmpty
+              ? const Text(
+                  'No suppliers are available. Ask an admin to add suppliers '
+                  'in Admin Settings.',
+                  style: TextStyle(
                     color: AppColors.inkSoft,
-                    backgroundColor: AppColors.surfaceMuted,
-                  )
-                : suppliers.isEmpty
-                ? const Text(
-                    'No suppliers are available. Ask an admin to add suppliers '
-                    'in Admin Settings.',
-                    style: TextStyle(
-                      color: AppColors.inkSoft,
-                      fontSize: 12,
-                      height: 1.4,
-                    ),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const InventoryFieldLabel('Select supplier'),
-                      DropdownButtonFormField<String>(
-                        key: ValueKey(selectedSupplier?.id ?? 'supplier-empty'),
-                        initialValue: selectedSupplier?.id,
-                        isExpanded: true,
-                        dropdownColor: AppColors.surfaceMuted,
-                        iconEnabledColor: AppColors.ink,
-                        style: purchaseFieldTextStyle,
-                        decoration: purchaseFieldDecoration(
-                          hint: 'Choose a supplier',
-                        ),
-                        selectedItemBuilder: (context) => [
-                          for (final supplier in suppliers)
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                supplier.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: purchaseFieldTextStyle,
-                              ),
-                            ),
-                        ],
-                        items: [
-                          for (final supplier in suppliers)
-                            DropdownMenuItem(
-                              value: supplier.id,
-                              child: Text(
-                                supplier.name,
-                                style: const TextStyle(
-                                  color: AppColors.ink,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _selectedSupplierId = value),
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.medium,
+                    height: 1.4,
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InventoryFieldLabel('Select supplier'),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(selectedSupplier?.id ?? 'supplier-empty'),
+                      initialValue: selectedSupplier?.id,
+                      isExpanded: true,
+                      dropdownColor: AppColors.surfaceMuted,
+                      iconEnabledColor: AppColors.ink,
+                      style: purchaseFieldTextStyle,
+                      decoration: purchaseFieldDecoration(
+                        hint: 'Choose a supplier',
                       ),
-                      if (selectedSupplier != null) ...[
-                        const SizedBox(height: 12),
-                        _SupplierSnapshot(supplier: selectedSupplier),
+                      selectedItemBuilder: (context) => [
+                        for (final supplier in suppliers)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              supplier.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: purchaseFieldTextStyle,
+                            ),
+                          ),
                       ],
-                    ],
-                  ),
+                      items: [
+                        for (final supplier in suppliers)
+                          DropdownMenuItem(
+                            value: supplier.id,
+                            child: Text(
+                              supplier.name,
+                              style: const TextStyle(
+                                color: AppColors.ink,
+                                fontSize: AppTextSizes.body,
+                                fontWeight: AppFontWeights.medium,
+                              ),
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) =>
+                          setState(() => _selectedSupplierId = value),
+                    ),
+                    if (selectedSupplier != null)
+                      _SupplierDetails(supplier: selectedSupplier),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 12),
+        PurchaseSectionCard(
+          title: 'Products',
+          trailing: TextButton.icon(
+            onPressed: () => _openAddProduct(products),
+            icon: const Icon(Icons.add_rounded, size: 17),
+            label: const Text('Add Product'),
           ),
-          const SizedBox(height: 12),
-          PurchaseSectionCard(
-            title: 'Products',
-            trailing: TextButton.icon(
-              onPressed: () => _openAddProduct(products),
-              icon: const Icon(Icons.add_rounded, size: 17),
-              label: const Text('Add Product'),
-            ),
-            child: _cart.isEmpty
-                ? const _EmptyCartMessage()
-                : Column(
-                    children: [
-                      for (var index = 0; index < _cart.length; index++)
-                        _PurchaseCartLineEditor(
-                          key: ValueKey(
-                            PurchaseCalculator.itemKey(_cart[index]),
-                          ),
-                          item: _cart[index],
-                          quantityInvalid: _invalidQuantityKeys.contains(
-                            PurchaseCalculator.itemKey(_cart[index]),
-                          ),
-                          costInvalid: _invalidCostKeys.contains(
-                            PurchaseCalculator.itemKey(_cart[index]),
-                          ),
-                          onQuantityChanged: (value) =>
-                              _editQuantity(index, value),
-                          onCostChanged: (value) => _editCost(index, value),
-                          onRemove: () => _removeItem(index),
+          child: _cart.isEmpty
+              ? const _EmptyCartMessage()
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var index = 0; index < _cart.length; index++) ...[
+                      if (index > 0)
+                        const Divider(color: AppColors.border, height: 1),
+                      _PurchaseCartLineEditor(
+                        key: ValueKey(PurchaseCalculator.itemKey(_cart[index])),
+                        item: _cart[index],
+                        quantityInvalid: _invalidQuantityKeys.contains(
+                          PurchaseCalculator.itemKey(_cart[index]),
                         ),
+                        costInvalid: _invalidCostKeys.contains(
+                          PurchaseCalculator.itemKey(_cart[index]),
+                        ),
+                        onQuantityChanged: (value) =>
+                            _editQuantity(index, value),
+                        onCostChanged: (value) => _editCost(index, value),
+                        onRemove: () => _removeItem(index),
+                      ),
                     ],
-                  ),
-          ),
-          const SizedBox(height: 12),
-          PurchaseSectionCard(
-            title: 'Purchase total',
-            child: Column(
-              children: [
-                PurchaseDetailRow(
-                  'Total sacks',
-                  formatSacks(PurchaseCalculator.totalSacks(_cart)),
+                    const Divider(color: AppColors.border, height: 1),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Total sacks',
+                            style: TextStyle(
+                              color: AppColors.inkSoft,
+                              fontSize: AppTextSizes.body,
+                              fontWeight: AppFontWeights.medium,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          formatSacks(PurchaseCalculator.totalSacks(_cart)),
+                          style: const TextStyle(
+                            color: AppColors.ink,
+                            fontSize: AppTextSizes.body,
+                            fontWeight: AppFontWeights.semiBold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                PurchaseDetailRow(
-                  'Total purchase cost',
-                  formatPeso(PurchaseCalculator.total(_cart)),
-                  valueColor: AppColors.ink,
-                ),
-                const Divider(color: AppColors.taupe, height: 20),
-                const PurchaseDetailRow(
-                  'Status',
-                  'Pending',
-                  valueColor: AppColors.accentInk,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          PurchaseSectionCard(
-            title: 'Payment status',
-            child: Column(
-              children: [
-                _PaymentStatusOption(
-                  title: 'Paid',
+        ),
+        const SizedBox(height: 12),
+        PurchaseSectionCard(
+          title: 'Payment status',
+          child: Row(
+            children: [
+              Expanded(
+                child: InventoryChoiceChip(
+                  key: const ValueKey('purchase-payment-paid'),
+                  label: 'Paid',
                   selected: _paymentStatus == PurchasePaymentStatus.paid,
                   onTap: () => setState(
                     () => _paymentStatus = PurchasePaymentStatus.paid,
                   ),
                 ),
-                _PaymentStatusOption(
-                  title: 'Unpaid',
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: InventoryChoiceChip(
+                  key: const ValueKey('purchase-payment-unpaid'),
+                  label: 'Unpaid',
                   selected: _paymentStatus == PurchasePaymentStatus.unpaid,
                   onTap: () => setState(
                     () => _paymentStatus = PurchasePaymentStatus.unpaid,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -465,8 +473,8 @@ enum _PurchaseProductMode { existing, newProduct }
 
 const _purchaseDialogLabelStyle = TextStyle(
   color: AppColors.inkSoft,
-  fontSize: 11,
-  fontWeight: FontWeight.w600,
+  fontSize: AppTextSizes.body,
+  fontWeight: AppFontWeights.semiBold,
 );
 
 class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
@@ -532,211 +540,196 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
   Widget build(BuildContext context) {
     final hasExisting = widget.products.isNotEmpty;
 
-    final fields = Container(
+    final fields = Column(
       key: const ValueKey('purchase-product-fields'),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (hasExisting) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: InventoryChoiceChip(
-                    key: const ValueKey('purchase-product-mode-existing'),
-                    label: 'Existing',
-                    selected: _mode == _PurchaseProductMode.existing,
-                    onTap: () => setState(() {
-                      _mode = _PurchaseProductMode.existing;
-                      _product ??= widget.products.first;
-                    }),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: InventoryChoiceChip(
-                    key: const ValueKey('purchase-product-mode-new'),
-                    label: 'New product',
-                    selected: _mode == _PurchaseProductMode.newProduct,
-                    onTap: () => setState(() {
-                      _mode = _PurchaseProductMode.newProduct;
-                      _product = null;
-                    }),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-          Text(
-            _mode == _PurchaseProductMode.existing
-                ? 'Rice product'
-                : 'New rice product name',
-            style: _purchaseDialogLabelStyle,
-          ),
-          const SizedBox(height: 6),
-          if (_mode == _PurchaseProductMode.existing)
-            DropdownButtonFormField<String>(
-              key: const ValueKey('purchase-product-dropdown'),
-              initialValue: _product?.id,
-              isExpanded: true,
-              dropdownColor: AppColors.surfaceMuted,
-              iconEnabledColor: AppColors.ink,
-              style: purchaseFieldTextStyle,
-              decoration: purchaseFieldDecoration(),
-              selectedItemBuilder: (context) => [
-                for (final value in widget.products)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      value.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: purchaseFieldTextStyle,
-                    ),
-                  ),
-              ],
-              items: [
-                for (final value in widget.products)
-                  DropdownMenuItem(
-                    value: value.id,
-                    child: Text(
-                      value.name,
-                      style: const TextStyle(
-                        color: AppColors.ink,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-              ],
-              onChanged: (value) {
-                final selected = widget.products
-                    .where((product) => product.id == value)
-                    .firstOrNull;
-                setState(() => _product = selected);
-              },
-            )
-          else
-            TextFormField(
-              key: const ValueKey('purchase-new-product-name'),
-              controller: _nameController,
-              style: purchaseFieldTextStyle,
-              decoration: purchaseFieldDecoration(hint: 'e.g. Sinandomeng')
-                  .copyWith(
-                    errorText: _newNameTaken
-                        ? 'This product already exists. Pick Existing instead.'
-                        : null,
-                  ),
-              onChanged: (_) => setState(() {}),
-            ),
-          const SizedBox(height: 12),
-          const Text('Sack size', style: _purchaseDialogLabelStyle),
-          const SizedBox(height: 6),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasExisting) ...[
           Row(
             children: [
               Expanded(
                 child: InventoryChoiceChip(
-                  key: const ValueKey('purchase-sack-size-25'),
-                  label: '25 kg sacks',
-                  selected: _sackSize == SackSize.kg25,
-                  onTap: () => setState(() => _sackSize = SackSize.kg25),
-                  icon: Icons.inventory_2_outlined,
+                  key: const ValueKey('purchase-product-mode-existing'),
+                  label: 'Existing',
+                  selected: _mode == _PurchaseProductMode.existing,
+                  onTap: () => setState(() {
+                    _mode = _PurchaseProductMode.existing;
+                    _product ??= widget.products.first;
+                  }),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: InventoryChoiceChip(
-                  key: const ValueKey('purchase-sack-size-50'),
-                  label: '50 kg sacks',
-                  selected: _sackSize == SackSize.kg50,
-                  onTap: () => setState(() => _sackSize = SackSize.kg50),
-                  icon: Icons.inventory_2_outlined,
+                  key: const ValueKey('purchase-product-mode-new'),
+                  label: 'New product',
+                  selected: _mode == _PurchaseProductMode.newProduct,
+                  onTap: () => setState(() {
+                    _mode = _PurchaseProductMode.newProduct;
+                    _product = null;
+                  }),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Text('Number of sacks', style: _purchaseDialogLabelStyle),
-          const SizedBox(height: 6),
-          TextFormField(
-            key: const ValueKey('purchase-quantity'),
-            controller: _quantityController,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        ],
+        Text(
+          _mode == _PurchaseProductMode.existing
+              ? 'Rice product'
+              : 'New rice product name',
+          style: _purchaseDialogLabelStyle,
+        ),
+        const SizedBox(height: 6),
+        if (_mode == _PurchaseProductMode.existing)
+          DropdownButtonFormField<String>(
+            key: const ValueKey('purchase-product-dropdown'),
+            initialValue: _product?.id,
+            isExpanded: true,
+            dropdownColor: AppColors.surfaceMuted,
+            iconEnabledColor: AppColors.ink,
             style: purchaseFieldTextStyle,
-            decoration: purchaseFieldDecoration().copyWith(
-              errorText: _quantityController.text.isNotEmpty && _quantity <= 0
-                  ? 'Enter at least one sack'
-                  : null,
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Purchase cost per sack',
-            style: _purchaseDialogLabelStyle,
-          ),
-          const SizedBox(height: 6),
-          TextFormField(
-            key: const ValueKey('purchase-cost-per-sack'),
-            controller: _costController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+            decoration: purchaseFieldDecoration(),
+            selectedItemBuilder: (context) => [
+              for (final value in widget.products)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: purchaseFieldTextStyle,
+                  ),
+                ),
             ],
+            items: [
+              for (final value in widget.products)
+                DropdownMenuItem(
+                  value: value.id,
+                  child: Text(
+                    value.name,
+                    style: const TextStyle(
+                      color: AppColors.ink,
+                      fontSize: AppTextSizes.body,
+                      fontWeight: AppFontWeights.medium,
+                    ),
+                  ),
+                ),
+            ],
+            onChanged: (value) {
+              final selected = widget.products
+                  .where((product) => product.id == value)
+                  .firstOrNull;
+              setState(() => _product = selected);
+            },
+          )
+        else
+          TextFormField(
+            key: const ValueKey('purchase-new-product-name'),
+            controller: _nameController,
             style: purchaseFieldTextStyle,
-            decoration: purchaseFieldDecoration(hint: 'Enter supplier cost')
+            decoration: purchaseFieldDecoration(hint: 'e.g. Sinandomeng')
                 .copyWith(
-                  errorText:
-                      _costController.text.isNotEmpty &&
-                          !PurchaseCalculator.isPositiveCost(_cost)
-                      ? 'Enter a cost greater than zero'
+                  errorText: _newNameTaken
+                      ? 'This product already exists. Pick Existing instead.'
                       : null,
                 ),
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(13),
+        const SizedBox(height: 12),
+        const Text('Sack size', style: _purchaseDialogLabelStyle),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: InventoryChoiceChip(
+                key: const ValueKey('purchase-sack-size-25'),
+                label: '25 kg sacks',
+                selected: _sackSize == SackSize.kg25,
+                onTap: () => setState(() => _sackSize = SackSize.kg25),
+              ),
             ),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Subtotal',
-                    style: TextStyle(color: AppColors.inkSoft, fontSize: 11),
-                  ),
-                ),
-                Text(
-                  formatPeso(_subtotal),
-                  style: const TextStyle(
-                    color: AppColors.ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: InventoryChoiceChip(
+                key: const ValueKey('purchase-sack-size-50'),
+                label: '50 kg sacks',
+                selected: _sackSize == SackSize.kg50,
+                onTap: () => setState(() => _sackSize = SackSize.kg50),
+              ),
             ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Text('Number of sacks', style: _purchaseDialogLabelStyle),
+        const SizedBox(height: 6),
+        TextFormField(
+          key: const ValueKey('purchase-quantity'),
+          controller: _quantityController,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          style: purchaseFieldTextStyle,
+          decoration: purchaseFieldDecoration().copyWith(
+            errorText: _quantityController.text.isNotEmpty && _quantity <= 0
+                ? 'Enter at least one sack'
+                : null,
           ),
-        ],
-      ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        const Text('Purchase cost per sack', style: _purchaseDialogLabelStyle),
+        const SizedBox(height: 6),
+        TextFormField(
+          key: const ValueKey('purchase-cost-per-sack'),
+          controller: _costController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          ],
+          style: purchaseFieldTextStyle,
+          decoration: purchaseFieldDecoration(hint: 'Enter supplier cost')
+              .copyWith(
+                errorText:
+                    _costController.text.isNotEmpty &&
+                        !PurchaseCalculator.isPositiveCost(_cost)
+                    ? 'Enter a cost greater than zero'
+                    : null,
+              ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const Divider(color: AppColors.border, height: 22),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Subtotal',
+                style: TextStyle(
+                  color: AppColors.inkSoft,
+                  fontSize: AppTextSizes.body,
+                  fontWeight: AppFontWeights.semiBold,
+                ),
+              ),
+            ),
+            Text(
+              formatPeso(_subtotal),
+              style: const TextStyle(
+                color: AppColors.ink,
+                fontSize: AppTextSizes.cardTitle,
+                fontWeight: AppFontWeights.bold,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
 
     return Dialog(
       key: const ValueKey('purchase-add-product-dialog'),
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 460),
-        padding: const EdgeInsets.all(20),
+        constraints: const BoxConstraints(maxWidth: 440),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -745,93 +738,71 @@ class _AddPurchaseProductDialogState extends State<_AddPurchaseProductDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.add_box_outlined,
-                    color: AppColors.accentInk,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Add Product',
-                        style: TextStyle(
-                          color: AppColors.ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 8, 0),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Add Product',
+                      style: TextStyle(
+                        color: AppColors.ink,
+                        fontSize: AppTextSizes.screenTitle,
+                        fontWeight: AppFontWeights.bold,
+                        letterSpacing: -0.3,
                       ),
-                      SizedBox(height: 3),
-                      Text(
-                        'Add stock to this purchase',
-                        style: TextStyle(
-                          color: AppColors.inkSoft,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                  color: AppColors.inkSoft,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Flexible(child: SingleChildScrollView(child: fields)),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _valid
-                        ? () {
-                            final isNew =
-                                _mode == _PurchaseProductMode.newProduct;
-                            Navigator.of(context).pop(
-                              PurchaseCartItem(
-                                productId: isNew ? '' : _product!.id,
-                                productName: isNew
-                                    ? _nameController.text.trim()
-                                    : _product!.name,
-                                sackSize: _sackSize!,
-                                quantitySacks: _quantity,
-                                purchaseCostPerSack: _cost!,
-                                isNewProduct: isNew,
-                              ),
-                            );
-                          }
-                        : null,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Add to Cart'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      foregroundColor: AppColors.ink,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                   ),
-                ),
-              ],
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                    color: AppColors.ink,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
+                child: fields,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+              child: Row(
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _valid
+                          ? () {
+                              final isNew =
+                                  _mode == _PurchaseProductMode.newProduct;
+                              Navigator.of(context).pop(
+                                PurchaseCartItem(
+                                  productId: isNew ? '' : _product!.id,
+                                  productName: isNew
+                                      ? _nameController.text.trim()
+                                      : _product!.name,
+                                  sackSize: _sackSize!,
+                                  quantitySacks: _quantity,
+                                  purchaseCostPerSack: _cost!,
+                                  isNewProduct: isNew,
+                                ),
+                              );
+                            }
+                          : null,
+                      child: const Text('Add to Cart'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -904,13 +875,8 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 9),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(13),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -927,37 +893,48 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: AppTextSizes.sectionHeader,
+                        fontWeight: AppFontWeights.semiBold,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       '${widget.item.sackSize.label} · '
                       '${formatPeso(widget.item.purchaseCostPerSack)} / sack',
                       style: const TextStyle(
                         color: AppColors.inkSoft,
-                        fontSize: 10.5,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: AppFontWeights.regular,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 6),
               IconButton(
                 onPressed: widget.onRemove,
-                icon: const Icon(Icons.delete_outline_rounded),
-                color: AppColors.danger,
                 tooltip: 'Remove product',
+                icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                color: AppColors.inkSoft,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 36,
+                  height: 36,
+                ),
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(36, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           LayoutBuilder(
             builder: (context, constraints) {
               final quantityField = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const InventoryFieldLabel('Sacks'),
+                  const _CartFieldLabel('Sacks'),
                   TextFormField(
                     key: const ValueKey('purchase-cart-quantity'),
                     controller: _quantityController,
@@ -975,7 +952,7 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
               final costField = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const InventoryFieldLabel('Cost / sack'),
+                  const _CartFieldLabel('Cost / sack'),
                   TextFormField(
                     key: const ValueKey('purchase-cart-cost'),
                     controller: _costController,
@@ -994,19 +971,21 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
                   ),
                 ],
               );
-              if (constraints.maxWidth < 320) {
+              if (constraints.maxWidth < 230) {
                 return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     quantityField,
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     costField,
                   ],
                 );
               }
               return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: quantityField),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(child: costField),
                 ],
               );
@@ -1018,15 +997,19 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
               const Expanded(
                 child: Text(
                   'Subtotal',
-                  style: TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
+                  style: TextStyle(
+                    color: AppColors.inkSoft,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.regular,
+                  ),
                 ),
               ),
               Text(
                 formatPeso(widget.item.subtotal),
                 style: const TextStyle(
                   color: AppColors.ink,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppTextSizes.sectionHeader,
+                  fontWeight: AppFontWeights.semiBold,
                 ),
               ),
             ],
@@ -1037,49 +1020,56 @@ class _PurchaseCartLineEditorState extends State<_PurchaseCartLineEditor> {
   }
 }
 
-class _SupplierSnapshot extends StatelessWidget {
-  const _SupplierSnapshot({required this.supplier});
+class _CartFieldLabel extends StatelessWidget {
+  const _CartFieldLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppColors.inkSoft,
+          fontSize: AppTextSizes.caption,
+          fontWeight: AppFontWeights.medium,
+        ),
+      ),
+    );
+  }
+}
+
+class _SupplierDetails extends StatelessWidget {
+  const _SupplierDetails({required this.supplier});
 
   final Supplier supplier;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    final details = <String>[
+      if (supplier.contactPerson != null) 'Contact: ${supplier.contactPerson}',
+      if (supplier.phone != null) 'Phone: ${supplier.phone}',
+      if (supplier.address != null) supplier.address!,
+    ];
+    if (details.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            supplier.name,
-            style: const TextStyle(
-              color: AppColors.ink,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (supplier.contactPerson != null) ...[
-            const SizedBox(height: 3),
+          for (var index = 0; index < details.length; index++) ...[
+            if (index > 0) const SizedBox(height: 2),
             Text(
-              'Contact: ${supplier.contactPerson}',
-              style: const TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
-            ),
-          ],
-          if (supplier.phone != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              'Phone: ${supplier.phone}',
-              style: const TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
-            ),
-          ],
-          if (supplier.address != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              supplier.address!,
-              style: const TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
+              details[index],
+              style: const TextStyle(
+                color: AppColors.inkSoft,
+                fontSize: AppTextSizes.caption,
+                fontWeight: AppFontWeights.regular,
+                height: 1.35,
+              ),
             ),
           ],
         ],
@@ -1094,82 +1084,50 @@ class _EmptyCartMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: const Column(
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.add_shopping_cart_rounded,
-            color: AppColors.inkSoft,
-            size: 24,
-          ),
-          SizedBox(height: 7),
-          Text(
-            'No products added yet.',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.add_shopping_cart_rounded,
+              color: AppColors.inkSoft,
+              size: 18,
             ),
           ),
-          SizedBox(height: 3),
-          Text(
-            'Tap Add Product to record what was purchased from this supplier.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.inkSoft, fontSize: 10.5),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PaymentStatusOption extends StatelessWidget {
-  const _PaymentStatusOption({
-    required this.title,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String title;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_off_rounded,
-                color: selected ? AppColors.accent : AppColors.inkSoft,
-                size: 21,
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
+          SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'No products added yet.',
+                  style: TextStyle(
                     color: AppColors.ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppTextSizes.body,
+                    fontWeight: AppFontWeights.semiBold,
                   ),
                 ),
-              ),
-            ],
+                SizedBox(height: 2),
+                Text(
+                  'Tap Add Product to record what was purchased from this '
+                  'supplier.',
+                  style: TextStyle(
+                    color: AppColors.inkSoft,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: AppFontWeights.regular,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1183,28 +1141,28 @@ class _InlinePurchaseState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 26, color: AppColors.ink),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.inkSoft,
+              fontSize: AppTextSizes.body,
+              fontWeight: AppFontWeights.medium,
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 26, color: AppColors.inkSoft),
-              const SizedBox(height: 8),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.inkSoft, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
